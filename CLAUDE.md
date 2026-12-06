@@ -3,6 +3,21 @@
 > **Project ini terpisah dari STANDAR_AI_TIM** (keputusan pengguna 06-12-2026: "pisahkan dulu dari standar ai tim"; ditegaskan 07-12-2026: "ga usah kaitkan sama standar ai tim").
 > Jangan menerapkan menu fitur standar, `sesi_kerja.ps1`, `buat_dokumen_project.ps1`, salinan `AGENTS.md`/`.clinerules`/`GEMINI.md`, atau format catatan standar di project ini. Fokus: membangun MCP.
 
+## Keputusan pengguna — sudah final, JANGAN ditanyakan ulang
+| Keputusan | Kutipan / tanggal |
+|---|---|
+| Project terpisah dari STANDAR_AI_TIM | "pisahkan dulu dari standar ai tim" 06-12; "ga usah kaitkan" 07-12 |
+| Tidak push/menawarkan GitHub sampai pengguna bilang beres; cadangan hanya ke E: | "jangan naik dulu, kita bereskan masalah di lokal" 06-12; "jagnan ke github klo blm beres" 07-12 |
+| Lanjut bangun MCP tanpa minta izin coding lagi; urutan P1: `health_check` (✔) → kerangka `vb6-broker` mode kembangkan → inspeksi/kendali IDE lewat broker → dialog → capture | "ki lanjut bikin mcpnya" 06-12; "sekarang fokus ke mcp" 07-12 |
+| Masalah Admin VB6 tidak diuji ulang: VB6 tetap Admin, solusi = broker C9 | "jangna ulang dari awal" 06-12 |
+| Broker: dinyalakan pengguna, mati setelah menganggur 2 jam; folder project pertama `D:\RunningSource\Aplikasi System Administration\` | "1 ya 2 ya 3 ya" 06-12 |
+| C1–C10 disetujui (spesifikasi §8); C1 = 1 form/fitur, 1 pengerja | "oe" 06-12 |
+| Python 3.12 berdampingan dengan 3.14 | "1 ya" 06-12 |
+| Catatan aturan project SIMRS ditunda, ditawarkan setelah jelas | "simpan dulu ... nanti klo udah jelas baru tawarkan" 06-12 |
+| Sebelum meminta pengguna menghapus folder: periksa ulang isinya dulu | pelajaran 06-12 (folder project pernah hilang) |
+
+Yang perlu ditanyakan hanya hal yang **belum** ada di tabel ini.
+
 ## Patokan
 - **Spesifikasi:** `docs/SPESIFIKASI_MCP.md`; **§8 menang** atas §1–§7. Aturan inti MCP tidak diubah tanpa persetujuan pengguna.
 - **Hak akses (C9):** `docs/RANCANGAN_C9_HELPER_ADMIN.md` (disetujui).
