@@ -4,6 +4,24 @@
 
 ---
 
+## 06-12-2026: Repo git dibuat + cek lingkungan VB6
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** "1 ya 2 ya 3 belum" (1 = repo git, 2 = cek VB6, 3 = mulai coding P1: **belum**)
+- **Dikerjakan:**
+  - `git init` (branch `main`), `.gitignore` (backup, lock, venv, config lokal), `.gitattributes` (file VB6 `-text`/`binary` agar git tidak mengubah CRLF/byte). Identitas git lokal disalin dari repo STANDAR_AI_TIM (komputer belum punya identitas global).
+  - Cek lingkungan (hanya melihat):
+    - `VB6.EXE` 6.00.8176 di `C:\Program Files (x86)\Microsoft Visual Studio\VB98\`;
+    - runtime `msvbvm60.dll` dan `MSFLXGRD.OCX` ada;
+    - DPI 96 (100%).
+  - **Temuan:**
+    - (a) Python terpasang **3.14.7**, padahal spesifikasi §3 menyebut 3.10–3.12;
+    - (b) VB6 berjalan sebagai **Admin**, sedangkan sesi AI **bukan admin**: UIPI akan memblokir pesan Win32 (C9);
+    - (c) ada 4 proses VB6: 1 IDE (`SystemAdministration ... [design]`) + 3 berjudul `CompatWindow`.
+- **Uji:** pemeriksaan lingkungan saja.
+- **Commit:** lihat `git log`.
+- **Langkah berikutnya:** pengguna memutuskan versi Python dan level hak akses (keduanya admin atau keduanya biasa); coding P1 menunggu instruksi pengguna (§7).
+
 ## 06-12-2026: Usulan C1–C10 disetujui, masuk spesifikasi §8
 
 - **Oleh:** Claude Code / Claude Opus 5.5
@@ -12,7 +30,7 @@
 - **Dikerjakan:** salinan asli spesifikasi disimpan di `sumber/SPESIFIKASI_MCP_asli_06-12-2026.md`; `SPESIFIKASI_MCP.md` ditambah §8 *Aturan Sinkronisasi* (teks §1–§7 tidak diubah); status `TELAAH_SINKRON.md` jadi disetujui.
 - **Uji:** belum ada kode.
 - **Commit:** belum ada repo git.
-- **Langkah berikutnya:** cek VB6 IDE terpasang (hanya melihat); `git init` di `C:\MCPVB6`; lalu mulai P1 bila pengguna memberi instruksi coding (§7).
+- **Langkah berikutnya:** *(selesai di entri atas)* cek VB6 IDE terpasang (hanya melihat); `git init` di `C:\MCPVB6`; lalu mulai P1 bila pengguna memberi instruksi coding (§7).
 
 ## 06-12-2026: Spesifikasi `vb6-mcp-bundle` diterima + telaah sinkronisasi
 
