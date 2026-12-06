@@ -96,14 +96,16 @@ def status_ide_proses(pid):
     return hasil[0] if hasil else None
 
 
-def pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna=False):
+def pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna=False, teks=None, nama_aksi=None):
     """C5: aksi pada tombol data saat aplikasi berjalan.
 
+    `teks` = teks yang diperiksa (bawaan: caption kontrol `hwnd`; untuk dialog: isi pesannya).
     1. db_target_declared bukan "uji" -> selalu ditolak (dibaca ulang dari config setiap kali).
     2. belum ada izin pengguna -> ButuhIzin (vb6-mcp menampilkan dialog persetujuan di harness).
     3. ada izin pengguna -> boleh.
     """
-    teks = jendela.baca_teks(hwnd) or ""
+    if teks is None:
+        teks = jendela.baca_teks(hwnd) or ""
     if not adalah_aksi_data(teks, keamanan["data_action_words"]):
         return False
     status = status_ide_proses(jendela.pid_jendela(hwnd))
@@ -113,7 +115,7 @@ def pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna=False):
     from vb6_mcp.core.konfigurasi import baca_konfigurasi
 
     target_db = baca_konfigurasi()["safety_guardrails"]["db_target_declared"]
-    nama_tombol = teks_tanpa_akselerator(teks)
+    nama_tombol = nama_aksi or teks_tanpa_akselerator(teks)
     if target_db != "uji":
         raise AksiDitolak(
             f"'{nama_tombol}' adalah aksi data (C5) dan aplikasi sedang {status or 'berjalan'}. "

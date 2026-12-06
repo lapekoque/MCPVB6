@@ -61,6 +61,18 @@ def keys(hwnd, tombol, izin_pengguna=False):
     })
 
 
+def dialogs():
+    """Dialog VB6 yang sedang terbuka: judul, jenis, pesan, tombol, isian (password tidak dibaca)."""
+    return minta_broker("daftar_dialog")
+
+
+def dialog_respond(hwnd, tombol, izin_pengguna=False):
+    """Menekan tombol pada dialog VB6 lewat broker (pagar C5 untuk jawaban setuju)."""
+    return minta_broker("jawab_dialog", {
+        "hwnd": int(hwnd), "tombol": str(tombol), "izin_pengguna": bool(izin_pengguna),
+    })
+
+
 def inspect_window(hwnd, kedalaman_maks=3):
     """Daftar kontrol di bawah satu jendela VB6 (kelas, id, teks, rect, terlihat, aktif)."""
     return minta_broker("inspeksi_jendela", {"hwnd": int(hwnd), "kedalaman_maks": int(kedalaman_maks)})

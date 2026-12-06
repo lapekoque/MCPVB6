@@ -28,7 +28,7 @@ import win32security
 import winerror
 
 from vb6_mcp import __version__
-from vb6_mcp.core import compat, interaksi, jendela
+from vb6_mcp.core import compat, dialog, interaksi, jendela
 from vb6_mcp.core.konfigurasi import FOLDER_MCP, NAMA_PIPE_BROKER, baca_konfigurasi
 from vb6_mcp.core.pipa import FILE_JEJAK, FILE_TOKEN, FOLDER_DATA_PENGGUNA, GagalBroker, baca_pesan, kirim_pesan
 
@@ -118,6 +118,19 @@ def operasi_kirim_tombol(argumen, keadaan):
     )
 
 
+def operasi_daftar_dialog(_argumen, keadaan):
+    """Dialog #32770 milik VB6 yang sedang terbuka (P1 no. 4)."""
+    return dialog.daftar_dialog(keadaan["exe_vb6"])
+
+
+def operasi_jawab_dialog(argumen, keadaan):
+    """Menekan tombol pada dialog VB6 (P1 no. 4); pagar C5 untuk jawaban setuju."""
+    return dialog.jawab_dialog(
+        int(argumen["hwnd"]), keadaan["exe_vb6"], keadaan["keamanan"], str(argumen["tombol"]),
+        bool(argumen.get("izin_pengguna")),
+    )
+
+
 # Hanya operasi di daftar ini yang dijalankan broker. Operasi baru ditambah di sini, satu per satu.
 DAFTAR_OPERASI = {
     "ping": operasi_ping,
@@ -126,6 +139,8 @@ DAFTAR_OPERASI = {
     "klik": operasi_klik,
     "isi_teks": operasi_isi_teks,
     "kirim_tombol": operasi_kirim_tombol,
+    "daftar_dialog": operasi_daftar_dialog,
+    "jawab_dialog": operasi_jawab_dialog,
 }
 
 

@@ -97,5 +97,21 @@ async def keys(ctx: Context, hwnd: int, keys: str) -> dict:
     return await dengan_izin_pengguna(ctx, lambda izin: inspeksi.keys(hwnd, keys, izin))
 
 
+@server.tool()
+def dialogs() -> dict:
+    """Dialog VB6 yang sedang terbuka (MsgBox, error runtime/compile, login SourceSafe, dll.):
+    hwnd, judul, jenis (pesan/error_runtime/error_compile/sourcesafe), pesan, tombol, isian
+    (isian password tidak pernah dibaca), dan jendela pemiliknya."""
+    return inspeksi.dialogs()
+
+
+@server.tool()
+async def dialog_respond(ctx: Context, hwnd: int, button: str) -> dict:
+    """Tekan tombol pada dialog VB6 berdasarkan tulisannya (mis. 'OK', 'Yes', 'No', 'Cancel',
+    'End', 'Debug', 'Continue'). Jawaban setuju (Yes/OK/Retry) pada dialog pilihan yang pesannya
+    menyebut aksi data, saat aplikasi berjalan, mengikuti pagar C5 (ditolak / izin pengguna)."""
+    return await dengan_izin_pengguna(ctx, lambda izin: inspeksi.dialog_respond(hwnd, button, izin))
+
+
 def main():
     server.run()  # transport stdio
