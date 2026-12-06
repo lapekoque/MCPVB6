@@ -28,8 +28,8 @@ import win32security
 import winerror
 
 from vb6_mcp import __version__
-from vb6_mcp.core import compat
-from vb6_mcp.core.konfigurasi import FOLDER_MCP, NAMA_PIPE_BROKER
+from vb6_mcp.core import compat, jendela
+from vb6_mcp.core.konfigurasi import FOLDER_MCP, NAMA_PIPE_BROKER, baca_konfigurasi
 from vb6_mcp.core.pipa import FILE_JEJAK, FILE_TOKEN, FOLDER_DATA_PENGGUNA, GagalBroker, baca_pesan, kirim_pesan
 
 MENGANGGUR_MAKS_DETIK = 2 * 60 * 60  # keputusan pengguna 06-12-2026: 2 jam
@@ -85,9 +85,22 @@ def operasi_ping(_argumen, keadaan):
     }
 
 
+def operasi_daftar_jendela(argumen, keadaan):
+    """Jendela tingkat atas milik VB6.EXE + status IDE (P1 no. 2)."""
+    return jendela.daftar_jendela_vb6(keadaan["exe_vb6"], bool(argumen.get("termasuk_tersembunyi")))
+
+
+def operasi_inspeksi_jendela(argumen, keadaan):
+    """Daftar kontrol di bawah satu HWND milik VB6.EXE (P1 no. 2)."""
+    hwnd = int(argumen["hwnd"])
+    return jendela.daftar_kontrol(hwnd, keadaan["exe_vb6"], argumen.get("kedalaman_maks", 3))
+
+
 # Hanya operasi di daftar ini yang dijalankan broker. Operasi baru ditambah di sini, satu per satu.
 DAFTAR_OPERASI = {
     "ping": operasi_ping,
+    "daftar_jendela": operasi_daftar_jendela,
+    "inspeksi_jendela": operasi_inspeksi_jendela,
 }
 
 
@@ -106,6 +119,12 @@ def layani_permintaan(permintaan, token_sesi, keadaan):
 
     try:
         hasil = fungsi(permintaan.get("args") or {}, keadaan)
+    except jendela.SasaranDitolak as galat:
+        catat_jejak(nama, "DITOLAK sasaran bukan VB6")
+        return {"ok": False, "galat": str(galat)}
+    except (KeyError, ValueError, TypeError):
+        catat_jejak(nama, "DITOLAK argumen salah")
+        return {"ok": False, "galat": f"Argumen operasi '{nama}' tidak lengkap atau salah."}
     except Exception as galat:  # galat operasi dilaporkan, broker tetap hidup
         catat_jejak(nama, f"GAGAL {type(galat).__name__}")
         return {"ok": False, "galat": f"Operasi '{nama}' gagal: {type(galat).__name__}"}
@@ -116,7 +135,9 @@ def layani_permintaan(permintaan, token_sesi, keadaan):
 def jalankan(menganggur_maks_detik=MENGANGGUR_MAKS_DETIK):
     """Loop utama broker: tunggu klien, layani satu permintaan, putuskan, ulangi."""
     FOLDER_DATA_PENGGUNA.mkdir(parents=True, exist_ok=True)
+    compat.aktifkan_dpi_awareness()  # rect kontrol dalam piksel fisik (spesifikasi §3)
     keadaan = {
+        "exe_vb6": baca_konfigurasi()["vb6"]["exe_path"],
         "mode": mode_broker(),
         "menyala_sejak": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "menganggur_maks_detik": menganggur_maks_detik,
