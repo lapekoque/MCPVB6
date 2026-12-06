@@ -118,7 +118,7 @@ Dokumen spesifikasi teknis dan operasional khusus untuk membangun, mengonfiguras
   - Keduanya terhubung lewat named pipe ber-ACL pengguna + token sesi.
   - Broker hanya menjalankan **operasi allowlist**: kendali/inspeksi jendela milik `VB6.EXE` atau EXE uji, dialog, capture, `/make`. Tidak ada shell, registry, atau jaringan.
   - Folder project terdaftar pertama: `D:\RunningSource\Aplikasi System Administration\`.
-  - Kode broker mode pakai dijalankan dari `C:\Program Filesb6-mcp-bundle\` dengan cek hash. Mode kembangkan dari repo hanya saat pengguna sengaja menguji broker.
+  - Kode broker mode pakai dijalankan dari `C:\Program Files\vb6-mcp-bundle\` dengan cek hash. Mode kembangkan dari repo hanya saat pengguna sengaja menguji broker.
   - `health_check` melaporkan broker menyala/tidak, level broker & VB6 (cek **token elevasi**, bukan path proses), mode, versi, dan nilai `AppCompatFlags\Layers` VB6.
 
 ### P2: pengaman
