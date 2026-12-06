@@ -13,6 +13,7 @@
 - **Pelajaran:** project baru langsung dibuatkan cadangan di luar disk lokal (remote git); sebelum meminta pengguna menghapus folder, AI memeriksa ulang isinya bila pengguna membantah.
 - **Masalah Admin tidak diulang:** keputusan tetap C9 (broker Admin, lihat `RANCANGAN_C9_HELPER_ADMIN.md`). Registry VB6 sudah kembali `~ RUNASADMIN WINXPSP2` (dicek 06-12-2026).
 - **Langkah berikutnya:** coding P1 (`health_check` + kerangka `vb6-mcp` + broker mode kembangkan) sesuai §7/§8 spesifikasi.
+- **Ditunda (kata pengguna: "jangan naik dulu, kita bereskan masalah di lokal"):** push ke GitHub. Remote `origin` = `https://github.com/lapekoque/MCPVB6.git` sudah dipasang, repo belum dibuat, belum ada push. `C:\VB98` belum terhapus (alat AI diblokir; pengguna menghapus lewat Explorer).
 
 ## 06-12-2026: Rancangan C9 disetujui, spesifikasi §8 C9 diperbarui
 
