@@ -4,6 +4,24 @@
 
 ---
 
+## 06-12-2026: Make EXE sukses; VB6 masih Admin karena cache kompatibilitas
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** screenshot "Open File – Security Warning" (bukan UAC) · "saya buka bisa" · "exe berhasil dibuat"
+- **Hasil uji (berurutan):**
+  1. Make EXE berhasil: `uji/Administrasi Sistem.exe` (15 MB, 23:21).
+  2. Token VB6 (dibuka 23:20, registry diubah 23:18) **masih ELEVATED**.
+  3. Mode `~ WINXPSP2`/`~ WINXPSP3` tidak memaksa elevasi (uji `whoami` = Medium).
+  4. Asosiasi `.vbp` normal (open = `vb6.exe "%1"`, tanpa runas).
+  5. `VB6.EXE` dijalankan langsung (CreateProcess) → galat **740** (perlu elevasi). Tetap 740 juga dengan `__COMPAT_LAYER=RunAsInvoker` dan HKCU `~ RUNASINVOKER`.
+  6. Tidak ada custom SDB; HKLM Layers hanya `~ WINXPSP2`.
+  7. **Salinan** `VB6.EXE` di folder lain jalan tanpa elevasi → paksaan terikat ke path, bukan isi file.
+- **Kesimpulan (dugaan kuat, belum terbukti):** cache kompatibilitas Windows masih menyimpan RUNASADMIN lama untuk path `VB98\VB6.EXE`; diperbarui setelah restart.
+- **Setelan uji:** nilai HKCU uji dihapus lagi; registry pengguna kembali bersih.
+- **Peringatan "Open File – Security Warning"** saat membuka `.vbp` dari D: (file tanpa Zone.Identifier): belum ditelusuri, tidak terkait elevasi.
+- **`.gitignore`:** `uji/` ditambahkan (hasil compile percobaan tidak masuk git).
+- **Langkah berikutnya:** pengguna me-restart Windows → membuka VB6 → Claude cek token. Bila masih ELEVATED: diskusi opsi lain.
+
 ## 06-12-2026: Paksaan Admin VB6 dicabut di registry (C9)
 
 - **Oleh:** Claude Code / Claude Opus 5.5

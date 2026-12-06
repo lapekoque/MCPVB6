@@ -7,3 +7,6 @@ __pycache__/
 *.log
 .env
 config.json
+
+# Hasil uji lokal (EXE/OCX hasil compile percobaan)
+uji/
