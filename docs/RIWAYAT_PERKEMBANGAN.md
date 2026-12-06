@@ -7,9 +7,18 @@
 - **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 di harness belum diuji), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Belum: capture (no. 5).
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
-- **Langkah berikutnya:** uji ulang dialog persetujuan C5 di Claude Code (Antigravity) setelah dibuka ulang, langkah di `CLAUDE.md` › Uji C5 di harness; P1 no. 5 `capture_window` (screenshot berdasarkan HWND, opsi samarkan C6).
+- **Langkah berikutnya:** dialog C5 di Claude Code (Antigravity) berkedip lalu decline otomatis (lanjutan 11), menunggu pilihan pengguna cara menguji jalur setuju; langkah di `CLAUDE.md` › Uji C5 di harness; P1 no. 5 `capture_window` (screenshot berdasarkan HWND, opsi samarkan C6).
 
 ---
+
+## 07-12-2026 (lanjutan 11): Uji C5 di harness (percobaan 2): dialog berkedip lalu decline otomatis
+
+- **Oleh:** Claude Code (di Antigravity, dibuka ulang) / claude-opus-5-5
+- **Kata pengguna:** "lanjut uji C5 di harness" · "tampil kilatan form sangat cepat ga kliatan apa yg dilakukan" · koreksi: "tes proyek tidak tertutup"
+- **Dikerjakan:** `health_check` (broker menyala, `kode_terbaru = true`); `config.json` sementara `db_target_declared = uji`; `keys {F5}` → ProyekTes `run`; `inspect_window` form "MCP Form Tes"; `click` `&Simpan` (uji tolak).
+- **Hasil uji:** harness lolos cek kemampuan `elicitation` (kalau tidak, galatnya "harness ini tidak mendukung dialog"), dialog **tampil sekejap lalu hilang**, jawaban `decline` datang tanpa pengguna memilih. Tombol tidak tertekan, tanpa MsgBox (pagar aman, fail-closed). ProyekTes tetap berjalan. Uji setuju **tidak dijalankan** (akan berkedip lagi). `config.json` dihapus (kembali `belum`).
+- **Kesimpulan:** di Claude Code ekstensi (Antigravity) dialog C5 tidak bisa dijawab pengguna; penyebab pasti belum diketahui (dugaan: cara ekstensi/mode izin menangani elicitation, belum dibuktikan).
+- **Langkah berikutnya:** pengguna memilih jalan (lihat pertanyaan di percakapan lanjutan 11): uji di terminal `claude`, uji dengan mode izin lain, atau rancangan persetujuan cadangan (perlu persetujuan, mengubah keputusan "persetujuan lewat dialog harness").
 
 ## 07-12-2026 (lanjutan 10): Uji dialog persetujuan C5 di harness (percobaan 1)
 
