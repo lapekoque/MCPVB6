@@ -4,13 +4,31 @@
 
 ## Ringkasan status
 
-- **Tahap:** coding P1. Sudah jadi: `health_check` (deteksi IDE VB6 Admin terbukti), kerangka `vb6-broker` mode kembangkan (pipe + token + allowlist `ping` + mati menganggur, diuji sebagai pengguna biasa). Belum: broker diuji sebagai Admin oleh pengguna, inspeksi/kendali IDE lewat broker, dialog, capture.
+- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2). Belum: interaksi UI/keyboard (no. 3), dialog (no. 4), capture (no. 5).
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** tidak ada.
-- **Keputusan terbuka:** setelan UAC `ConsentPromptBehaviorAdmin=0` (naik Admin tanpa tanya), lihat entri 07-12-2026 (lanjutan 3).
-- **Langkah berikutnya:** operasi broker inspeksi jendela IDE (P1 no. 2: daftar kontrol via HWND, status Design/Run/Break); pasang `pywinauto` ke `.venv`.
+- **Keputusan terbuka:** tidak ada.
+- **Langkah berikutnya:** P1 no. 3 interaksi UI & keyboard lewat broker (`set_text`, `click`, `keys`, F5/F8/Ctrl+Break) dengan pagar C5 (aksi data diblokir sampai pengguna setuju) dan C7 (klik fisik hanya saat pengguna diam); pasang `pywinauto` ke `.venv`.
 
 ---
+
+## 07-12-2026 (lanjutan 4): UAC = 5; P1 no. 2 inspeksi jendela selesai
+
+- **Oleh:** Claude Code / claude-opus-5-5
+- **Kata pengguna:** "1 ya, lanjut p1 no 2" (UAC disetel ke 5 oleh pengguna) · "sudah" (broker dinyalakan ulang sebagai Admin, project dibuka)
+- **Dicek:** `ConsentPromptBehaviorAdmin` = **5** (minta persetujuan).
+- **Dikerjakan:**
+  - `core/jendela.py`: daftar jendela milik `VB6.EXE` (path EXE dicocokkan dengan config), status IDE dari judul (`design`/`run`/`break`/`tanpa_project` + nama project), pohon kontrol datar (kelas, id, teks lewat `WM_GETTEXT` berbatas 200 ms dipotong 200 huruf, rect piksel, terlihat, aktif, induk, kedalaman; maks 500 kontrol, kedalaman 1–10).
+  - Broker: operasi `daftar_jendela`, `inspeksi_jendela`; HWND bukan milik VB6 → ditolak; argumen salah → ditolak; broker sadar DPI.
+  - Tool MCP: `vb6_windows`, `inspect_window`. Memakai `pywin32` (sudah ada); `pywinauto` ditunda ke interaksi (no. 3).
+- **Hasil uji** (lewat klien MCP stdio + broker Admin 00:27:53):
+  - `health_check`: broker admin, `siap_kendali_ide: true`, UAC 5, peringatan UAC hilang.
+  - `vb6_windows`: IDE `SystemAdministration`, status `design`; 4 jendela VB6 (termasuk `CompatWindowDesktopReplacement`).
+  - `inspect_window` (kedalaman 4): 67 kontrol, 0,008 dtk; terbaca DesignerWindow `frmKonfigurasiPaket (Form)` + `ThunderForm` "SIWONGSO - KONFIGURASI PAKET", jendela Code (`VbaWindow`), MDIUtama, Project Explorer.
+  - HWND desktop → ditolak; jejak broker: `DITOLAK sasaran bukan VB6`, tanpa isi.
+- **Batas yang diketahui:** kontrol VB6 tanpa jendela (Label, Image, Line, Shape) tidak punya HWND, jadi tidak muncul di `inspect_window`; perlu jalur lain (baca `.frm` atau Add-in VBIDE, P3).
+- **Langkah berikutnya:** sama dengan Ringkasan status.
+
 
 ## 07-12-2026 (lanjutan 3): Broker Admin terbukti; temuan UAC
 
