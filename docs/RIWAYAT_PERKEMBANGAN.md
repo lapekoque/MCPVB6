@@ -4,6 +4,15 @@
 
 ---
 
+## 06-12-2026: Rancangan C9 disetujui, spesifikasi §8 C9 diperbarui
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** "1 ya 2 ya 3 ya" (ditafsirkan untuk pertanyaan rancangan: rancangan disetujui, menganggur 2 jam, folder project pertama `D:\RunningSource\Aplikasi System Administration\`)
+- **Dikerjakan:** C9 di `SPESIFIKASI_MCP.md` §8 diganti versi broker Admin; status `RANCANGAN_C9_HELPER_ADMIN.md` jadi disetujui.
+- **Dicek:** registry HKLM VB6 masih `~ WINXPSP2` (belum dikembalikan); `C:\VB98` dan `C:\STANDAR_AI_TIM\MCPVB6` masih ada. Ketiganya menunggu pengguna.
+- **Commit:** lihat `git log`.
+- **Langkah berikutnya:** pengguna mengembalikan registry + menghapus folder sisa → Claude mencocokkan. Coding P1 (mulai `health_check`) menunggu instruksi eksplisit pengguna (§7).
+
 ## 06-12-2026: Arah C9 = helper Admin (rancangan), bersih-bersih uji
 
 - **Oleh:** Claude Code / Claude Opus 5.5

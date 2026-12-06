@@ -110,10 +110,16 @@ Dokumen spesifikasi teknis dan operasional khusus untuk membangun, mengonfiguras
   - bila pengguna aktif: tunda atau batalkan;
   - posisi kursor dikembalikan sesudahnya.
 - **C8 Interupsi:** setiap tool pendek dan atomik (target ≤15 detik) serta menghormati pembatalan MCP. Rangkaian panjang dipecah menjadi banyak panggilan, sehingga interupsi jatuh di antara panggilan dan kondisi terakhir bisa dibaca ulang dari status IDE.
-- **C9 Hak akses:**
-  - MCP dan `VB6.EXE` berjalan pada level hak akses yang **sama**, diutamakan sama-sama pengguna biasa;
-  - admin hanya bila VB6 memang membutuhkannya;
-  - `health_check` melaporkan levelnya.
+- **C9 Hak akses** *(diperbarui 06-12-2026, rancangan `docs/RANCANGAN_C9_HELPER_ADMIN.md` disetujui)*:
+  - Di komputer pengembangan, VB6 **terbukti hanya berfungsi sebagai Admin**. Harness AI tetap pengguna biasa.
+  - Dua bagian:
+    - `vb6-mcp` (biasa, dijalankan harness);
+    - `vb6-broker` (Admin, **dinyalakan pengguna** 1 klik per sesi, tidak pernah menyala sendiri, mati sendiri setelah menganggur **2 jam**).
+  - Keduanya terhubung lewat named pipe ber-ACL pengguna + token sesi.
+  - Broker hanya menjalankan **operasi allowlist**: kendali/inspeksi jendela milik `VB6.EXE` atau EXE uji, dialog, capture, `/make`. Tidak ada shell, registry, atau jaringan.
+  - Folder project terdaftar pertama: `D:\RunningSource\Aplikasi System Administration\`.
+  - Kode broker mode pakai dijalankan dari `C:\Program Filesb6-mcp-bundle\` dengan cek hash. Mode kembangkan dari repo hanya saat pengguna sengaja menguji broker.
+  - `health_check` melaporkan broker menyala/tidak, level broker & VB6 (cek **token elevasi**, bukan path proses), mode, versi, dan nilai `AppCompatFlags\Layers` VB6.
 
 ### P2: pengaman
 - **C1 Satu form/fitur, satu pengerja:**

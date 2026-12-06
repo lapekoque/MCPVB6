@@ -1,6 +1,6 @@
 # Rancangan C9: Helper Admin untuk kendali VB6
 
-> **Status: USULAN, menunggu persetujuan pengguna.** Belum ada kode (spesifikasi §7). Setelah disetujui, poin C9 di `SPESIFIKASI_MCP.md` §8 diperbarui.
+> **Status: DISETUJUI 06-12-2026** ("1 ya 2 ya 3 ya"); C9 di `SPESIFIKASI_MCP.md` §8 sudah diperbarui. Belum ada kode (spesifikasi §7).
 > Dasar: keputusan pengguna 06-12-2026 "1 b". Bukti: VB6 di komputer ini hanya berfungsi sebagai Admin (galat 740 di path asli; salinan non-admin gagal `VB6TMPL.TLB`), lihat `RIWAYAT_PERKEMBANGAN.md`.
 
 ## 1. Masalah
@@ -52,6 +52,6 @@ Broker berjalan sebagai Admin, sehingga **siapa pun yang bisa menyuruh broker = 
 - Item P1 lain (inspeksi, interaksi, dialog, capture) dijalankan **lewat broker**.
 - Langkah *pasang ke Program Files* masuk P3 (rilis). Selama P1–P2 dipakai **mode kembangkan**.
 
-## 6. Pertanyaan terbuka
-1. Batas menganggur broker: 2 jam cukup?
-2. Folder project terdaftar pertama: `D:\RunningSource\Aplikasi System Administration\`?
+## 6. Keputusan (06-12-2026)
+1. Batas menganggur broker: **2 jam** (disetujui).
+2. Folder project terdaftar pertama: `D:\RunningSource\Aplikasi System Administration\` (disetujui).
