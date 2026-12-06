@@ -4,6 +4,16 @@
 
 ---
 
+## 06-12-2026: Project dipulihkan dari catatan obrolan
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** "kit udah nyoba beruangkalimaslah admin, jangna ulang dari awal, amu cari hitorynya, ki lanjut bikin mcpnya"
+- **Kejadian:** folder `C:\MCPVB6` hilang dari disk (tidak ada di Recycle Bin, belum pernah di-push). Terjadi setelah sesi lama ditutup untuk menghapus folder sisa `C:\STANDAR_AI_TIM\MCPVB6`.
+- **Dikerjakan:** semua penulisan file dan commit dari catatan sesi `84f89677` diputar ulang sesuai urutan aslinya. Sumber asli masih ada (`.claude/uploads/.../mcpvb6.md` dan `share.txt` di scratchpad sesi lama). Uji registry dan VB6 **tidak** diputar ulang. Hasilnya 9 file dan 9 commit, isi sama; hash commit berbeda dan tanggal commit = waktu pemulihan.
+- **Pelajaran:** project baru langsung dibuatkan cadangan di luar disk lokal (remote git); sebelum meminta pengguna menghapus folder, AI memeriksa ulang isinya bila pengguna membantah.
+- **Masalah Admin tidak diulang:** keputusan tetap C9 (broker Admin, lihat `RANCANGAN_C9_HELPER_ADMIN.md`). Registry VB6 sudah kembali `~ RUNASADMIN WINXPSP2` (dicek 06-12-2026).
+- **Langkah berikutnya:** coding P1 (`health_check` + kerangka `vb6-mcp` + broker mode kembangkan) sesuai §7/§8 spesifikasi.
+
 ## 06-12-2026: Rancangan C9 disetujui, spesifikasi §8 C9 diperbarui
 
 - **Oleh:** Claude Code / Claude Opus 5.5
