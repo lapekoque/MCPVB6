@@ -17,7 +17,7 @@
 | — | dialog persetujuan C5 di harness: **Claude Code terminal** LULUS tolak + setuju | lanjutan 12 |
 | 5 | `capture_window` (PrintWindow, tetap utuh walau tertutup; `samarkan` isian/semua/tidak C6; PNG di `%LOCALAPPDATA%\vb6-mcp\tangkapan\`, 20 terakhir) | lanjutan 13 |
 
-**P1 selesai.** **P2:** rancangan `docs/RANCANGAN_P2.md` **disetujui** 07-12-2026 (keputusan di tabel bawah); sedang P2-0 spike. **Belum:** P3.
+**P1 selesai.** **P2:** rancangan `docs/RANCANGAN_P2.md` **disetujui** 07-12-2026 (keputusan di tabel bawah). **Spike P2-0 selesai** (§3a, lanjutan 16): file diubah dari luar → IDE diam, F5 memakai properti baru + **kode lama** (campur); muat ulang = Ctrl+O → path `.vbp` → Open (terbukti); folder SystemAdministration bisa ditulis pengguna biasa. Berikutnya: P2-1. **Belum:** P3.
 
 **IDE diminimize (diperbaiki & lulus, lanjutan 14):** VB6 menyembunyikan `wndclass_desked_gsk`, yang tersisa `IDEOwner` di -32000. Kini `health_check` (`ide_diminimize` + peringatan) dan `vb6_windows` (`ide[].diminimize`, tetap tercantum tanpa `include_hidden`) mengenalinya. `capture_window`/`click`/`set_text`/`keys` ke IDE diminimize **ditolak** dengan pesan; MCP tidak memulihkan sendiri (C7), minta pengguna.
 
@@ -30,6 +30,8 @@
 
 **Jebakan yang sudah terjadi (jangan diulang):**
 - Broker lama masih menyala → operasi baru "tidak diizinkan"; cek `kode_terbaru`.
+- File VB6 yang diubah dari luar TIDAK dimuat ulang IDE: F5 memakai kode lama dari memori (properti form justru dibaca baru). Setelah menulis file, buka ulang project (Ctrl+O → path → Open) saat IDE `design`.
+- Menghentikan ProyekTes yang `run`: Alt+F4 ke form (`keys {ESC}` ke IDE tidak berpengaruh).
 - Server `vb6-mcp` di sesi harness tetap memakai kode lama sampai disambungkan ulang (`/mcp` → vb6-mcp → Reconnect); tool baru belum muncul. Uji kode baru lewat skrip `tes/skrip/` (menyalakan server MCP sendiri).
 - Galat `ValueError` dari operasi broker tertelan menjadi "Argumen ... salah"; galat yang pesannya perlu sampai ke AI memakai kelas galat khusus yang ditangkap di `layani_permintaan`.
 - Membuka `ProyekTes.vbp` memunculkan dialog SourceSafe (Login → Cancel; "Add this project to SourceSafe?" → No); IDE *disabled* selama dialog terbuka. Tangani dengan `dialogs` + `dialog_respond`.

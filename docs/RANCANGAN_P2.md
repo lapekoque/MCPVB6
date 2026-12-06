@@ -34,6 +34,20 @@
 
 Setiap tool tetap pendek (C8, ≤15 detik). `vb6_make` untuk project besar bisa lebih lama: dijalankan dengan batas waktu yang benar-benar memotong, hasilnya dibaca dengan panggilan terpisah.
 
+## 3a. Hasil spike P2-0 (07-12-2026, ProyekTes, IDE pid 2320)
+
+| Uji | Hasil |
+|---|---|
+| (a1) `FormTes.frm` diubah dari luar (caption `&Tes` → `&Tes2`) saat project dimuat, desainer tidak terbuka | IDE **tidak memberi tanda apa pun** (tanpa dialog) |
+| (a2) F5 | tombol tampil `&Tes2`: **properti form dibaca ulang dari disk** |
+| (a3) kode diubah dari luar (`"diklik: "` → `"diklik2: "`), F5, klik Tes | judul `"MCP Form Tes - diklik: "`: **kode tetap versi lama di memori IDE** → keadaan campur (properti baru + kode lama). Muat ulang **wajib** |
+| (a5) muat ulang: `keys ^o` → dialog "Open Project" → `set_text` path `.vbp` → `dialog_respond Open` | tanpa dialog Save/SourceSafe; F5 → judul `"diklik2: "`: **kode & properti baru terpakai** |
+| (a4) desainer/kode terbuka + IDE punya perubahan belum disimpan | **belum diuji**; diuji saat P2-5 (butuh pengguna mengetik di IDE). Rancangan: bila muncul "Save changes?" → tekan **Cancel**, lapor, minta programmer menyimpan/menutup; MCP tidak pernah menjawab Yes/No sendiri |
+| (c) hak tulis `D:\RunningSource\Aplikasi System Administration\` (hanya baca ACL) | folder & file: `Authenticated Users`/`Users` **FullControl** (warisan), 0 file hanya-baca → `vb6-mcp` biasa bisa menulis; keputusan no. 6 tetap |
+| (b) `/make` | dipindah ke P2-6 (butuh operasi broker baru) |
+
+**Akibat ke rancangan P2-5:** muat ulang = buka ulang project (`Ctrl+O` → path `.vbp` → Open), hanya saat IDE `design` (bukan `run`/`break`). Tidak butuh operasi broker baru (memakai `keys`/`set_text`/`dialog_respond`). Tata letak jendela IDE (desainer/kode yang terbuka) bisa berubah setelah dibuka ulang.
+
 ## 4. Contoh alur kerja AI setelah P2
 
 ```

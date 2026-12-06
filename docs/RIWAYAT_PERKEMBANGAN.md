@@ -8,9 +8,18 @@
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
-- **Langkah berikutnya:** pengguna menjawab keputusan no. 1–6 `docs/RANCANGAN_P2.md` §5, lalu P2-0 (spike). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+- **Langkah berikutnya:** P2-1 `core/io_vb6.py` + `vb6_read_file` + `vb6_check_encoding` (spike P2-0 selesai, lanjutan 16). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
 
 ---
+
+## 07-12-2026 (lanjutan 16): Rancangan P2 disetujui + spike P2-0
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "1 ya 2 ya 3 ya 4 a 5 ya 6 ya"
+- **Dikerjakan:** keputusan dicatat (`CLAUDE.md` tabel keputusan, `RANCANGAN_P2.md` status disetujui). Spike di ProyekTes: `FormTes.frm` diubah byte-aman dari luar (caption, lalu kode), diamati lewat F5 + `inspect_window` + `click`; muat ulang lewat Ctrl+O → Open Project; `FormTes.frm` dipulihkan dengan git (hash awal = akhir `8843564AD388`) dan project dibuka ulang. Hak akses folder SystemAdministration dibaca (ACL saja).
+- **Hasil:** IDE diam saat file diubah dari luar; F5 memakai **properti baru + kode lama** (campur, berbahaya); buka ulang project memuat semuanya dengan benar. Folder SystemAdministration bisa ditulis pengguna biasa. Rincian: `RANCANGAN_P2.md` §3a. `/make` dipindah ke P2-6; keadaan IDE "belum disimpan" diuji di P2-5.
+- **Catatan kecil:** `keys {ESC}` ke IDE tidak menghentikan program yang berjalan (yang berhasil: Alt+F4 ke form).
+- **Langkah berikutnya:** P2-1.
 
 ## 07-12-2026 (lanjutan 15): Rancangan P2 (usulan)
 
