@@ -8,9 +8,18 @@
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
-- **Langkah berikutnya:** P2 (C1 satu form/satu pengerja, C2 rollback, C3 encoding, edit file aman). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+- **Langkah berikutnya:** pengguna menjawab keputusan no. 1–6 `docs/RANCANGAN_P2.md` §5, lalu P2-0 (spike). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
 
 ---
+
+## 07-12-2026 (lanjutan 15): Rancangan P2 (usulan)
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "ya lanjut rancangan P2, sysadmin proyekny apakah biarkan saja dan yg lainy ates juga?"
+- **Jawaban pertanyaan:** IDE SystemAdministration dan ProyekTes dibiarkan terbuka; tahap rancangan tidak menyentuhnya. Uji tulis P2 hanya di ProyekTes, tidak di `D:\RunningSource`.
+- **Dikerjakan:** `docs/RANCANGAN_P2.md`: masalah yang dijawab, pembagian kerja (tulis file = `vb6-mcp` biasa; broker hanya `/make` + muat ulang IDE), urutan P2-0 spike → P2-1 baca → P2-2 penjaga (lockfile, backup, jurnal hash) → P2-3 edit/tulis → P2-4 rollback → P2-5 muat ulang IDE → P2-6 `/make` → P2-7 twips↔pixel, contoh alur, 6 keputusan untuk pengguna.
+- **Uji:** tidak ada (dokumen).
+- **Langkah berikutnya:** jawaban pengguna atas keputusan 1–6, lalu P2-0.
 
 ## 07-12-2026 (lanjutan 14): Perbaikan IDE minimize di `health_check` / `vb6_windows` / interaksi: LULUS
 

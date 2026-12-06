@@ -17,7 +17,7 @@
 | — | dialog persetujuan C5 di harness: **Claude Code terminal** LULUS tolak + setuju | lanjutan 12 |
 | 5 | `capture_window` (PrintWindow, tetap utuh walau tertutup; `samarkan` isian/semua/tidak C6; PNG di `%LOCALAPPDATA%\vb6-mcp\tangkapan\`, 20 terakhir) | lanjutan 13 |
 
-**P1 selesai.** **Belum:** P2, P3.
+**P1 selesai.** **P2:** rancangan `docs/RANCANGAN_P2.md` (07-12-2026) **menunggu persetujuan** keputusan no. 1–6 di §5; belum ada coding P2. **Belum:** P3.
 
 **IDE diminimize (diperbaiki & lulus, lanjutan 14):** VB6 menyembunyikan `wndclass_desked_gsk`, yang tersisa `IDEOwner` di -32000. Kini `health_check` (`ide_diminimize` + peringatan) dan `vb6_windows` (`ide[].diminimize`, tetap tercantum tanpa `include_hidden`) mengenalinya. `capture_window`/`click`/`set_text`/`keys` ke IDE diminimize **ditolak** dengan pesan; MCP tidak memulihkan sendiri (C7), minta pengguna.
 
