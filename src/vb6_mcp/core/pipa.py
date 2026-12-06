@@ -32,7 +32,14 @@ kernel32.GetNamedPipeServerProcessId.argtypes = [wintypes.HANDLE, ctypes.POINTER
 
 
 class GagalBroker(Exception):
-    """Broker tidak bisa dihubungi atau menolak permintaan. Pesannya bahasa sederhana."""
+    """Broker tidak bisa dihubungi atau menolak permintaan. Pesannya bahasa sederhana.
+
+    `jawaban` berisi jawaban broker apa adanya (mis. butuh_izin + detail), bila ada.
+    """
+
+    def __init__(self, pesan, jawaban=None):
+        super().__init__(pesan)
+        self.jawaban = jawaban or {}
 
 
 def tunggu_overlapped(handle, overlapped, batas_milidetik):
@@ -118,5 +125,5 @@ def panggil_broker(operasi, argumen=None):
         win32file.CloseHandle(handle)
 
     if not jawaban.get("ok"):
-        raise GagalBroker(jawaban.get("galat", "Broker menolak permintaan."))
+        raise GagalBroker(jawaban.get("galat", "Broker menolak permintaan."), jawaban)
     return jawaban.get("hasil"), pid_broker

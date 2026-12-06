@@ -41,6 +41,17 @@ class AksiDitolak(Exception):
     """Aksi ditolak pagar (C5/C7) atau sasaran tidak cocok. Pesannya bahasa sederhana."""
 
 
+class ButuhIzin(Exception):
+    """C5: aksi data boleh dilakukan hanya setelah PENGGUNA menyetujui di harness.
+
+    `detail` dikirim ke vb6-mcp untuk ditampilkan di dialog persetujuan.
+    """
+
+    def __init__(self, pesan, detail):
+        super().__init__(pesan)
+        self.detail = detail
+
+
 # ---------------------------------------------------------------- pagar
 
 def detik_pengguna_diam():
@@ -85,19 +96,40 @@ def status_ide_proses(pid):
     return hasil[0] if hasil else None
 
 
-def pastikan_bukan_aksi_data(hwnd, keamanan):
-    """C5: tolak aksi pada tombol data saat aplikasi berjalan."""
+def pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna=False):
+    """C5: aksi pada tombol data saat aplikasi berjalan.
+
+    1. db_target_declared bukan "uji" -> selalu ditolak (dibaca ulang dari config setiap kali).
+    2. belum ada izin pengguna -> ButuhIzin (vb6-mcp menampilkan dialog persetujuan di harness).
+    3. ada izin pengguna -> boleh.
+    """
     teks = jendela.baca_teks(hwnd) or ""
     if not adalah_aksi_data(teks, keamanan["data_action_words"]):
-        return
+        return False
     status = status_ide_proses(jendela.pid_jendela(hwnd))
     if status == "design":
-        return  # di mode desain, klik hanya memilih kontrol; tidak ada data yang berubah
-    raise AksiDitolak(
-        f"'{teks_tanpa_akselerator(teks)}' adalah aksi data (C5) dan aplikasi sedang {status or 'berjalan'}. "
-        f"Ditolak: db_target_declared = '{keamanan['db_target_declared']}', "
-        "dan persetujuan pengguna untuk aksi data belum tersedia di MCP."
-    )
+        return False  # di mode desain, klik hanya memilih kontrol; tidak ada data yang berubah
+
+    from vb6_mcp.core.konfigurasi import baca_konfigurasi
+
+    target_db = baca_konfigurasi()["safety_guardrails"]["db_target_declared"]
+    nama_tombol = teks_tanpa_akselerator(teks)
+    if target_db != "uji":
+        raise AksiDitolak(
+            f"'{nama_tombol}' adalah aksi data (C5) dan aplikasi sedang {status or 'berjalan'}. "
+            f"Ditolak: database belum dinyatakan database uji (db_target_declared = '{target_db}')."
+        )
+    if not izin_pengguna:
+        raise ButuhIzin(
+            f"'{nama_tombol}' adalah aksi data (C5): butuh persetujuan pengguna.",
+            {
+                "tombol": nama_tombol,
+                "form": win32gui.GetWindowText(akar(hwnd)),
+                "status_aplikasi": status,
+                "db_target_declared": target_db,
+            },
+        )
+    return True
 
 
 def pastikan_bisa_dipakai(hwnd):
@@ -136,7 +168,7 @@ def kembalikan_jendela_pengguna(sebelumnya, exe_vb6):
 
 # ---------------------------------------------------------------- aksi
 
-def klik(hwnd, exe_vb6, keamanan, x=None, y=None, fisik=False):
+def klik(hwnd, exe_vb6, keamanan, x=None, y=None, fisik=False, izin_pengguna=False):
     """Klik sebuah kontrol.
 
     - Tanpa x/y & bukan fisik: tombol -> BM_CLICK; kontrol lain -> klik kiri di tengah lewat pesan.
@@ -146,7 +178,7 @@ def klik(hwnd, exe_vb6, keamanan, x=None, y=None, fisik=False):
     """
     jendela.pastikan_sasaran(hwnd, exe_vb6)
     pastikan_bisa_dipakai(hwnd)
-    pastikan_bukan_aksi_data(hwnd, keamanan)
+    pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna)
 
     kiri, atas, kanan, bawah = win32gui.GetWindowRect(hwnd)
     lebar, tinggi = kanan - kiri, bawah - atas
@@ -205,7 +237,7 @@ def isi_teks(hwnd, exe_vb6, teks):
         terbaca is not None and terbaca.endswith("…") and teks.startswith(terbaca[:-1]))}
 
 
-def kirim_tombol(hwnd, exe_vb6, keamanan, tombol):
+def kirim_tombol(hwnd, exe_vb6, keamanan, tombol, izin_pengguna=False):
     """Mengirim tombol keyboard (sintaks pywinauto: {F5}, {F8}, ^{BREAK}, {TAB}, {ENTER}, {ESC}, teks biasa).
 
     Butuh fokus, jadi termasuk input fisik: pagar C7 berlaku. Bila sasaran tombol data dan
@@ -217,7 +249,7 @@ def kirim_tombol(hwnd, exe_vb6, keamanan, tombol):
     if not tombol or len(tombol) > PANJANG_TOMBOL_MAKS:
         raise AksiDitolak(f"Tombol kosong atau lebih dari {PANJANG_TOMBOL_MAKS} karakter.")
     if re.search(r"\{ENTER|~|\{SPACE| ", tombol, re.IGNORECASE):
-        pastikan_bukan_aksi_data(hwnd, keamanan)
+        pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna)
 
     pastikan_pengguna_diam()
     sebelumnya = win32gui.GetForegroundWindow()

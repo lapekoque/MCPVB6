@@ -1,11 +1,13 @@
 """Server MCP vb6-mcp (bagian pengguna biasa, rancangan C9).
 
 Dijalankan oleh harness AI lewat stdio. Berisi daftar tool MCP; pekerjaan yang butuh Admin
-nanti diteruskan ke vb6-broker. Saat ini baru berisi health_check (P1 no. 1).
+diteruskan ke vb6-broker.
 Dipanggil dari: jalankan_mcp.py.
 """
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp import Context, FastMCP
+from mcp.types import ClientCapabilities, ElicitationCapability
+from pydantic import BaseModel, Field
 
 from vb6_mcp.tools import inspeksi
 from vb6_mcp.tools.health import health_check as jalankan_health_check
@@ -13,10 +15,45 @@ from vb6_mcp.tools.health import health_check as jalankan_health_check
 server = FastMCP("vb6-mcp")
 
 
+class PersetujuanAksiData(BaseModel):
+    """Isian dialog persetujuan C5 yang dijawab PENGGUNA di harness."""
+
+    setuju: bool = Field(description="Centang untuk mengizinkan AI menekan tombol aksi data ini")
+
+
+async def dengan_izin_pengguna(ctx, kerjakan):
+    """Menjalankan aksi; bila broker menjawab 'butuh izin' (C5), minta persetujuan pengguna di harness.
+
+    `kerjakan(izin)` memanggil broker. Model tidak bisa mengisi izin: izin hanya True setelah
+    pengguna menekan setuju di dialog harness. Harness tanpa dialog -> aksi data ditolak.
+    """
+    jawaban = kerjakan(False)
+    if not jawaban.get("butuh_izin"):
+        return jawaban
+
+    bisa_dialog = ctx.session.check_client_capability(ClientCapabilities(elicitation=ElicitationCapability()))
+    if not bisa_dialog:
+        return {"ok": False, "galat": "Aksi data butuh persetujuan pengguna, tetapi harness ini tidak "
+                                       "mendukung dialog persetujuan MCP. Ditolak (C5)."}
+
+    detail = jawaban["detail"]
+    pesan = (
+        f"vb6-mcp minta izin: AI mau menekan '{detail['tombol']}' di form '{detail['form']}' "
+        f"(aplikasi sedang {detail['status_aplikasi']}). Aksi ini MENGUBAH DATA di database "
+        f"yang dinyatakan '{detail['db_target_declared']}'. Setujui?"
+    )
+    hasil = await ctx.elicit(pesan, PersetujuanAksiData)
+    if hasil.action == "accept" and hasil.data is not None and hasil.data.setuju:
+        jawaban = kerjakan(True)
+        jawaban["disetujui_pengguna"] = True
+        return jawaban
+    return {"ok": False, "galat": f"Pengguna tidak menyetujui ({hasil.action}). Aksi data tidak dilakukan."}
+
+
 @server.tool()
 def health_check() -> dict:
     """Memeriksa kesiapan lingkungan VB6: Python & paket, VB6.EXE, hak akses (token elevasi)
-    MCP dan proses VB6, setelan AppCompatFlags, status broker Admin, DPI, dan sesi RDP.
+    MCP dan proses VB6, setelan AppCompatFlags & UAC, status broker Admin, DPI, dan sesi RDP.
     Hanya membaca. Baca bagian 'peringatan' untuk langkah yang perlu dilakukan pengguna."""
     return jalankan_health_check()
 
@@ -36,12 +73,13 @@ def inspect_window(hwnd: int, max_depth: int = 3) -> dict:
 
 
 @server.tool()
-def click(hwnd: int, x: int | None = None, y: int | None = None, physical: bool = False) -> dict:
+async def click(ctx: Context, hwnd: int, x: int | None = None, y: int | None = None, physical: bool = False) -> dict:
     """Klik kontrol VB6. Tanpa x/y: tombol -> BM_CLICK, kontrol lain -> klik di tengah lewat pesan HWND
     (tidak menggeser kursor pengguna). x/y = titik relatif pojok kiri-atas kontrol dalam piksel
     (mis. sel MSFlexGrid). physical=True memakai kursor sungguhan, hanya saat pengguna diam (C7).
-    Tombol aksi data (Simpan/Hapus/Ubah/Posting/Save/Delete/Update) ditolak saat aplikasi berjalan (C5)."""
-    return inspeksi.click(hwnd, x, y, physical)
+    Tombol aksi data (Simpan/Hapus/Ubah/Posting/Save/Delete/Update) saat aplikasi berjalan: ditolak
+    bila database belum dinyatakan uji; bila sudah, pengguna ditanya lewat dialog harness (C5)."""
+    return await dengan_izin_pengguna(ctx, lambda izin: inspeksi.click(hwnd, x, y, physical, izin))
 
 
 @server.tool()
@@ -51,11 +89,12 @@ def set_text(hwnd: int, text: str) -> dict:
 
 
 @server.tool()
-def keys(hwnd: int, keys: str) -> dict:
+async def keys(ctx: Context, hwnd: int, keys: str) -> dict:
     """Kirim tombol keyboard ke jendela VB6 (sintaks pywinauto): {F5} jalankan, {F8} langkah,
     ^{BREAK} Ctrl+Break, {TAB}, {ENTER}, {ESC}, %{F4} Alt+F4, atau teks biasa. Jendela sasaran
-    diaktifkan dulu; hanya saat pengguna diam (C7); jendela pengguna dikembalikan sesudahnya."""
-    return inspeksi.keys(hwnd, keys)
+    diaktifkan dulu; hanya saat pengguna diam (C7); jendela pengguna dikembalikan sesudahnya.
+    Enter/Spasi ke tombol aksi data saat aplikasi berjalan mengikuti pagar C5."""
+    return await dengan_izin_pengguna(ctx, lambda izin: inspeksi.keys(hwnd, keys, izin))
 
 
 def main():

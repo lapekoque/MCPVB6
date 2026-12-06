@@ -18,7 +18,11 @@ def minta_broker(operasi, argumen=None):
         pesan = str(galat)
         if "belum menyala" in pesan:
             pesan += " " + SARAN_BROKER
-        return {"ok": False, "galat": pesan}
+        jawaban = {"ok": False, "galat": pesan}
+        if galat.jawaban.get("butuh_izin"):
+            jawaban["butuh_izin"] = True
+            jawaban["detail"] = galat.jawaban.get("detail", {})
+        return jawaban
 
 
 def vb6_windows(termasuk_tersembunyi=False):
@@ -34,9 +38,15 @@ def vb6_windows(termasuk_tersembunyi=False):
     return jawaban
 
 
-def click(hwnd, x=None, y=None, fisik=False):
-    """Klik kontrol VB6 lewat broker (pagar C5/C7 di broker)."""
-    return minta_broker("klik", {"hwnd": int(hwnd), "x": x, "y": y, "fisik": bool(fisik)})
+def click(hwnd, x=None, y=None, fisik=False, izin_pengguna=False):
+    """Klik kontrol VB6 lewat broker (pagar C5/C7 di broker).
+
+    izin_pengguna hanya diisi server.py setelah PENGGUNA menyetujui dialog di harness (C5);
+    tidak pernah menjadi argumen tool yang bisa diisi model.
+    """
+    return minta_broker("klik", {
+        "hwnd": int(hwnd), "x": x, "y": y, "fisik": bool(fisik), "izin_pengguna": bool(izin_pengguna),
+    })
 
 
 def set_text(hwnd, teks):
@@ -44,9 +54,11 @@ def set_text(hwnd, teks):
     return minta_broker("isi_teks", {"hwnd": int(hwnd), "teks": str(teks)})
 
 
-def keys(hwnd, tombol):
+def keys(hwnd, tombol, izin_pengguna=False):
     """Kirim tombol keyboard ke jendela VB6 lewat broker (pagar C5/C7 di broker)."""
-    return minta_broker("kirim_tombol", {"hwnd": int(hwnd), "tombol": str(tombol)})
+    return minta_broker("kirim_tombol", {
+        "hwnd": int(hwnd), "tombol": str(tombol), "izin_pengguna": bool(izin_pengguna),
+    })
 
 
 def inspect_window(hwnd, kedalaman_maks=3):

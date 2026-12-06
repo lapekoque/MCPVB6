@@ -6,11 +6,26 @@
 
 - **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2). Belum: interaksi UI/keyboard (no. 3), dialog (no. 4), capture (no. 5).
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
-- **Keputusan terbuka:** tidak ada.
-- **Keputusan terbuka:** tidak ada.
-- **Langkah berikutnya:** P1 no. 3 interaksi UI & keyboard lewat broker (`set_text`, `click`, `keys`, F5/F8/Ctrl+Break) dengan pagar C5 (aksi data diblokir sampai pengguna setuju) dan C7 (klik fisik hanya saat pengguna diam); pasang `pywinauto` ke `.venv`.
+- **Keputusan terbuka:** kata tombol data khusus SIMRS; Enter/Alt+huruf minta izin?; database saat F5 aplikasi SIMRS (lihat lanjutan 5).
+- **Keputusan terbuka:** kata tombol data khusus SIMRS; Enter/Alt+huruf minta izin?; database saat F5 aplikasi SIMRS (lihat lanjutan 5).
+- **Langkah berikutnya:** uji P1 no. 3 di VB6 dengan `tes/proyek_vb6/ProyekTes.vbp` (broker dinyalakan ulang); daftarkan vb6-mcp ke harness untuk membuktikan dialog persetujuan tampil ke pengguna.
 
 ---
+
+## 07-12-2026 (lanjutan 5): P1 no. 3 interaksi + persetujuan C5 lewat harness (belum diuji di VB6)
+
+- **Oleh:** Claude Code / claude-opus-5-5
+- **Kata pengguna:** "lanjut p1 no 3" · "semantara di mcp untukomunikasi / yg dimaksut data ini apa? / kita diskusi dulu" · "masuk ke harnes" (ditafsirkan: persetujuan aksi data lewat dialog di harness; harness tanpa dialog → ditolak)
+- **Dikerjakan:**
+  - `pywinauto` 0.6.9 dipasang ke `.venv` (`requirements.txt`).
+  - `core/interaksi.py`: `klik` (BM_CLICK / pesan mouse via PostMessage / fisik), `isi_teks` (WM_SETTEXT berbatas 2 dtk + baca ulang), `kirim_tombol` (sintaks pywinauto). C7: fisik/keyboard hanya bila pengguna diam ≥1,5 dtk, jendela sasaran dipastikan aktif, kursor & jendela pengguna dikembalikan. C5: caption mengandung kata aksi data saat IDE bukan design → `db_target_declared` ≠ `uji` ditolak; `uji` → butuh izin.
+  - `core/konfigurasi.py`: `safety_guardrails` (kata bawaan C5, hanya bisa ditambah dari config; `db_target_declared` bawaan `belum`).
+  - Broker: operasi `klik`, `isi_teks`, `kirim_tombol`; jawaban `butuh_izin` + detail; jejak "MENUNGGU izin" / "OK dengan izin pengguna".
+  - `server.py`: tool `click`, `set_text`, `keys`; dialog persetujuan MCP (elicitation) di harness; izin tidak pernah jadi argumen tool.
+  - Project VB6 tes tanpa database: `tes/proyek_vb6/` (FormTes: txtIsi, cmdTes, cmdSimpan), cp1252 + CRLF.
+- **Hasil uji:** sintaks lulus; pengenal aksi data (`&Simpan`, `HAPUS`, `Update Stok`, `Save As` = ya; `Simpanan`, `&Tes`, `Batal` = tidak); config hanya menambah kata; alur dialog (server tes di memori + broker palsu): setuju → broker dipanggil ulang dengan izin; tolak / tanpa centang / harness tanpa dialog → ditolak, broker tidak dipanggil ulang. **Belum diuji:** semua aksi di VB6 sungguhan (butuh broker baru + `ProyekTes.vbp` dibuka pengguna); apakah Claude Code menampilkan dialog MCP ke pengguna (dokumentasi `mcp`: harness agent *bisa* menjawab sendiri).
+- **Batas yang diketahui:** (1) pengenal aksi data hanya dari caption: tombol bergambar, caption lain ("Proses", "OK"), Alt+huruf, dan tombol Default lewat Enter ke form belum tertangkap; (2) token broker dan `config.json` bisa dibaca/ditulis akun pengguna, jadi pagar C5 menahan kesalahan model lewat tool, tetapi tidak menahan AI yang sengaja memanggil pipe broker langsung dari shell.
+- **Pertanyaan terbuka:** kata tombol data khusus SIMRS; Enter/Alt+huruf saat aplikasi berjalan ikut minta izin?; database saat F5 aplikasi SIMRS uji atau produksi?
 
 ## 07-12-2026 (lanjutan 4): UAC = 5; P1 no. 2 inspeksi jendela selesai
 

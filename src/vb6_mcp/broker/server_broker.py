@@ -101,6 +101,7 @@ def operasi_klik(argumen, keadaan):
     return interaksi.klik(
         int(argumen["hwnd"]), keadaan["exe_vb6"], keadaan["keamanan"],
         argumen.get("x"), argumen.get("y"), bool(argumen.get("fisik")),
+        bool(argumen.get("izin_pengguna")),
     )
 
 
@@ -111,7 +112,10 @@ def operasi_isi_teks(argumen, keadaan):
 
 def operasi_kirim_tombol(argumen, keadaan):
     """Mengirim tombol keyboard ke jendela VB6 (P1 no. 3); pagar C5/C7."""
-    return interaksi.kirim_tombol(int(argumen["hwnd"]), keadaan["exe_vb6"], keadaan["keamanan"], argumen["tombol"])
+    return interaksi.kirim_tombol(
+        int(argumen["hwnd"]), keadaan["exe_vb6"], keadaan["keamanan"], argumen["tombol"],
+        bool(argumen.get("izin_pengguna")),
+    )
 
 
 # Hanya operasi di daftar ini yang dijalankan broker. Operasi baru ditambah di sini, satu per satu.
@@ -146,13 +150,19 @@ def layani_permintaan(permintaan, token_sesi, keadaan):
     except interaksi.AksiDitolak as galat:
         catat_jejak(nama, "DITOLAK pagar")
         return {"ok": False, "galat": str(galat)}
+    except interaksi.ButuhIzin as galat:
+        catat_jejak(nama, "MENUNGGU izin pengguna (C5)")
+        return {"ok": False, "butuh_izin": True, "galat": str(galat), "detail": galat.detail}
     except (KeyError, ValueError, TypeError):
         catat_jejak(nama, "DITOLAK argumen salah")
         return {"ok": False, "galat": f"Argumen operasi '{nama}' tidak lengkap atau salah."}
     except Exception as galat:  # galat operasi dilaporkan, broker tetap hidup
         catat_jejak(nama, f"GAGAL {type(galat).__name__}")
         return {"ok": False, "galat": f"Operasi '{nama}' gagal: {type(galat).__name__}"}
-    catat_jejak(nama, "OK")
+    if (permintaan.get("args") or {}).get("izin_pengguna"):
+        catat_jejak(nama, "OK dengan izin pengguna (C5)")
+    else:
+        catat_jejak(nama, "OK")
     return {"ok": True, "hasil": hasil}
 
 
