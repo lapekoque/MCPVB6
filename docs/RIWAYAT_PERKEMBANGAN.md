@@ -4,6 +4,18 @@
 
 ---
 
+## 06-12-2026: Python 3.12 dipasang + peluncur VB6 pengguna biasa
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** "1 ya 2 a 3 ya" (1 = pasang Python 3.12 berdampingan; 2a = VB6 dibuka sebagai pengguna biasa; 3 = proses `CompatWindow` ditangani di `health_check`)
+- **Dikerjakan:**
+  - Python **3.12.10** dipasang lewat Python Install Manager (`py install 3.12`; tanda tangan python.org terverifikasi). Lokasi: `%LOCALAPPDATA%\Python\pythoncore-3.12-64\`. Panggil dengan `py -3.12`. Python 3.14.7 tetap bawaan.
+  - Penyebab VB6 berjalan Admin ditemukan: `HKLM\...\AppCompatFlags\Layers` untuk `VB6.EXE` = `~ RUNASADMIN WINXPSP2` (berlaku untuk semua pengguna); pintasan Start Menu tidak memaksa Admin. Registry **tidak diubah**.
+  - Dibuat `alat/buka_vb6_biasa.cmd`: membuka VB6 dengan `__COMPAT_LAYER=RunAsInvoker WinXPSp2` (paksaan Admin diabaikan, mode WinXP SP2 tetap). **Belum dijalankan** karena IDE pengguna sedang terbuka.
+- **Uji:** `py -3.12 --version` = 3.12.10; `python --version` = 3.14.7. Peluncur belum diuji.
+- **Risiko yang perlu dibuktikan:** sebagai pengguna biasa, compile project ActiveX DLL/OCX bisa gagal mendaftarkan komponen (registry HKCR); Standard EXE diperkirakan aman.
+- **Langkah berikutnya:** pengguna menutup VB6 → membuka lewat peluncur → mencoba buka & compile project → melapor hasilnya. Coding P1 menunggu instruksi pengguna (§7).
+
 ## 06-12-2026: Repo git dibuat + cek lingkungan VB6
 
 - **Oleh:** Claude Code / Claude Opus 5.5
