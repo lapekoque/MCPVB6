@@ -4,7 +4,18 @@
 
 ---
 
-## 06-12-2026: Make EXE sukses; VB6 masih Admin karena cache kompatibilitas
+## 06-12-2026: Restart tidak menolong; salinan folder VB98 jalan tanpa Admin
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** "sdh kebuka" (setelah restart)
+- **Hasil uji:**
+  1. Windows menyala 23:27, VB6 dibuka 23:30 → token **masih ELEVATED**. Dugaan "cache kompatibilitas" **terbantah**.
+  2. Seluruh folder VB98 (208 file, 36,6 MB) disalin ke folder sementara dan dijalankan langsung → **IDE terbuka sebagai pengguna biasa** (jendela "Microsoft Visual Basic"), lalu ditutup.
+- **Kesimpulan:** paksaan Admin terikat ke **lokasi** `C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB6.EXE`; sumber pastinya belum ditemukan (registry Layers HKLM/HKCU 64/32-bit bersih, tanpa custom SDB).
+- **Bukti jalan keluar:** VB6 yang dijalankan dari folder lain = pengguna biasa. Compile dari salinan **belum diuji**.
+- **Langkah berikutnya:** pengguna memilih: (a) VB6 dipakai dari salinan folder tetap, (b) helper MCP berhak Admin, (c) telusur sumber paksaan lebih lanjut.
+
+## 06-12-2026: Make EXE sukses; VB6 masih Admin (dugaan cache: terbantah, lihat entri atas)
 
 - **Oleh:** Claude Code / Claude Opus 5.5
 - **Kata pengguna:** screenshot "Open File – Security Warning" (bukan UAC) · "saya buka bisa" · "exe berhasil dibuat"
@@ -16,7 +27,7 @@
   5. `VB6.EXE` dijalankan langsung (CreateProcess) → galat **740** (perlu elevasi). Tetap 740 juga dengan `__COMPAT_LAYER=RunAsInvoker` dan HKCU `~ RUNASINVOKER`.
   6. Tidak ada custom SDB; HKLM Layers hanya `~ WINXPSP2`.
   7. **Salinan** `VB6.EXE` di folder lain jalan tanpa elevasi → paksaan terikat ke path, bukan isi file.
-- **Kesimpulan (dugaan kuat, belum terbukti):** cache kompatibilitas Windows masih menyimpan RUNASADMIN lama untuk path `VB98\VB6.EXE`; diperbarui setelah restart.
+- **Kesimpulan (dugaan kuat, belum terbukti; *dikoreksi 06-12-2026 oleh Claude Opus 5.5: terbantah setelah restart*):** cache kompatibilitas Windows masih menyimpan RUNASADMIN lama untuk path `VB98\VB6.EXE`; diperbarui setelah restart.
 - **Setelan uji:** nilai HKCU uji dihapus lagi; registry pengguna kembali bersih.
 - **Peringatan "Open File – Security Warning"** saat membuka `.vbp` dari D: (file tanpa Zone.Identifier): belum ditelusuri, tidak terkait elevasi.
 - **`.gitignore`:** `uji/` ditambahkan (hasil compile percobaan tidak masuk git).
