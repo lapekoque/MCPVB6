@@ -97,9 +97,16 @@ def susun_peringatan(hasil):
     if not vb6["exe_ada"]:
         peringatan.append(f"VB6.EXE tidak ditemukan di {vb6['exe_path']}. Atur vb6.exe_path di config.json.")
 
+    if hasil["hak_akses"]["uac"].get("naik_admin_tanpa_tanya"):
+        peringatan.append(
+            "UAC diatur menaikkan hak ke Admin TANPA bertanya (ConsentPromptBehaviorAdmin=0): "
+            "program apa pun, termasuk AI, bisa menjadi Admin diam-diam. Saran: setel ke 5 (minta persetujuan)."
+        )
+
     mcp_level = hasil["hak_akses"]["mcp"]
+    broker_admin = hasil["broker"].get("elevasi_dicek_mcp") == "admin"
     for proses in vb6["proses"]:
-        if proses["ide"] and proses["elevasi"] != mcp_level:
+        if proses["ide"] and proses["elevasi"] != mcp_level and not broker_admin:
             peringatan.append(
                 f"IDE VB6 (PID {proses['pid']}) berjalan sebagai {proses['elevasi']}, MCP sebagai {mcp_level}: "
                 "Windows (UIPI) memblokir kendali langsung. Kendali IDE harus lewat broker Admin (C9)."
@@ -139,7 +146,7 @@ def health_check():
         "versi_mcp": __version__,
         "python": compat.info_python(),
         "paket": compat.cek_paket(PAKET_WAJIB.values()),
-        "hak_akses": {"mcp": compat.elevasi_proses_ini()},
+        "hak_akses": {"mcp": compat.elevasi_proses_ini(), "uac": compat.baca_uac()},
         "vb6": periksa_vb6(konfigurasi["vb6"]["exe_path"]),
         "broker": periksa_broker(),
         "layar": {**compat.baca_dpi_sistem(), "dpi_awareness": mode_dpi, "sesi_rdp": compat.sesi_rdp()},

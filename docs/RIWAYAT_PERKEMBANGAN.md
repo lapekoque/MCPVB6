@@ -7,9 +7,22 @@
 - **Tahap:** coding P1. Sudah jadi: `health_check` (deteksi IDE VB6 Admin terbukti), kerangka `vb6-broker` mode kembangkan (pipe + token + allowlist `ping` + mati menganggur, diuji sebagai pengguna biasa). Belum: broker diuji sebagai Admin oleh pengguna, inspeksi/kendali IDE lewat broker, dialog, capture.
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** tidak ada.
-- **Langkah berikutnya:** pengguna menyalakan `mulai_broker.cmd` sebagai Admin → `health_check` membuktikan broker = admin dan `siap_kendali_ide: true`; lalu operasi broker inspeksi jendela IDE (P1 no. 2: daftar kontrol via HWND, status Design/Run/Break).
+- **Keputusan terbuka:** setelan UAC `ConsentPromptBehaviorAdmin=0` (naik Admin tanpa tanya), lihat entri 07-12-2026 (lanjutan 3).
+- **Langkah berikutnya:** operasi broker inspeksi jendela IDE (P1 no. 2: daftar kontrol via HWND, status Design/Run/Break); pasang `pywinauto` ke `.venv`.
 
 ---
+
+## 07-12-2026 (lanjutan 3): Broker Admin terbukti; temuan UAC
+
+- **Oleh:** Claude Code / claude-opus-5-5
+- **Kata pengguna:** "brokernyala" · "ga ada uac / cek cmdny / ya ada admin"
+- **Hasil uji:**
+  - Nyala pertama 00:11:40 = **biasa** (tanpa Run as administrator). Nyala kedua 00:12:39 = **admin** (dibaca broker dan dicek MCP lewat PID pemilik pipe, sama-sama admin).
+  - IDE VB6 PID 6908 = admin, `ide: true`. **`siap_kendali_ide: true`**. Klien MCP stdio lulus.
+- **Temuan:** tidak muncul UAC karena `ConsentPromptBehaviorAdmin = 0` (akun `RSWN Jak` anggota Administrators; naik Admin tanpa tanya). Akibatnya program apa pun milik akun ini, termasuk AI, bisa menjadi Admin diam-diam. Ini melemahkan dasar C9 ("AI tidak memegang Admin"). Registry **tidak diubah**.
+- **Dikerjakan:** `health_check` melaporkan setelan UAC (`hak_akses.uac`) + peringatan; peringatan UIPI disembunyikan bila broker admin sudah menyala.
+- **Langkah berikutnya:** sama dengan Ringkasan status.
+
 
 ## 07-12-2026 (lanjutan 2): Kerangka `vb6-broker` mode kembangkan
 

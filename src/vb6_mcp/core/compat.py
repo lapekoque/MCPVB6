@@ -197,6 +197,27 @@ def baca_layers(jalur_exe):
     return hasil
 
 
+def baca_uac():
+    """Setelan UAC Windows (hanya membaca).
+
+    ConsentPromptBehaviorAdmin = 0 berarti akun admin dinaikkan ke Admin TANPA ditanya,
+    sehingga program apa pun (termasuk AI) bisa menjadi Admin diam-diam (temuan 07-12-2026).
+    """
+    hasil = {}
+    jalur = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System"
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, jalur, 0, winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as kunci:
+            for nama in ("EnableLUA", "ConsentPromptBehaviorAdmin", "PromptOnSecureDesktop"):
+                try:
+                    hasil[nama] = winreg.QueryValueEx(kunci, nama)[0]
+                except FileNotFoundError:
+                    hasil[nama] = None
+    except FileNotFoundError:
+        pass
+    hasil["naik_admin_tanpa_tanya"] = hasil.get("EnableLUA") == 0 or hasil.get("ConsentPromptBehaviorAdmin") == 0
+    return hasil
+
+
 def status_pipe(nama_pipe):
     """Memeriksa apakah named pipe ada, tanpa tersambung ke pipe itu.
 
