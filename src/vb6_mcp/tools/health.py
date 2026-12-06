@@ -11,6 +11,7 @@ import os
 from vb6_mcp import __version__
 from vb6_mcp.core import compat
 from vb6_mcp.core.konfigurasi import NAMA_PIPE_BROKER, baca_konfigurasi
+from vb6_mcp.core.pipa import GagalBroker, panggil_broker
 
 # Paket yang dipakai bundle menurut spesifikasi §3 (nama modul untuk import)
 PAKET_WAJIB = {
@@ -55,6 +56,29 @@ def periksa_vb6(jalur_exe):
     }
 
 
+def periksa_broker():
+    """Status broker Admin: menyala/mati/sibuk, lalu bila menyala, tanya broker lewat operasi 'ping'."""
+    status = {"pipe": NAMA_PIPE_BROKER, "status": compat.status_pipe(NAMA_PIPE_BROKER)}
+    if status["status"] != "menyala":
+        return status
+    try:
+        jawaban, pid_broker = panggil_broker("ping")
+    except GagalBroker as galat:
+        status["status"] = "galat"
+        status["galat"] = str(galat)
+        return status
+    status.update({
+        "versi": jawaban.get("versi"),
+        "mode": jawaban.get("mode"),
+        "elevasi": jawaban.get("elevasi"),
+        # Level broker juga dicek dari sisi MCP lewat PID pemilik pipe, tidak hanya percaya jawaban broker
+        "elevasi_dicek_mcp": compat.elevasi_pid(pid_broker) if pid_broker else "tidak_terbaca",
+        "pid": pid_broker,
+        "menyala_sejak": jawaban.get("menyala_sejak"),
+    })
+    return status
+
+
 def susun_peringatan(hasil):
     """Daftar peringatan bahasa sederhana dari hasil pemeriksaan, beserta langkah untuk pengguna."""
     peringatan = []
@@ -81,11 +105,22 @@ def susun_peringatan(hasil):
                 "Windows (UIPI) memblokir kendali langsung. Kendali IDE harus lewat broker Admin (C9)."
             )
 
-    if hasil["broker"]["status"] != "menyala":
+    broker = hasil["broker"]
+    if broker["status"] == "galat":
+        peringatan.append(f"Broker tidak bisa dipakai: {broker['galat']}")
+    elif broker["status"] != "menyala":
         peringatan.append(
             "Broker Admin belum menyala: inspeksi/kendali IDE VB6 belum bisa dipakai. "
-            "Broker belum dibuat (P1 berikutnya)."
+            "Klik kanan mulai_broker.cmd (C:\\MCPVB6) -> Run as administrator."
         )
+    else:
+        if broker.get("mode") == "kembangkan":
+            peringatan.append("Broker berjalan dalam MODE KEMBANGKAN (kode dari repo, untuk uji pengembang).")
+        if broker.get("elevasi_dicek_mcp") != "admin":
+            peringatan.append(
+                f"Broker berjalan sebagai {broker.get('elevasi_dicek_mcp')}, bukan Admin: "
+                "kendali IDE VB6 (Admin) akan diblokir Windows. Jalankan mulai_broker.cmd sebagai administrator."
+            )
 
     if hasil["layar"]["sesi_rdp"]:
         peringatan.append(
@@ -106,11 +141,7 @@ def health_check():
         "paket": compat.cek_paket(PAKET_WAJIB.values()),
         "hak_akses": {"mcp": compat.elevasi_proses_ini()},
         "vb6": periksa_vb6(konfigurasi["vb6"]["exe_path"]),
-        "broker": {
-            "pipe": NAMA_PIPE_BROKER,
-            "status": compat.status_pipe(NAMA_PIPE_BROKER),
-            "mode": None,  # pakai/kembangkan: diisi broker setelah broker dibuat
-        },
+        "broker": periksa_broker(),
         "layar": {**compat.baca_dpi_sistem(), "dpi_awareness": mode_dpi, "sesi_rdp": compat.sesi_rdp()},
         "konfigurasi": {
             "asal_exe_path": konfigurasi["_asal_exe_path"],
@@ -120,5 +151,9 @@ def health_check():
     # Kunci paket ditampilkan dengan nama paket (bukan nama modul) agar mudah dibaca
     hasil["paket"] = {nama: hasil["paket"][modul] for nama, modul in PAKET_WAJIB.items()}
     hasil["peringatan"] = susun_peringatan(hasil)
-    hasil["siap_kendali_ide"] = hasil["broker"]["status"] == "menyala" and hasil["vb6"]["ide_terbuka"]
+    hasil["siap_kendali_ide"] = (
+        hasil["broker"]["status"] == "menyala"
+        and hasil["broker"].get("elevasi_dicek_mcp") == "admin"
+        and hasil["vb6"]["ide_terbuka"]
+    )
     return hasil

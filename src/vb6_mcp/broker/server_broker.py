@@ -1,0 +1,207 @@
+"""vb6-broker: bagian Admin (rancangan C9).
+
+Dinyalakan PENGGUNA lewat `mulai_broker.cmd` (klik kanan -> Run as administrator).
+Tidak pernah menyala sendiri. Mati sendiri setelah menganggur (bawaan 2 jam) atau Ctrl+C.
+
+Pagar (rancangan C9 §3):
+- hanya operasi di DAFTAR_OPERASI (allowlist); tidak ada shell, registry, atau jaringan;
+- pipe hanya bisa dibuka akun yang menyalakan broker, koneksi dari jaringan ditolak,
+  dan hanya satu broker boleh memegang nama pipe (FIRST_PIPE_INSTANCE);
+- setiap permintaan wajib membawa token sesi acak yang dibuat saat broker menyala;
+- jejak panggilan dicatat tanpa isi argumen (C6).
+"""
+
+import hmac
+import os
+import secrets
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+import pywintypes
+import win32api
+import win32event
+import win32file
+import win32pipe
+import win32security
+import winerror
+
+from vb6_mcp import __version__
+from vb6_mcp.core import compat
+from vb6_mcp.core.konfigurasi import FOLDER_MCP, NAMA_PIPE_BROKER
+from vb6_mcp.core.pipa import FILE_JEJAK, FILE_TOKEN, FOLDER_DATA_PENGGUNA, GagalBroker, baca_pesan, kirim_pesan
+
+MENGANGGUR_MAKS_DETIK = 2 * 60 * 60  # keputusan pengguna 06-12-2026: 2 jam
+PIPE_REJECT_REMOTE_CLIENTS = 0x00000008
+FILE_FLAG_FIRST_PIPE_INSTANCE = 0x00080000
+
+
+def mode_broker():
+    """'pakai' bila broker berjalan dari Program Files (P3), selain itu 'kembangkan' (dari repo)."""
+    folder_program = Path(os.environ.get("ProgramFiles", r"C:\Program Files")).resolve()
+    if folder_program in FOLDER_MCP.resolve().parents:
+        return "pakai"
+    return "kembangkan"
+
+
+def sid_pengguna_ini():
+    """SID akun yang menjalankan broker, dalam bentuk teks (S-1-5-21-...)."""
+    token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32security.TOKEN_QUERY)
+    sid = win32security.GetTokenInformation(token, win32security.TokenUser)[0]
+    return win32security.ConvertSidToStringSid(sid)
+
+
+def buat_atribut_keamanan(sid):
+    """Hak akses pipe: hanya akun `sid` (D:P = tanpa warisan), label integritas Medium
+    agar vb6-mcp (pengguna biasa) boleh menulis ke broker yang berjalan sebagai Admin."""
+    sddl = f"D:P(A;;GA;;;{sid})S:(ML;;NW;;;ME)"
+    deskriptor = win32security.ConvertStringSecurityDescriptorToSecurityDescriptor(
+        sddl, win32security.SDDL_REVISION_1
+    )
+    atribut = pywintypes.SECURITY_ATTRIBUTES()
+    atribut.SECURITY_DESCRIPTOR = deskriptor
+    return atribut
+
+
+def catat_jejak(operasi, hasil):
+    """Satu baris jejak: waktu, operasi, hasil. Tidak pernah mencatat isi argumen atau teks kontrol."""
+    waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with open(FILE_JEJAK, "a", encoding="utf-8") as berkas:
+        berkas.write(f"{waktu}\t{operasi}\t{hasil}\n")
+
+
+# ---------------------------------------------------------------- operasi (allowlist)
+
+def operasi_ping(_argumen, keadaan):
+    """Menjawab status broker; dipakai health_check."""
+    return {
+        "versi": __version__,
+        "mode": keadaan["mode"],
+        "elevasi": compat.elevasi_proses_ini(),
+        "pid": os.getpid(),
+        "menyala_sejak": keadaan["menyala_sejak"],
+        "menganggur_maks_detik": keadaan["menganggur_maks_detik"],
+    }
+
+
+# Hanya operasi di daftar ini yang dijalankan broker. Operasi baru ditambah di sini, satu per satu.
+DAFTAR_OPERASI = {
+    "ping": operasi_ping,
+}
+
+
+def layani_permintaan(permintaan, token_sesi, keadaan):
+    """Memeriksa token + allowlist, lalu menjalankan operasi. Selalu mengembalikan dict jawaban."""
+    token = str(permintaan.get("token", ""))
+    if not hmac.compare_digest(token, token_sesi):
+        catat_jejak("-", "DITOLAK token salah")
+        return {"ok": False, "galat": "Token sesi salah."}
+
+    nama = permintaan.get("op")
+    fungsi = DAFTAR_OPERASI.get(nama)
+    if fungsi is None:
+        catat_jejak(str(nama)[:40], "DITOLAK bukan operasi yang diizinkan")
+        return {"ok": False, "galat": f"Operasi '{nama}' tidak diizinkan broker."}
+
+    try:
+        hasil = fungsi(permintaan.get("args") or {}, keadaan)
+    except Exception as galat:  # galat operasi dilaporkan, broker tetap hidup
+        catat_jejak(nama, f"GAGAL {type(galat).__name__}")
+        return {"ok": False, "galat": f"Operasi '{nama}' gagal: {type(galat).__name__}"}
+    catat_jejak(nama, "OK")
+    return {"ok": True, "hasil": hasil}
+
+
+def jalankan(menganggur_maks_detik=MENGANGGUR_MAKS_DETIK):
+    """Loop utama broker: tunggu klien, layani satu permintaan, putuskan, ulangi."""
+    FOLDER_DATA_PENGGUNA.mkdir(parents=True, exist_ok=True)
+    keadaan = {
+        "mode": mode_broker(),
+        "menyala_sejak": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "menganggur_maks_detik": menganggur_maks_detik,
+    }
+
+    try:
+        pipe = win32pipe.CreateNamedPipe(
+            NAMA_PIPE_BROKER,
+            win32pipe.PIPE_ACCESS_DUPLEX | win32file.FILE_FLAG_OVERLAPPED | FILE_FLAG_FIRST_PIPE_INSTANCE,
+            win32pipe.PIPE_TYPE_MESSAGE | win32pipe.PIPE_READMODE_MESSAGE | win32pipe.PIPE_WAIT
+            | PIPE_REJECT_REMOTE_CLIENTS,
+            1,  # hanya satu klien dalam satu waktu
+            64 * 1024,
+            64 * 1024,
+            0,
+            buat_atribut_keamanan(sid_pengguna_ini()),
+        )
+    except pywintypes.error as galat:
+        if galat.winerror in (winerror.ERROR_ACCESS_DENIED, winerror.ERROR_PIPE_BUSY):
+            print("Broker lain sudah menyala (nama pipe sudah dipakai). Broker ini berhenti.")
+            return 1
+        raise
+
+    token_sesi = secrets.token_hex(32)
+    FILE_TOKEN.write_text(token_sesi, encoding="ascii")
+
+    print("=" * 64)
+    print(f" vb6-broker {__version__}   MODE: {keadaan['mode'].upper()}   hak akses: {compat.elevasi_proses_ini()}")
+    if keadaan["mode"] == "kembangkan":
+        print(f" Kode dijalankan dari repo {FOLDER_MCP} (mode uji pengembang).")
+    lama = f"{menganggur_maks_detik // 60} menit" if menganggur_maks_detik >= 60 else f"{menganggur_maks_detik} detik"
+    print(f" Mati sendiri setelah menganggur {lama}. Tutup jendela / Ctrl+C untuk berhenti.")
+    print("=" * 64)
+    catat_jejak("mulai", f"mode={keadaan['mode']} elevasi={compat.elevasi_proses_ini()}")
+
+    overlapped = pywintypes.OVERLAPPED()
+    overlapped.hEvent = win32event.CreateEvent(None, True, False, None)
+    terakhir_aktif = time.monotonic()
+    alasan_berhenti = "menganggur"
+    try:
+        while True:
+            # Tunggu klien tersambung, sambil memeriksa batas menganggur tiap 1 detik
+            win32event.ResetEvent(overlapped.hEvent)
+            kode = win32pipe.ConnectNamedPipe(pipe, overlapped)
+            tersambung = kode == winerror.ERROR_PIPE_CONNECTED
+            while not tersambung:
+                if win32event.WaitForSingleObject(overlapped.hEvent, 1000) == win32event.WAIT_OBJECT_0:
+                    tersambung = True
+                elif time.monotonic() - terakhir_aktif > menganggur_maks_detik:
+                    win32file.CancelIo(pipe)
+                    return 0
+
+            try:
+                permintaan = baca_pesan(pipe, 5000)
+                jawaban = layani_permintaan(permintaan, token_sesi, keadaan)
+                kirim_pesan(pipe, jawaban, 5000)
+            except (GagalBroker, TimeoutError, ValueError, pywintypes.error) as galat:
+                catat_jejak("-", f"GAGAL komunikasi {type(galat).__name__}")
+            finally:
+                # Pastikan jawaban sudah dibaca klien sebelum sambungan diputus
+                try:
+                    win32file.FlushFileBuffers(pipe)
+                except pywintypes.error:
+                    pass
+                win32pipe.DisconnectNamedPipe(pipe)
+            terakhir_aktif = time.monotonic()
+    except KeyboardInterrupt:
+        alasan_berhenti = "dihentikan pengguna"
+        return 0
+    finally:
+        catat_jejak("berhenti", alasan_berhenti)
+        win32file.CloseHandle(pipe)
+        try:
+            if FILE_TOKEN.read_text(encoding="ascii").strip() == token_sesi:
+                FILE_TOKEN.unlink()
+        except FileNotFoundError:
+            pass
+        print(f"Broker berhenti ({alasan_berhenti}).")
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    menganggur = MENGANGGUR_MAKS_DETIK
+    if "--menganggur-detik" in argv:
+        # Hanya boleh lebih pendek dari 2 jam (untuk uji); tidak bisa diperpanjang.
+        nilai = int(argv[argv.index("--menganggur-detik") + 1])
+        menganggur = max(5, min(nilai, MENGANGGUR_MAKS_DETIK))
+    return jalankan(menganggur)

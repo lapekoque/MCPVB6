@@ -4,12 +4,31 @@
 
 ## Ringkasan status
 
-- **Tahap:** coding P1 dimulai 07-12-2026. Sudah jadi: kerangka `src/vb6_mcp/` + tool `health_check` (diuji lewat klien MCP). Belum: broker Admin (`vb6-broker`), inspeksi/kendali IDE, dialog, capture.
+- **Tahap:** coding P1. Sudah jadi: `health_check` (deteksi IDE VB6 Admin terbukti), kerangka `vb6-broker` mode kembangkan (pipe + token + allowlist `ping` + mati menganggur, diuji sebagai pengguna biasa). Belum: broker diuji sebagai Admin oleh pengguna, inspeksi/kendali IDE lewat broker, dialog, capture.
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** tidak ada.
-- **Langkah berikutnya:** P1 lanjutan: kerangka `vb6-broker` mode kembangkan (named pipe ber-ACL + token, allowlist kosong dulu), lalu `health_check` membaca status broker sungguhan.
+- **Langkah berikutnya:** pengguna menyalakan `mulai_broker.cmd` sebagai Admin → `health_check` membuktikan broker = admin dan `siap_kendali_ide: true`; lalu operasi broker inspeksi jendela IDE (P1 no. 2: daftar kontrol via HWND, status Design/Run/Break).
 
 ---
+
+## 07-12-2026 (lanjutan 2): Kerangka `vb6-broker` mode kembangkan
+
+- **Oleh:** Claude Code / claude-opus-5-5
+- **Dasar:** langkah berikutnya yang sudah diputuskan ("ki lanjut bikin mcpnya", "sekarang fokus ke mcp"); juga "daripda nanti terulang salah terues cek riwayat dong" → keputusan final pengguna dikumpulkan di `CLAUDE.md` (tabel, tidak ditanyakan ulang).
+- **Dikerjakan:**
+  - `src/vb6_mcp/core/pipa.py`: klien pipe (pesan JSON, token sesi, batas tunggu 10 dtk, PID pemilik pipe untuk cek level broker).
+  - `src/vb6_mcp/broker/server_broker.py`: pipe `\\.\pipe\vb6-mcp-broker` dengan DACL hanya SID akun penyala + label Medium, `PIPE_REJECT_REMOTE_CLIENTS`, satu instance (`FIRST_PIPE_INSTANCE`, broker kedua ditolak); token acak di `%LOCALAPPDATA%\vb6-mcp\broker.token` (dihapus saat berhenti); allowlist hanya `ping`; mati setelah menganggur 2 jam (`--menganggur-detik` hanya bisa memperpendek); jejak `broker.log` tanpa isi argumen; banner MODE KEMBANGKAN.
+  - `jalankan_broker.py`, `mulai_broker.cmd` (klik kanan → Run as administrator).
+  - `health_check` memanggil `ping` bila broker menyala; level broker dicek dari sisi MCP (PID pemilik pipe), bukan hanya dari jawaban broker; `siap_kendali_ide` butuh broker admin + IDE terbuka.
+- **Hasil uji** (broker dijalankan sebagai pengguna biasa, batas menganggur 8 dtk):
+  1. `health_check` membaca broker: menyala, kembangkan, biasa; peringatan "bukan Admin" muncul.
+  2. Operasi `jalankan_shell` → ditolak. 3. Token salah → ditolak. 4. Broker kedua → ditolak ("Broker lain sudah menyala").
+  5. Broker mati sendiri setelah 8,0 dtk; token terhapus; pipe mati. Jejak tercatat tanpa isi.
+  - IDE VB6 yang dibuka pengguna (PID 3760) terdeteksi: `elevasi: admin`, `ide: true` (kelas `wndclass_desked_gsk`). Klien MCP stdio: lulus. HKCU TypeLib VB6 bersih.
+  - Diperbaiki saat uji: handle pywin32 ke ctypes perlu `int()`; galat 231 (pipe sibuk) pada broker kedua.
+  - **Belum diuji:** broker sebagai Admin (butuh pengguna).
+- **Catatan rancangan:** token & ACL berasal dari akun yang menyalakan broker. Bila Admin memakai akun lain (bukan akun yang sama dengan "Run as administrator"), vb6-mcp tidak bisa membaca token/pipe; belum ditangani.
+- **Langkah berikutnya:** sama dengan Ringkasan status.
 
 ## 07-12-2026 (lanjutan): Kaitan ke STANDAR_AI_TIM dicabut
 
