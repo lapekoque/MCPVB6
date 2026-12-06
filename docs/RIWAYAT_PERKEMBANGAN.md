@@ -7,9 +7,17 @@
 - **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 di harness belum diuji), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Belum: capture (no. 5).
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
-- **Langkah berikutnya:** pengguna membuka ulang sesi Claude Code dan menyetujui server `vb6-mcp` dari `.mcp.json` → uji dialog persetujuan C5 di harness; P1 no. 5 `capture_window` (screenshot berdasarkan HWND, opsi samarkan C6).
+- **Langkah berikutnya:** uji ulang dialog persetujuan C5 di Claude Code (Antigravity) setelah dibuka ulang, langkah di `CLAUDE.md` › Uji C5 di harness; P1 no. 5 `capture_window` (screenshot berdasarkan HWND, opsi samarkan C6).
 
 ---
+
+## 07-12-2026 (lanjutan 10): Uji dialog persetujuan C5 di harness (percobaan 1)
+
+- **Oleh:** Claude Code (di Antigravity) / claude-opus-5-5
+- **Kata pengguna:** "broker sudah nyala, lanjut a" · "saya kan tadi bilang pake antigravvity ... saya akn lakukan ulang manututp anti graivvity trus oepn folder"
+- **Dikerjakan:** `health_check` (broker menyala, `kode_terbaru = true`, IDE ProyekTes terbuka); `config.json` sementara `db_target_declared = uji`; ProyekTes dijalankan (`keys {F5}` → status `run`); `click` `&Simpan` 2x.
+- **Hasil uji:** kedua klik → `Pengguna tidak menyetujui (decline)`, `dialogs` kosong (tombol tidak tertekan, pagar menahan). Uji ke-2 diminta disetujui tetapi tetap `decline`, sehingga belum terbukti dialog tampil di layar pengguna. `config.json` sementara dihapus lagi (kembali `belum`).
+- **Langkah berikutnya:** pengguna membuka ulang Antigravity + folder; uji ulang sesuai langkah di `CLAUDE.md` › Uji C5 di harness. Bila dialog tetap tidak tampil: catat bahwa harness ini menolak otomatis, lalu pengguna memilih uji di terminal `claude` atau menerima "aksi data selalu ditolak".
 
 ## 07-12-2026 (lanjutan 9): Status terakhir disimpan; database diarahkan programmer
 
