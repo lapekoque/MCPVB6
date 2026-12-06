@@ -18,7 +18,8 @@
 - **Dikerjakan:** `health_check` (broker menyala, `kode_terbaru = true`); `config.json` sementara `db_target_declared = uji`; `keys {F5}` → ProyekTes `run`; `inspect_window` form "MCP Form Tes"; `click` `&Simpan` (uji tolak).
 - **Hasil uji:** harness lolos cek kemampuan `elicitation` (kalau tidak, galatnya "harness ini tidak mendukung dialog"), dialog **tampil sekejap lalu hilang**, jawaban `decline` datang tanpa pengguna memilih. Tombol tidak tertekan, tanpa MsgBox (pagar aman, fail-closed). ProyekTes tetap berjalan. Uji setuju **tidak dijalankan** (akan berkedip lagi). `config.json` dihapus (kembali `belum`).
 - **Kesimpulan:** di Claude Code ekstensi (Antigravity) dialog C5 tidak bisa dijawab pengguna; penyebab pasti belum diketahui (dugaan: cara ekstensi/mode izin menangani elicitation, belum dibuktikan).
-- **Langkah berikutnya:** pengguna memilih jalan (lihat pertanyaan di percakapan lanjutan 11): uji di terminal `claude`, uji dengan mode izin lain, atau rancangan persetujuan cadangan (perlu persetujuan, mengubah keputusan "persetujuan lewat dialog harness").
+- **Percobaan 3 (pilihan pengguna "2 dulu, mode izin sudah saya ganti"):** mode izin diganti pengguna (dari auto); `config.json` sementara lagi; `click` `&Simpan` (uji setuju) → tetap `decline`, `dialogs` kosong, dan kali ini dialog **tidak tampil sama sekali** di layar pengguna. `config.json` dihapus lagi. Jadi mengganti mode izin tidak membuat dialog bisa dijawab di Antigravity.
+- **Langkah berikutnya:** pilihan 1 (uji di terminal `claude` di `C:\MCPVB6`); bila gagal juga, pilihan 3 (rancangan persetujuan cadangan, perlu persetujuan pengguna); atau pilihan 4 (terima: aksi data selalu ditolak di Antigravity, lanjut P1 no. 5).
 
 ## 07-12-2026 (lanjutan 10): Uji dialog persetujuan C5 di harness (percobaan 1)
 
