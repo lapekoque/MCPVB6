@@ -35,6 +35,10 @@ POTONGAN_KELAS_ISIAN = (
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 
 
+class TidakBisaDitangkap(Exception):
+    """Jendela tidak bisa/boleh ditangkap; pesannya diteruskan apa adanya ke pemanggil."""
+
+
 def kelas_isian(kelas):
     nama = (kelas or "").lower()
     return any(potongan in nama for potongan in POTONGAN_KELAS_ISIAN)
@@ -45,7 +49,7 @@ def ambil_gambar(hwnd):
     kiri, atas, kanan, bawah = win32gui.GetWindowRect(hwnd)
     lebar, tinggi = kanan - kiri, bawah - atas
     if lebar <= 0 or tinggi <= 0:
-        raise ValueError("ukuran jendela nol (diminimize?)")
+        raise TidakBisaDitangkap("ukuran jendela nol (diminimize?)")
 
     dc_jendela = win32gui.GetWindowDC(hwnd)
     dc_sumber = win32ui.CreateDCFromHandle(dc_jendela)
@@ -126,15 +130,15 @@ def tangkap_jendela(hwnd, exe_vb6, samarkan="isian"):
     """Memotret jendela VB6, menyamarkan sesuai pilihan, menyimpan PNG. Mengembalikan info file."""
     jendela.pastikan_sasaran(hwnd, exe_vb6)
     if samarkan not in PILIHAN_SAMARKAN:
-        raise ValueError(f"samarkan harus salah satu dari {PILIHAN_SAMARKAN}")
+        raise TidakBisaDitangkap(f"samarkan harus salah satu dari {PILIHAN_SAMARKAN}")
     alasan = alasan_tidak_tergambar(hwnd)
     if alasan:
-        raise ValueError(alasan)
+        raise TidakBisaDitangkap(alasan)
 
     mulai = time.monotonic()
     gambar, berhasil, asal = ambil_gambar(hwnd)
     if not berhasil or gambar_kosong(gambar):
-        raise ValueError("PrintWindow tidak menghasilkan gambar (jendela belum tergambar?)")
+        raise TidakBisaDitangkap("PrintWindow tidak menghasilkan gambar (jendela belum tergambar?)")
 
     jumlah_samar = 0
     if samarkan == "semua":

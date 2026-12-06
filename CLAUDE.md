@@ -15,20 +15,23 @@
 | 3 | `click`, `set_text`, `keys` + pagar C5/C7 | lanjutan 6 |
 | 4 | `dialogs`, `dialog_respond` (+ C5 di dialog) | lanjutan 7 |
 | — | dialog persetujuan C5 di harness: **Claude Code terminal** LULUS tolak + setuju | lanjutan 12 |
+| 5 | `capture_window` (PrintWindow, tetap utuh walau tertutup; `samarkan` isian/semua/tidak C6; PNG di `%LOCALAPPDATA%\vb6-mcp\tangkapan\`, 20 terakhir) | lanjutan 13 |
 
-**Belum:** P1 no. 5 `capture_window` (kode jadi, uji VB6 lewat broker menunggu broker dinyalakan ulang, lanjutan 13); P2, P3.
+**P1 selesai.** **Belum:** P2, P3.
 
-**Temuan terbuka (lanjutan 13), perbaiki SETELAH capture_window selesai:** IDE VB6 yang diminimize → VB6 menyembunyikan `wndclass_desked_gsk`, yang tersisa `IDEOwner` di -32000 berjudul "... - Microsoft Visual Basic [...]". `health_check` (`compat.py:170`) dan `vb6_windows` (`jendela.py:112`) hanya melihat jendela terlihat → IDE minimize dianggap tidak ada. `capture_window` pada IDE minimize **ditolak** dengan pesan, tidak memulihkan sendiri (C7).
+**Temuan terbuka (lanjutan 13), dikerjakan BERIKUTNYA (capture sudah selesai):** IDE VB6 yang diminimize → VB6 menyembunyikan `wndclass_desked_gsk`, yang tersisa `IDEOwner` di -32000 berjudul "... - Microsoft Visual Basic [...]". `health_check` (`compat.py:170`) dan `vb6_windows` (`jendela.py:112`) hanya melihat jendela terlihat → IDE minimize dianggap tidak ada. `capture_window` pada IDE minimize **ditolak** dengan pesan, tidak memulihkan sendiri (C7).
 
 **Uji C5 di harness (07-12-2026, lanjutan 10–12):** **LULUS di Claude Code terminal** (lanjutan 12): tolak → `decline`; setuju → `disetujui_pengguna: true`, MsgBox ProyekTes "Tombol Simpan tertekan: pagar C5 bocor!" (teks bawaan untuk uji tolak; di uji setuju ini hasil yang benar). Di **Antigravity** dialog tidak bisa dijawab: Percobaan 1: 2x `decline`. Percobaan 2 (setelah Antigravity dibuka ulang): cek `elicitation` lolos, dialog **berkedip sekejap lalu hilang**, `decline` datang tanpa pengguna memilih; ProyekTes tetap berjalan, tanpa MsgBox (aman). Percobaan 3 (mode izin diganti pengguna, bukan auto): dialog **tidak tampil sama sekali**, tetap `decline`. Jalur **setuju tidak bisa diuji di Antigravity**; jangan ulangi di sana. Aksi data yang butuh izin dikerjakan dari terminal `claude`. **Cara uji (bila perlu diulang):** (1) `health_check`; (2) tulis `config.json` sementara `{"safety_guardrails": {"db_target_declared": "uji"}}` (ProyekTes tanpa database); (3) `vb6_windows` → bila IDE `design`, `keys {F5}`; (4) `inspect_window` form "MCP Form Tes" → `click` tombol `&Simpan`: uji tolak lalu uji setuju; setuju → MsgBox "Tombol Simpan tertekan" (tutup dengan `dialog_respond OK`); (5) tanyakan pengguna apakah dialog tampil; (6) **hapus `config.json`** setelah uji.
 
 **Cara melanjutkan setelah sesi dibuka ulang:**
 1. Claude Code membaca `.mcp.json` saat sesi dibuka; pengguna menyetujui server `vb6-mcp` → tool `health_check`, `vb6_windows`, dst. tersedia langsung.
 2. Broker dinyalakan PENGGUNA: klik kanan `mulai_broker.cmd` → Run as administrator → Yes. Jalankan `health_check`: `elevasi_dicek_mcp = admin` dan `kode_terbaru = true`; bila `false`, minta pengguna menyalakan ulang broker (kode berubah).
-3. Uji ulang cepat tanpa harness: `.venv\Scripts\python.exe tes\skrip\uji_mcp.py` (8 tool), `uji_p1no3.py`, `uji_p1no4.py` (butuh `tes\proyek_vb6\ProyekTes.vbp` terbuka di VB6). Skrip lain: `uji_broker.py` (broker non-admin, saat broker asli MATI), `uji_izin.py` (alur dialog persetujuan, tanpa VB6), `cari_tombol.py <folder project>` (cari tombol penulis DB).
+3. Uji ulang cepat tanpa harness: `.venv\Scripts\python.exe tes\skrip\uji_mcp.py` (8 tool), `uji_p1no3.py`, `uji_p1no4.py`, `uji_p1no5.py` (capture; ProyekTes harus `run`) (butuh `tes\proyek_vb6\ProyekTes.vbp` terbuka di VB6). Skrip lain: `uji_broker.py` (broker non-admin, saat broker asli MATI), `uji_izin.py` (alur dialog persetujuan, tanpa VB6), `cari_tombol.py <folder project>` (cari tombol penulis DB).
 
 **Jebakan yang sudah terjadi (jangan diulang):**
 - Broker lama masih menyala → operasi baru "tidak diizinkan"; cek `kode_terbaru`.
+- Server `vb6-mcp` di sesi harness tetap memakai kode lama sampai disambungkan ulang (`/mcp` → vb6-mcp → Reconnect); tool baru belum muncul. Uji kode baru lewat skrip `tes/skrip/` (menyalakan server MCP sendiri).
+- Galat `ValueError` dari operasi broker tertelan menjadi "Argumen ... salah"; galat yang pesannya perlu sampai ke AI memakai kelas galat khusus yang ditangkap di `layani_permintaan`.
 - Membuka `ProyekTes.vbp` memunculkan dialog SourceSafe (Login → Cancel; "Add this project to SourceSafe?" → No); IDE *disabled* selama dialog terbuka. Tangani dengan `dialogs` + `dialog_respond`.
 - Input dari `keys` dihitung "pengguna aktif": aksi fisik berikutnya tunggu ≥1,8 dtk (C7).
 - Python/heredoc dari Git Bash bisa gagal menulis file; file berisi `\` ditulis dengan alat tulis file/PowerShell lalu dibaca ulang.

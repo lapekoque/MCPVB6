@@ -169,6 +169,9 @@ def layani_permintaan(permintaan, token_sesi, keadaan):
     except jendela.SasaranDitolak as galat:
         catat_jejak(nama, "DITOLAK sasaran bukan VB6")
         return {"ok": False, "galat": str(galat)}
+    except tangkap.TidakBisaDitangkap as galat:
+        catat_jejak(nama, "DITOLAK tidak bisa ditangkap")
+        return {"ok": False, "galat": str(galat)}
     except interaksi.AksiDitolak as galat:
         catat_jejak(nama, "DITOLAK pagar")
         return {"ok": False, "galat": str(galat)}
