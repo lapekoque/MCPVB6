@@ -1,6 +1,6 @@
 # Rancangan P2: pengaman file, build, dan konversi koordinat
 
-> Status: **USULAN, menunggu persetujuan pengguna** (07-12-2026). Dasar: `SPESIFIKASI_MCP.md` §4, §6 P2 no. 6–10, §8 C1, C2, C3, C5, C10; `RANCANGAN_C9_HELPER_ADMIN.md` §3 no. 2–3.
+> Status: **DISETUJUI** 07-12-2026 ("1 ya 2 ya 3 ya 4 a 5 ya 6 ya"): keputusan §5 no. 1–6 mengikuti saran (no. 4 = a). Dasar: `SPESIFIKASI_MCP.md` §4, §6 P2 no. 6–10, §8 C1, C2, C3, C5, C10; `RANCANGAN_C9_HELPER_ADMIN.md` §3 no. 2–3.
 > P2 adalah tahap pertama yang **menulis file project VB6**. Karena itu urutannya dimulai dari uji coba (spike) yang hanya membuktikan perilaku, lalu baca, lalu baru tulis.
 
 ## 1. Masalah yang dijawab P2

@@ -17,7 +17,7 @@
 | — | dialog persetujuan C5 di harness: **Claude Code terminal** LULUS tolak + setuju | lanjutan 12 |
 | 5 | `capture_window` (PrintWindow, tetap utuh walau tertutup; `samarkan` isian/semua/tidak C6; PNG di `%LOCALAPPDATA%\vb6-mcp\tangkapan\`, 20 terakhir) | lanjutan 13 |
 
-**P1 selesai.** **P2:** rancangan `docs/RANCANGAN_P2.md` (07-12-2026) **menunggu persetujuan** keputusan no. 1–6 di §5; belum ada coding P2. **Belum:** P3.
+**P1 selesai.** **P2:** rancangan `docs/RANCANGAN_P2.md` **disetujui** 07-12-2026 (keputusan di tabel bawah); sedang P2-0 spike. **Belum:** P3.
 
 **IDE diminimize (diperbaiki & lulus, lanjutan 14):** VB6 menyembunyikan `wndclass_desked_gsk`, yang tersisa `IDEOwner` di -32000. Kini `health_check` (`ide_diminimize` + peringatan) dan `vb6_windows` (`ide[].diminimize`, tetap tercantum tanpa `include_hidden`) mengenalinya. `capture_window`/`click`/`set_text`/`keys` ke IDE diminimize **ditolak** dengan pesan; MCP tidak memulihkan sendiri (C7), minta pengguna.
 
@@ -56,6 +56,7 @@
 | Kata tombol data ditambah dari pencarian kode SIMRS (closing, proses, eksekusi, set harga, perbaiki) | "2. cari" 07-12 |
 | Saat aplikasi berjalan, Enter dan Alt+huruf/angka ikut minta izin (C5) | "3 ya" 07-12 |
 | Aplikasi SIMRS bisa tersambung ke database uji **atau** produksi; MCP tidak perlu tahu sendiri, programmer yang mengarahkan (`db_target_declared`) | "4. bisa dua duanya" · "tenang databaas nanti programer yg arahkan kamu ga usah tau" 07-12 |
+| Rancangan P2 disetujui: (1) file VB6 diedit **hanya lewat tool MCP**, bukan Edit/Write harness; (2) selama P2 hanya `tes\proyek_vb6` yang boleh ditulis, SystemAdministration setelah P2 lulus + pengguna menyatakan; (3) spike boleh mengubah `FormTes.frm` dari luar saat dimuat IDE (pulihkan dengan git); (4) compile gagal → rollback otomatis file yang hash-nya masih tulisan MCP, lalu lapor; (5) backup maks 20 salinan/file dan 30 hari; (6) penulis file = `vb6-mcp` biasa, broker hanya `/make` + muat ulang IDE | "1 ya 2 ya 3 ya 4 a 5 ya 6 ya" 07-12 |
 | Status terakhir disimpan di `CLAUDE.md` (bagian atas) + skrip uji di `tes/skrip/`, agar obrolan yang hilang tidak memaksa mengulang percobaan | "simpan starus terahir ..." 07-12 |
 
 Yang perlu ditanyakan hanya hal yang **belum** ada di tabel ini.
