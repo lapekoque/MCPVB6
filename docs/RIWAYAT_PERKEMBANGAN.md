@@ -1,0 +1,42 @@
+# Riwayat Perkembangan: MCP-VB6
+
+> **Ringkasan:** project MCP agar AI bisa membantu programmer coding VB6 secara natif, seperti programmer (baca project, edit aman, compile, kendali IDE, uji + bukti). Dimulai 06-12-2026 dari telaah percakapan ChatGPT "Codex Untuk VB6". Terpisah dari STANDAR_AI_TIM (keputusan pengguna 06-12-2026).
+
+---
+
+## 06-12-2026: Usulan C1–C10 disetujui, masuk spesifikasi §8
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** "c1 saat kamu kerja otomatis saya tidak kerja di form itu atau fitur itu, kalo pun iya saya mengawasi kerjamu dan melihatnya saya bisa intrupt kapanpun, ini membuktikan 1 form atau fitur dikerjakan bukan oleh 2 entitas. oe"
+- **Tafsiran:** "oe" = oke untuk C1–C10; C1 direvisi menjadi prinsip *1 form/fitur, 1 pengerja*.
+- **Dikerjakan:** salinan asli spesifikasi disimpan di `sumber/SPESIFIKASI_MCP_asli_06-12-2026.md`; `SPESIFIKASI_MCP.md` ditambah §8 *Aturan Sinkronisasi* (teks §1–§7 tidak diubah); status `TELAAH_SINKRON.md` jadi disetujui.
+- **Uji:** belum ada kode.
+- **Commit:** belum ada repo git.
+- **Langkah berikutnya:** cek VB6 IDE terpasang (hanya melihat); `git init` di `C:\MCPVB6`; lalu mulai P1 bila pengguna memberi instruksi coding (§7).
+
+## 06-12-2026: Spesifikasi `vb6-mcp-bundle` diterima + telaah sinkronisasi
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** "telaah file ini, pahami filosofinya tujuannya arahnya, sinkronkan jangan bertabrakan" (file `mcpvb6.md`)
+- **Dikerjakan:**
+  - Spesifikasi disimpan apa adanya sebagai dokumen induk: `docs/SPESIFIKASI_MCP.md`.
+  - Telaah + 10 titik bentrok (C1–C10) dengan usulan penyelesaian ditulis di `docs/TELAAH_SINKRON.md` (status usulan).
+  - Sinkron dengan telaah sebelumnya: Python/pywinauto & GUI via HWND diikuti; Add-in VBIDE turun jadi kandidat P3; peta kode/Graphify dan Feature Registry dinyatakan di luar cakupan bundle.
+- **Uji:** belum ada kode.
+- **Commit:** belum ada repo git.
+- **Langkah berikutnya:** pengguna memutuskan usulan C1–C10 → yang disetujui dimasukkan ke `SPESIFIKASI_MCP.md` (naik versi).
+
+## 06-12-2026: Telaah percakapan ChatGPT + pemisahan project
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** "buka ini baca telaah pahami" · "pake plywrigth" · "pisahkan dulu dari standar ai tim … cita2nya bikin mcp biar bisa bantu programmer coding secara natif layaknya programmer … pisahkan mana yg masuk ke materi mcp mana yg kira2 masuk ke project md" · "sejajar dengan standar ai tim" · "simpan dulu catatan yg masuk ke project md nanti klo udah jelas baru tawarkan"
+- **Dikerjakan:**
+  - Link share ChatGPT dibaca lewat Playwright (Chrome, tanpa jendela); teksnya disimpan di `sumber/chatgpt_codex_untuk_vb6.txt`.
+  - Telaah: arah percakapan bagus (hanya baca, tidak hapus otomatis, uji coba 1 modul). Celah yang ditemukan: data pasien/rahasia di kode tidak dibahas, kebijakan bila registry putus belum ada, klaim Graphify PR #5795 belum dicek, kendali IDE lewat klik GUI rapuh.
+  - Usulan arsitektur (belum disetujui): jalur utama **Add-in VB6 Extensibility (VBIDE)** + build `VB6.EXE /make` + editor aman (ANSI, CRLF, `.frx`) + uji UI Automation/screenshot; klik GUI hanya cadangan.
+  - Pemilahan: materi MCP vs aturan project SIMRS. Bagian aturan project disimpan di `docs/CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md` (status ditunda).
+  - Folder project dibuat di `C:\MCPVB6` (sejajar `C:\STANDAR_AI_TIM`).
+- **Uji:** tidak ada kode; isi share terbaca 766 baris.
+- **Commit:** belum ada repo git.
+- **Belum beres:** folder kosong lama `C:\STANDAR_AI_TIM\MCPVB6` belum terhapus (penghapusan otomatis ditolak pemeriksaan keamanan; dihapus manual oleh pengguna).
+- **Langkah berikutnya:** *(diperbarui oleh entri spesifikasi di atas: `ARCHITECTURE.md` diganti `SPESIFIKASI_MCP.md` milik pengguna)* pengguna memutuskan: (a) tulis `ARCHITECTURE.md` materi MCP, (b) spike Add-in VBIDE di Windows 11, (c) cek klaim Graphify/Windows GUI MCP/FlaUI MCP, (d) `git init` repo sendiri.

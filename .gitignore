@@ -1,0 +1,9 @@
+# Hasil turunan / sementara
+.backup_mcp/
+.mcp_vb6.lock
+__pycache__/
+*.pyc
+.venv/
+*.log
+.env
+config.json

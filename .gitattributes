@@ -1,0 +1,13 @@
+# File VB6: byte dijaga apa adanya (cp1252 + CRLF), git tidak boleh mengubah
+*.frm -text
+*.bas -text
+*.cls -text
+*.ctl -text
+*.vbp -text
+*.vbg -text
+*.dsr -text
+*.frx binary
+*.ctx binary
+*.res binary
+*.ocx binary
+*.dll binary
