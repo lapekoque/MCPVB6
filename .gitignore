@@ -10,3 +10,7 @@ config.json
 
 # Hasil uji lokal (EXE/OCX hasil compile percobaan)
 uji/
+
+# Berkas lokal IDE VB6 (posisi jendela, penanda SourceSafe)
+*.vbw
+MSSCCPRJ.SCC
