@@ -4,12 +4,29 @@
 
 ## Ringkasan status
 
-- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), kode interaksi `click`/`set_text`/`keys` + persetujuan C5 di harness (P1 no. 3, belum diuji di VB6). Belum: dialog (no. 4), capture (no. 5).
+- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 di harness belum diuji). Belum: dialog (no. 4), capture (no. 5).
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** kata tombol data khusus SIMRS; Enter/Alt+huruf minta izin?; database saat F5 aplikasi SIMRS (lihat lanjutan 5).
-- **Langkah berikutnya:** uji P1 no. 3 di VB6 dengan `tes/proyek_vb6/ProyekTes.vbp` (broker dinyalakan ulang); daftarkan vb6-mcp ke harness untuk membuktikan dialog persetujuan tampil ke pengguna.
+- **Langkah berikutnya:** P1 no. 4 penanganan dialog `#32770` (baca pesan, pilih tombol), termasuk dialog SourceSafe; daftarkan vb6-mcp ke harness (menunggu jawaban pengguna).
 
 ---
+
+## 07-12-2026 (lanjutan 6): P1 no. 3 diuji di VB6 sungguhan, lulus
+
+- **Oleh:** Claude Code / claude-opus-5-5
+- **Kata pengguna:** "sudah" (broker dinyalakan ulang 01:17:40 sebagai Admin, `ProyekTes.vbp` dibuka di VB6 kedua). Pendaftaran vb6-mcp ke harness belum dijawab, belum dilakukan.
+- **Kejadian:** percobaan pertama berhenti di F5 karena IDE tes *disabled*: VB6 menampilkan dialog **"Visual SourceSafe Login"** (add-in SourceSafe) saat membuka project. Isian password terbaca `None` (tidak bocor lewat `WM_GETTEXT`). Dialog ditutup lewat `click` Cancel (BM_CLICK), lalu uji diulang. Bahan untuk P1 no. 4 (dialog).
+- **Hasil uji** (klien MCP stdio + broker Admin, project tes tanpa database):
+  1. `keys {F5}` → status `run`, form runtime `ThunderFormDC` muncul.
+  2. Klik fisik 0,2 dtk sesudah F5 → **ditolak C7** (input dari F5 terhitung aktivitas).
+  3. `inspect_window` form: `ThunderTextBox`, `ThunderCommandButton` Tes & Simpan.
+  4. `set_text` "halo mcp" → terverifikasi; `click` Tes (BM_CLICK) → judul form "MCP Form Tes - diklik: halo mcp".
+  5. `click` Simpan dan `keys {ENTER}` ke Simpan → **ditolak C5** (`db_target_declared = 'belum'`); tidak ada MsgBox "pagar C5 bocor".
+  6. `click` fisik Tes (titik 56,16) → judul "diklik: fisik"; kursor kembali ke posisi awal.
+  7. `keys ^{BREAK}` → `break`; `{F5}` → `run`; `%{F4}` ke form → `design`.
+  - Jejak broker: OK dan DITOLAK pagar tercatat tanpa isi. HKCU TypeLib VB6 bersih.
+- **Belum diuji:** dialog persetujuan C5 di harness sungguhan (butuh vb6-mcp didaftarkan ke harness + `db_target_declared = uji`).
+- **Langkah berikutnya:** P1 no. 4 penanganan dialog (`#32770`: baca pesan, pilih OK/Yes/No/End/Debug), termasuk dialog SourceSafe; pendaftaran ke harness menunggu jawaban pengguna.
 
 ## 07-12-2026 (lanjutan 5): P1 no. 3 interaksi + persetujuan C5 lewat harness (belum diuji di VB6)
 
