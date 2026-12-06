@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "vb6-mcp": {
+      "type": "stdio",
+      "command": "C:\\MCPVB6\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\MCPVB6\\jalankan_mcp.py"]
+    }
+  }
+}

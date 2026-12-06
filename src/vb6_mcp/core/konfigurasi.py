@@ -15,8 +15,13 @@ FILE_CONFIG = FOLDER_MCP / "config.json"
 
 VB6_EXE_BAWAAN = r"C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB6.EXE"
 
-# Spesifikasi §8 C5: Simpan/Hapus/Ubah/Posting/Save/Delete/Update (daftar dapat diatur, hanya ditambah)
-KATA_AKSI_DATA_BAWAAN = ("simpan", "hapus", "ubah", "posting", "save", "delete", "update")
+# Spesifikasi §8 C5: Simpan/Hapus/Ubah/Posting/Save/Delete/Update (daftar dapat diatur, hanya ditambah).
+# Ditambah 07-12-2026 dari pencarian kode SIMRS (Aplikasi System Administration): tombol yang
+# handler _Click-nya terbukti menulis ke database (INSERT/UPDATE/DELETE/Execute/sp_).
+KATA_AKSI_DATA_BAWAAN = (
+    "simpan", "hapus", "ubah", "posting", "save", "delete", "update",
+    "closing", "proses", "eksekusi", "set harga", "perbaiki",
+)
 
 # Nama pipe broker Admin (rancangan C9). Broker belum dibuat; health_check hanya memeriksa ada/tidaknya.
 NAMA_PIPE_BROKER = r"\\.\pipe\vb6-mcp-broker"

@@ -15,6 +15,12 @@
 | Python 3.12 berdampingan dengan 3.14 | "1 ya" 06-12 |
 | Catatan aturan project SIMRS ditunda, ditawarkan setelah jelas | "simpan dulu ... nanti klo udah jelas baru tawarkan" 06-12 |
 | Sebelum meminta pengguna menghapus folder: periksa ulang isinya dulu | pelajaran 06-12 (folder project pernah hilang) |
+| UAC `ConsentPromptBehaviorAdmin` = 5 (naik Admin selalu ditanya) | "1 ya" 07-12 |
+| Persetujuan aksi data (C5) lewat dialog MCP di harness; harness tanpa dialog → ditolak | "masuk ke harnes" 07-12 |
+| vb6-mcp didaftarkan ke Claude Code lewat `.mcp.json` project | "1 ya" 07-12 |
+| Kata tombol data ditambah dari pencarian kode SIMRS (closing, proses, eksekusi, set harga, perbaiki) | "2. cari" 07-12 |
+| Saat aplikasi berjalan, Enter dan Alt+huruf/angka ikut minta izin (C5) | "3 ya" 07-12 |
+| Aplikasi SIMRS bisa tersambung ke database uji **atau** produksi (dari `req.ocx`, terenkripsi) | "4. bisa dua duanya" 07-12; cara MCP mengetahuinya belum diputuskan |
 
 Yang perlu ditanyakan hanya hal yang **belum** ada di tabel ini.
 

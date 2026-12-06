@@ -96,17 +96,25 @@ def status_ide_proses(pid):
     return hasil[0] if hasil else None
 
 
-def pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna=False, teks=None, nama_aksi=None):
+def tombol_pemicu_aksi(tombol):
+    """True bila urutan tombol berisi Enter atau Alt+huruf/angka (keputusan pengguna 07-12-2026:
+    saat aplikasi berjalan keduanya bisa memicu Simpan lewat tombol Default / akselerator).
+    Alt+tombol khusus (mis. %{F4} menutup form, %{DOWN} membuka ComboBox) tidak termasuk."""
+    return bool(re.search(r"\{ENTER|~|%[A-Za-z0-9]", tombol, re.IGNORECASE))
+
+
+def pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna=False, teks=None, nama_aksi=None, paksa=False):
     """C5: aksi pada tombol data saat aplikasi berjalan.
 
     `teks` = teks yang diperiksa (bawaan: caption kontrol `hwnd`; untuk dialog: isi pesannya).
+    `paksa` = anggap aksi data tanpa melihat teks (Enter / Alt+huruf saat aplikasi berjalan).
     1. db_target_declared bukan "uji" -> selalu ditolak (dibaca ulang dari config setiap kali).
     2. belum ada izin pengguna -> ButuhIzin (vb6-mcp menampilkan dialog persetujuan di harness).
     3. ada izin pengguna -> boleh.
     """
     if teks is None:
         teks = jendela.baca_teks(hwnd) or ""
-    if not adalah_aksi_data(teks, keamanan["data_action_words"]):
+    if not paksa and not adalah_aksi_data(teks, keamanan["data_action_words"]):
         return False
     status = status_ide_proses(jendela.pid_jendela(hwnd))
     if status == "design":
@@ -250,7 +258,12 @@ def kirim_tombol(hwnd, exe_vb6, keamanan, tombol, izin_pengguna=False):
     tombol = str(tombol)
     if not tombol or len(tombol) > PANJANG_TOMBOL_MAKS:
         raise AksiDitolak(f"Tombol kosong atau lebih dari {PANJANG_TOMBOL_MAKS} karakter.")
-    if re.search(r"\{ENTER|~|\{SPACE| ", tombol, re.IGNORECASE):
+    if tombol_pemicu_aksi(tombol):
+        # Enter / Alt+huruf saat aplikasi berjalan: selalu dianggap aksi data (C5)
+        pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna, paksa=True,
+                                 nama_aksi=f"tombol keyboard {tombol}")
+    elif re.search(r"\{SPACE| ", tombol, re.IGNORECASE):
+        # Spasi pada tombol data yang sedang fokus = menekan tombol itu
         pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna)
 
     pastikan_pengguna_diam()

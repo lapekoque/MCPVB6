@@ -6,10 +6,23 @@
 
 - **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 di harness belum diuji), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Belum: capture (no. 5).
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
-- **Keputusan terbuka:** kata tombol data khusus SIMRS; Enter/Alt+huruf minta izin?; database saat F5 aplikasi SIMRS (lihat lanjutan 5).
-- **Langkah berikutnya:** P1 no. 5 `capture_window` (screenshot jendela/form berdasarkan HWND, opsi samarkan C6); daftarkan vb6-mcp ke harness (menunggu jawaban pengguna).
+- **Keputusan terbuka:** cara MCP mengetahui database yang sedang dipakai aplikasi (uji/produksi), lihat lanjutan 8.
+- **Langkah berikutnya:** pengguna membuka ulang sesi Claude Code dan menyetujui server `vb6-mcp` dari `.mcp.json` → uji dialog persetujuan C5 di harness; P1 no. 5 `capture_window` (screenshot berdasarkan HWND, opsi samarkan C6).
 
 ---
+
+## 07-12-2026 (lanjutan 8): Kata tombol data dari kode SIMRS, Enter/Alt minta izin, `.mcp.json`
+
+- **Oleh:** Claude Code / claude-opus-5-5
+- **Kata pengguna:** "1 ya / 2. cari / 3 ya / 4. bisa dua duanya"
+- **Dikerjakan:**
+  - **Pencarian (hanya baca kode, tanpa database)** di `D:\RunningSource\Aplikasi System Administration\` (281 form): tulisan CommandButton + apakah handler `_Click` (atau prosedur form yang dipanggilnya) memuat INSERT/UPDATE/DELETE/Execute/sp_/AddNew/.Update. Hasil: simpan 144/175 menulis, hapus 73/113, ubah 9/18, update 2/3. Di luar daftar tetapi terbukti menulis: closing, proses, eksekusi, set harga, perbaiki data (belum bayar). Kasus khusus (tidak ditambahkan, terlalu umum): tutup 3/204 (frmJadwalKerja, frmPemesananBarang, frmTerimaBarangLangsung), tambah 1/11 (frmPOAKaryawan), lanjutkan (frmLogin), connect (frmSetServer).
+  - Kata bawaan C5 ditambah: `closing`, `proses`, `eksekusi`, `set harga`, `perbaiki`.
+  - C5 keyboard: saat aplikasi berjalan (bukan design), Enter (`{ENTER}`, `~`) dan Alt+huruf/angka (`%s`) selalu dianggap aksi data; Alt+tombol khusus (`%{F4}`, `%{DOWN}`) tidak.
+  - `.mcp.json` project: server `vb6-mcp` (stdio, `.venv` Python 3.12).
+  - **Koneksi database aplikasi:** `settingdb.ini` (server `192.168.0.37`, database `qa_semarang`) ternyata tidak dipakai lagi (penulisan dikomentari). Aplikasi membaca server/database/user/password dari `App.Path\req.ocx` (format INI, nilai dienkripsi, dibuka `Decrypt_Text` di frmSetServer). Isi `req.ocx` tidak dibuka; user/password `settingdb.ini` disensor saat dibaca.
+- **Hasil uji:** pengenal tombol pemicu (`{ENTER}`, `~`, `%s` = ya; `%{F4}`, `%{DOWN}`, `{F5}`, `^{BREAK}` = tidak); kata baru dikenali (`&Proses`, `Set Harga`, `Perbaiki Data Belum Bayar`, `Closing`, `E&ksekusi` = ya; `Cari`, `Tutup` = tidak); `.mcp.json` valid; klien MCP stdio 8 tool, lulus. Broker perlu dinyalakan ulang untuk memuat kode baru.
+- **Langkah berikutnya:** sama dengan Ringkasan status.
 
 ## 07-12-2026 (lanjutan 7): P1 no. 4 dialog, lulus di VB6
 
