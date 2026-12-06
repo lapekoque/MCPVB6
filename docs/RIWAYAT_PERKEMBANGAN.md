@@ -4,13 +4,28 @@
 
 ---
 
+## 06-12-2026: Opsi (a) salinan VB98 gagal compile; efek samping registry dipulihkan
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** "a, langsung sampai langkah 4" (ditafsirkan: termasuk izin uji compile, dengan syarat `.vbp` dibuktikan tidak berubah)
+- **Dikerjakan & hasil:**
+  1. VB98 disalin ke `C:\VB98\` (208 file, 38.404.133 byte, sama persis).
+  2. `.vbp` dicek: `Type=Exe`, `AutoIncrementVer=0`, `Path32=".."`. Compile dari salinan ke `uji/` dengan `/outdir` → **GAGAL**: *"Visual Basic was not able to start up due to an invalid system configuration. Missing or not registered VB6TMPL.TLB"*. Hash `.vbp`/`.vbw` sebelum = sesudah; tidak ada EXE tertulis ke `D:\RunningSource`.
+  3. **Koreksi bukti sebelumnya:** jendela "Microsoft Visual Basic" pada uji salinan folder kemungkinan kotak pesan galat, bukan IDE. Klaim "salinan VB98 jalan sebagai pengguna biasa" hanya benar untuk *proses*, belum untuk *IDE yang berfungsi*.
+  4. **Efek samping uji (ditemukan & dipulihkan):** salinan VB6 menulis pendaftaran setengah jadi `HKCU\Software\Classes\TypeLib\{FCFB3D2E-A0FA-1068-A738-08002B3371B5}\6.0\9\win32 = C:\VB98\VB6.OLB` (menimpa tampilan HKLM). Dicadangkan (`.reg` di scratchpad sesi), lalu dihapus; VB6.OLB kembali terbaca dari lokasi asli. HKLM tidak disentuh.
+  5. Langkah 3 (pintasan) dan 4 (asosiasi `.vbp`) **dilewati**, karena salinan tidak berfungsi.
+- **Kesimpulan:** ada dua rintangan terpisah: (1) Windows menuntut elevasi untuk path asli `VB6.EXE` (galat 740, sumber belum ketemu); (2) VB6 butuh hak tulis registry sistem untuk mendaftarkan type library-nya (VB6TMPL/VB6.OLB). Menjalankan VB6 tanpa Admin tidak realistis tanpa langkah admin tambahan.
+- **Sisa di disk:** `C:\VB98\` (36,6 MB) masih ada, menunggu keputusan.
+- **Pelajaran untuk MCP:** uji "jalan" wajib memeriksa jendela IDE (kelas `wndclass_desked_gsk`), bukan sekadar judul jendela; setiap uji yang menjalankan VB6 harus memeriksa perubahan registry HKCU sesudahnya.
+- **Langkah berikutnya:** pengguna memilih arah C9 yang baru (lihat percakapan).
+
 ## 06-12-2026: Restart tidak menolong; salinan folder VB98 jalan tanpa Admin
 
 - **Oleh:** Claude Code / Claude Opus 5.5
 - **Kata pengguna:** "sdh kebuka" (setelah restart)
 - **Hasil uji:**
   1. Windows menyala 23:27, VB6 dibuka 23:30 → token **masih ELEVATED**. Dugaan "cache kompatibilitas" **terbantah**.
-  2. Seluruh folder VB98 (208 file, 36,6 MB) disalin ke folder sementara dan dijalankan langsung → **IDE terbuka sebagai pengguna biasa** (jendela "Microsoft Visual Basic"), lalu ditutup.
+  2. Seluruh folder VB98 (208 file, 36,6 MB) disalin ke folder sementara dan dijalankan langsung → **IDE terbuka sebagai pengguna biasa** (jendela "Microsoft Visual Basic"), lalu ditutup. *(Dikoreksi 06-12-2026 oleh Claude Opus 5.5: jendela itu kemungkinan pesan galat; lihat entri atas.)*
 - **Kesimpulan:** paksaan Admin terikat ke **lokasi** `C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB6.EXE`; sumber pastinya belum ditemukan (registry Layers HKLM/HKCU 64/32-bit bersih, tanpa custom SDB).
 - **Bukti jalan keluar:** VB6 yang dijalankan dari folder lain = pengguna biasa. Compile dari salinan **belum diuji**.
 - **Langkah berikutnya:** pengguna memilih: (a) VB6 dipakai dari salinan folder tetap, (b) helper MCP berhak Admin, (c) telusur sumber paksaan lebih lanjut.
