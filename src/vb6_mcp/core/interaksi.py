@@ -144,6 +144,8 @@ def pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna=False, teks=None, nam
 
 def pastikan_bisa_dipakai(hwnd):
     if not win32gui.IsWindowVisible(hwnd):
+        if win32gui.GetClassName(akar(hwnd)) in (jendela.KELAS_IDE_VB6, "IDEOwner"):
+            raise AksiDitolak(jendela.PESAN_IDE_DIMINIMIZE)
         raise AksiDitolak(f"HWND {hwnd} tidak terlihat.")
     if not win32gui.IsWindowEnabled(hwnd):
         raise AksiDitolak(f"HWND {hwnd} tidak aktif (disabled).")

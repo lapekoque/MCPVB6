@@ -15,6 +15,8 @@ import win32con
 import win32gui
 import win32process
 
+from vb6_mcp.core import compat
+
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 user32.SendMessageTimeoutW.argtypes = [
     wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM,
@@ -23,6 +25,8 @@ user32.SendMessageTimeoutW.argtypes = [
 user32.SendMessageTimeoutW.restype = wintypes.LPARAM
 
 KELAS_IDE_VB6 = "wndclass_desked_gsk"
+PESAN_IDE_DIMINIMIZE = ("IDE VB6 sedang diminimize (VB6 menyembunyikan jendela utamanya). Minta pengguna "
+                        "memulihkannya dari taskbar; MCP tidak memulihkan sendiri (C7).")
 PANJANG_TEKS_MAKS = 200   # teks kontrol dipotong agar jawaban tetap kecil
 KONTROL_MAKS = 500        # batas jumlah kontrol per inspeksi (C8: tetap cepat)
 BATAS_PESAN_MILIDETIK = 200
@@ -105,21 +109,33 @@ def status_ide(judul):
 
 
 def daftar_jendela_vb6(exe_vb6, termasuk_tersembunyi=False):
-    """Semua jendela tingkat atas milik VB6.EXE, plus status IDE untuk jendela utamanya."""
-    hasil = []
+    """Semua jendela tingkat atas milik VB6.EXE, plus status IDE untuk jendela utamanya.
 
-    def periksa(hwnd, _):
-        if not termasuk_tersembunyi and not win32gui.IsWindowVisible(hwnd):
-            return True
+    Jendela utama IDE yang diminimize (disembunyikan VB6) tetap dicantumkan walau
+    termasuk_tersembunyi=False, dengan ide.diminimize = True (temuan 07-12-2026).
+    """
+    milik_vb6 = []
+
+    def kumpulkan(hwnd, _):
         if jendela_milik_vb6(hwnd, exe_vb6):
-            data = info_jendela(hwnd)
-            data["pid"] = pid_jendela(hwnd)
-            if data["kelas"] == KELAS_IDE_VB6:
-                data["ide"] = status_ide(data["teks"])
-            hasil.append(data)
+            milik_vb6.append(hwnd)
         return True
 
-    win32gui.EnumWindows(periksa, None)
+    win32gui.EnumWindows(kumpulkan, None)
+    pid_minimize = compat.pid_ide_diminimize({pid_jendela(h) for h in milik_vb6})
+
+    hasil = []
+    for hwnd in milik_vb6:
+        kelas = win32gui.GetClassName(hwnd)
+        terlihat = win32gui.IsWindowVisible(hwnd)
+        ide_minimize = kelas == KELAS_IDE_VB6 and not terlihat and pid_jendela(hwnd) in pid_minimize
+        if not termasuk_tersembunyi and not terlihat and not ide_minimize:
+            continue
+        data = info_jendela(hwnd)
+        data["pid"] = pid_jendela(hwnd)
+        if kelas == KELAS_IDE_VB6:
+            data["ide"] = {**status_ide(data["teks"]), "diminimize": ide_minimize}
+        hasil.append(data)
     return hasil
 
 

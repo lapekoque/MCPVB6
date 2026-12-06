@@ -32,6 +32,8 @@ def periksa_vb6(jalur_exe):
     nama_exe = os.path.basename(jalur_exe)
     daftar_pid = compat.cari_pid(nama_exe)
     kelas_per_pid = compat.kelas_jendela_per_pid(daftar_pid)
+    # IDE yang diminimize: jendela utamanya disembunyikan VB6, jadi tidak ada di daftar kelas terlihat
+    pid_minimize = compat.pid_ide_diminimize(daftar_pid)
 
     proses = []
     for pid in daftar_pid:
@@ -39,7 +41,8 @@ def periksa_vb6(jalur_exe):
         proses.append({
             "pid": pid,
             "elevasi": compat.elevasi_pid(pid),
-            "ide": KELAS_IDE_VB6 in kelas,
+            "ide": KELAS_IDE_VB6 in kelas or pid in pid_minimize,
+            "ide_diminimize": pid in pid_minimize,
             "kelas_jendela": sorted(set(kelas)),
         })
 
@@ -112,6 +115,11 @@ def susun_peringatan(hasil):
             peringatan.append(
                 f"IDE VB6 (PID {proses['pid']}) berjalan sebagai {proses['elevasi']}, MCP sebagai {mcp_level}: "
                 "Windows (UIPI) memblokir kendali langsung. Kendali IDE harus lewat broker Admin (C9)."
+            )
+        if proses["ide_diminimize"]:
+            peringatan.append(
+                f"IDE VB6 (PID {proses['pid']}) sedang diminimize: capture_window/keys ke IDE ini ditolak "
+                "sampai pengguna memulihkannya dari taskbar (MCP tidak memulihkan sendiri, C7)."
             )
 
     broker = hasil["broker"]

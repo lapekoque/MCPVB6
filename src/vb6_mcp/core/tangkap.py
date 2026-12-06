@@ -120,8 +120,7 @@ def alasan_tidak_tergambar(hwnd):
     kelas = win32gui.GetClassName(hwnd)
     if not win32gui.IsWindowVisible(hwnd) or win32gui.IsIconic(hwnd):
         if kelas in (jendela.KELAS_IDE_VB6, "IDEOwner"):
-            return ("IDE VB6 sedang diminimize (VB6 menyembunyikan jendela utamanya). Minta pengguna "
-                    "memulihkannya dari taskbar; MCP tidak memulihkan sendiri (C7).")
+            return jendela.PESAN_IDE_DIMINIMIZE
         return "Jendela sedang tersembunyi atau diminimize; tidak bisa ditangkap. Minta pengguna menampilkannya."
     return None
 

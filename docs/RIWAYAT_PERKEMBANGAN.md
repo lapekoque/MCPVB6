@@ -7,10 +7,22 @@
 - **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 lulus di Claude Code terminal, lanjutan 12), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Capture `capture_window` (no. 5, lulus di VB6, lanjutan 13). **P1 selesai.**
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
-- **Temuan terbuka (lanjutan 13):** IDE VB6 yang diminimize dianggap tidak ada oleh `health_check` (`compat.py:170`) dan `vb6_windows` (`jendela.py:112`). Perbaikan dikerjakan **setelah** `capture_window` selesai.
-- **Langkah berikutnya:** perbaiki temuan IDE minimize di `health_check`/`vb6_windows`, lalu P2. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+- **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
+- **Langkah berikutnya:** P2 (C1 satu form/satu pengerja, C2 rollback, C3 encoding, edit file aman). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
 
 ---
+
+## 07-12-2026 (lanjutan 14): Perbaikan IDE minimize di `health_check` / `vb6_windows` / interaksi: LULUS
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "ya lanjut perbaiki IDE minimize"
+- **Dikerjakan:**
+  - `compat.pid_ide_diminimize()`: ciri IDE diminimize = di proses yang sama ada `wndclass_desked_gsk` **tersembunyi** + `IDEOwner` **terlihat** di posisi minimize (iconic atau rect kiri ≤ -32000). Hanya kelas & posisi, tanpa teks (C6).
+  - `health_check`: `proses[].ide` juga true untuk IDE diminimize; kunci baru `ide_diminimize`; peringatan "IDE (PID n) sedang diminimize: capture_window/keys ditolak sampai pengguna memulihkannya".
+  - `vb6_windows` (`jendela.daftar_jendela_vb6`): jendela IDE yang disembunyikan karena minimize tetap dicantumkan walau `include_hidden=false`; `ide[].diminimize` baru.
+  - `click`/`set_text`/`keys` ke IDE diminimize: pesan penolakan jelas (semula "HWND tidak terlihat"); penolakan terjadi sebelum apa pun dikirim. Pesan disatukan di `jendela.PESAN_IDE_DIMINIMIZE` (dipakai juga `capture_window`).
+- **Uji (IDE SystemAdministration pid 7312 diminimize pengguna, broker dinyalakan ulang):** `health_check` → 7312 `ide true, ide_diminimize true` + peringatan; `vb6_windows` → 9 jendela, IDE SystemAdministration `design, diminimize true`; `keys {ESC}` ke IDE itu → ditolak dengan pesan IDE diminimize; `uji_p1no5.py` lulus ulang. **Setelah pengguna memulihkan IDE:** `ide_diminimize false`, peringatan hilang, `vb6_windows` `diminimize false`. **LULUS.**
+- **Langkah berikutnya:** P2.
 
 ## 07-12-2026 (lanjutan 13): P1 no. 5 `capture_window` LULUS di VB6 + temuan IDE minimize
 

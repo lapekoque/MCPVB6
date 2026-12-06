@@ -61,6 +61,12 @@ advapi32.GetTokenInformation.argtypes = [
 user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
 user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
 user32.IsWindowVisible.argtypes = [wintypes.HWND]
+user32.IsIconic.argtypes = [wintypes.HWND]
+user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+
+KELAS_IDE_VB6 = "wndclass_desked_gsk"
+KELAS_PEMILIK_IDE = "IDEOwner"
+POSISI_MINIMIZE = -32000  # Windows menaruh jendela yang diminimize di (-32000, -32000)
 
 WNDENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
@@ -175,6 +181,42 @@ def kelas_jendela_per_pid(daftar_pid):
 
     user32.EnumWindows(WNDENUMPROC(periksa), 0)
     return kelas
+
+
+def jendela_diminimize(hwnd):
+    """True bila jendela iconic atau berada di posisi minimize (-32000)."""
+    if user32.IsIconic(hwnd):
+        return True
+    kotak = wintypes.RECT()
+    return bool(user32.GetWindowRect(hwnd, ctypes.byref(kotak))) and kotak.left <= POSISI_MINIMIZE
+
+
+def pid_ide_diminimize(daftar_pid):
+    """PID VB6 yang IDE-nya sedang diminimize (temuan 07-12-2026).
+
+    Saat IDE diminimize, VB6 MENYEMBUNYIKAN jendela wndclass_desked_gsk dan menyisakan
+    IDEOwner yang terlihat di (-32000, -32000). Ciri: keduanya ada di proses yang sama.
+    Hanya membaca kelas & posisi jendela (tidak membaca teks, C6).
+    """
+    daftar_pid = set(daftar_pid)
+    ide_tersembunyi, pemilik_minimize = set(), set()
+
+    def periksa(hwnd, _lparam):
+        pid = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        if pid.value in daftar_pid:
+            buffer = ctypes.create_unicode_buffer(256)
+            user32.GetClassNameW(hwnd, buffer, 256)
+            terlihat = user32.IsWindowVisible(hwnd)
+            if buffer.value == KELAS_IDE_VB6 and not terlihat:
+                ide_tersembunyi.add(pid.value)
+            elif buffer.value == KELAS_PEMILIK_IDE and terlihat and jendela_diminimize(hwnd):
+                pemilik_minimize.add(pid.value)
+        return True
+
+    if daftar_pid:
+        user32.EnumWindows(WNDENUMPROC(periksa), 0)
+    return ide_tersembunyi & pemilik_minimize
 
 
 def baca_layers(jalur_exe):
