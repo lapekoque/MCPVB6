@@ -4,6 +4,16 @@
 
 ---
 
+## 06-12-2026: Arah C9 = helper Admin (rancangan), bersih-bersih uji
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** "1 b 2 ya 3 ya" (1b = hanya bagian MCP pengendali VB6 yang Admin, dinyalakan pengguna; 2 = hapus `C:\VB98`; 3 = kembalikan registry HKLM ke `~ RUNASADMIN WINXPSP2`)
+- **Dikerjakan:**
+  - Rancangan `docs/RANCANGAN_C9_HELPER_ADMIN.md` (status usulan): `vb6-mcp` biasa ↔ named pipe + token ↔ `vb6-broker` Admin; allowlist operasi; kode broker dipasang di Program Files agar tidak bisa diubah AI tanpa Admin; umur terbatas; jejak tanpa isi teks.
+  - Hapus `C:\VB98`: **diblokir** pemeriksaan keamanan alat (path langsung di bawah `C:\`); diserahkan ke pengguna.
+- **Belum beres:** `C:\VB98` (hapus manual oleh pengguna); pengembalian registry HKLM (perlu cmd Administrator, dijalankan pengguna, lalu dicocokkan Claude); folder kosong `C:\STANDAR_AI_TIM\MCPVB6`.
+- **Langkah berikutnya:** pengguna meninjau rancangan C9 (2 pertanyaan terbuka) → bila disetujui, C9 di spesifikasi §8 diperbarui. Coding P1 menunggu instruksi.
+
 ## 06-12-2026: Opsi (a) salinan VB98 gagal compile; efek samping registry dipulihkan
 
 - **Oleh:** Claude Code / Claude Opus 5.5
