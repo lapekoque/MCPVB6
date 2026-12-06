@@ -29,7 +29,7 @@ import winerror
 
 from vb6_mcp import __version__
 from vb6_mcp.core import compat, dialog, interaksi, jendela
-from vb6_mcp.core.konfigurasi import FOLDER_MCP, NAMA_PIPE_BROKER, baca_konfigurasi
+from vb6_mcp.core.konfigurasi import FOLDER_MCP, NAMA_PIPE_BROKER, baca_konfigurasi, sidik_kode
 from vb6_mcp.core.pipa import FILE_JEJAK, FILE_TOKEN, FOLDER_DATA_PENGGUNA, GagalBroker, baca_pesan, kirim_pesan
 
 MENGANGGUR_MAKS_DETIK = 2 * 60 * 60  # keputusan pengguna 06-12-2026: 2 jam
@@ -82,6 +82,7 @@ def operasi_ping(_argumen, keadaan):
         "pid": os.getpid(),
         "menyala_sejak": keadaan["menyala_sejak"],
         "menganggur_maks_detik": keadaan["menganggur_maks_detik"],
+        "sidik_kode": keadaan["sidik_kode"],
     }
 
 
@@ -189,6 +190,7 @@ def jalankan(menganggur_maks_detik=MENGANGGUR_MAKS_DETIK):
     keadaan = {
         "exe_vb6": konfigurasi["vb6"]["exe_path"],
         "keamanan": konfigurasi["safety_guardrails"],
+        "sidik_kode": sidik_kode(),
         "mode": mode_broker(),
         "menyala_sejak": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "menganggur_maks_detik": menganggur_maks_detik,

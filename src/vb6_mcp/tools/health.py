@@ -10,7 +10,7 @@ import os
 
 from vb6_mcp import __version__
 from vb6_mcp.core import compat
-from vb6_mcp.core.konfigurasi import NAMA_PIPE_BROKER, baca_konfigurasi
+from vb6_mcp.core.konfigurasi import NAMA_PIPE_BROKER, baca_konfigurasi, sidik_kode
 from vb6_mcp.core.pipa import GagalBroker, panggil_broker
 
 # Paket yang dipakai bundle menurut spesifikasi §3 (nama modul untuk import)
@@ -75,6 +75,8 @@ def periksa_broker():
         "elevasi_dicek_mcp": compat.elevasi_pid(pid_broker) if pid_broker else "tidak_terbaca",
         "pid": pid_broker,
         "menyala_sejak": jawaban.get("menyala_sejak"),
+        # Broker memuat kode saat menyala; bila kode repo berubah sesudahnya, broker perlu dinyalakan ulang
+        "kode_terbaru": jawaban.get("sidik_kode") == sidik_kode(),
     })
     return status
 
@@ -121,6 +123,11 @@ def susun_peringatan(hasil):
             "Klik kanan mulai_broker.cmd (C:\\MCPVB6) -> Run as administrator."
         )
     else:
+        if not broker.get("kode_terbaru"):
+            peringatan.append(
+                "Broker memakai kode LAMA (kode di repo sudah berubah sejak broker menyala): "
+                "tutup jendela broker, lalu nyalakan lagi mulai_broker.cmd sebagai administrator."
+            )
         if broker.get("mode") == "kembangkan":
             peringatan.append("Broker berjalan dalam MODE KEMBANGKAN (kode dari repo, untuk uji pengembang).")
         if broker.get("elevasi_dicek_mcp") != "admin":

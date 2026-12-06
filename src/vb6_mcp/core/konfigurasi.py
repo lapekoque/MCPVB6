@@ -22,6 +22,18 @@ KATA_AKSI_DATA_BAWAAN = ("simpan", "hapus", "ubah", "posting", "save", "delete",
 NAMA_PIPE_BROKER = r"\\.\pipe\vb6-mcp-broker"
 
 
+def sidik_kode():
+    """Sidik (hash pendek) seluruh kode src/vb6_mcp. Broker mencatatnya saat menyala;
+    health_check membandingkan dengan kode sekarang untuk tahu broker perlu dinyalakan ulang."""
+    import hashlib
+
+    hash_kode = hashlib.sha256()
+    for berkas in sorted((FOLDER_MCP / "src" / "vb6_mcp").rglob("*.py")):
+        hash_kode.update(berkas.relative_to(FOLDER_MCP).as_posix().encode("utf-8"))
+        hash_kode.update(berkas.read_bytes())
+    return hash_kode.hexdigest()[:12]
+
+
 def baca_konfigurasi():
     """Mengembalikan dict konfigurasi yang berlaku, plus asal tiap nilai penting."""
     konfigurasi = {
