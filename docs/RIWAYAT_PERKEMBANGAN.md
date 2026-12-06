@@ -6,10 +6,16 @@
 
 - **Tahap:** coding P1 dimulai 07-12-2026. Sudah jadi: kerangka `src/vb6_mcp/` + tool `health_check` (diuji lewat klien MCP). Belum: broker Admin (`vb6-broker`), inspeksi/kendali IDE, dialog, capture.
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
-- **Keputusan terbuka:** pilihan fitur standar project; susunan riwayat (entri terbaru di atas, beda dari standar 2.13).
+- **Keputusan terbuka:** tidak ada.
 - **Langkah berikutnya:** P1 lanjutan: kerangka `vb6-broker` mode kembangkan (named pipe ber-ACL + token, allowlist kosong dulu), lalu `health_check` membaca status broker sungguhan.
 
 ---
+
+## 07-12-2026 (lanjutan): Kaitan ke STANDAR_AI_TIM dicabut
+
+- **Kata pengguna:** "lah kok ngulang sy udha bilang tadi ga usah kaitkan sama standar ai tim" · "jagnan ke github klo blm beres" · "sekarang fokus ke mcp"
+- **Dikerjakan:** `CLAUDE.md` ditulis ulang jadi aturan khusus MCP (tanpa induk standar, fitur standar, sesi kerja); `AGENTS.md`, `.clinerules`, `GEMINI.md`, `.sesi-kerja` dihapus. Larangan push GitHub sebelum beres dicatat di `CLAUDE.md`.
+- **Kesalahan AI:** keputusan pemisahan sudah tercatat di riwayat (06-12-2026) tetapi sesi sebelumnya tetap menerapkan standar.
 
 ## 07-12-2026: CLAUDE.md, cadangan E:, coding P1 `health_check`
 
