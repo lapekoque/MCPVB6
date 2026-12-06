@@ -3,6 +3,33 @@
 > **Project ini terpisah dari STANDAR_AI_TIM** (keputusan pengguna 06-12-2026: "pisahkan dulu dari standar ai tim"; ditegaskan 07-12-2026: "ga usah kaitkan sama standar ai tim").
 > Jangan menerapkan menu fitur standar, `sesi_kerja.ps1`, `buat_dokumen_project.ps1`, salinan `AGENTS.md`/`.clinerules`/`GEMINI.md`, atau format catatan standar di project ini. Fokus: membangun MCP.
 
+## STATUS TERAKHIR — baca dulu bila obrolan hilang/reset (diperbarui 07-12-2026)
+> Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.
+
+**Sudah jadi & TERBUKTI di VB6 sungguhan (jangan diuji ulang dari nol):**
+| P1 | Tool MCP | Bukti (riwayat) |
+|---|---|---|
+| 1 | `health_check` (Python, paket, token elevasi, AppCompatFlags, UAC, broker + `kode_terbaru`, DPI, RDP) | lanjutan 3 |
+| — | broker Admin (pipe ACL + token + allowlist + mati menganggur 2 jam) | lanjutan 2, 3 |
+| 2 | `vb6_windows`, `inspect_window` | lanjutan 4 |
+| 3 | `click`, `set_text`, `keys` + pagar C5/C7 | lanjutan 6 |
+| 4 | `dialogs`, `dialog_respond` (+ C5 di dialog) | lanjutan 7 |
+
+**Belum:** P1 no. 5 `capture_window`; dialog persetujuan C5 di harness sungguhan (butuh `.mcp.json` aktif + `db_target_declared = uji`); P2, P3.
+
+**Cara melanjutkan setelah sesi dibuka ulang:**
+1. Claude Code membaca `.mcp.json` saat sesi dibuka; pengguna menyetujui server `vb6-mcp` → tool `health_check`, `vb6_windows`, dst. tersedia langsung.
+2. Broker dinyalakan PENGGUNA: klik kanan `mulai_broker.cmd` → Run as administrator → Yes. Jalankan `health_check`: `elevasi_dicek_mcp = admin` dan `kode_terbaru = true`; bila `false`, minta pengguna menyalakan ulang broker (kode berubah).
+3. Uji ulang cepat tanpa harness: `.venv\Scripts\python.exe tes\skrip\uji_mcp.py` (8 tool), `uji_p1no3.py`, `uji_p1no4.py` (butuh `tes\proyek_vb6\ProyekTes.vbp` terbuka di VB6). Skrip lain: `uji_broker.py` (broker non-admin, saat broker asli MATI), `uji_izin.py` (alur dialog persetujuan, tanpa VB6), `cari_tombol.py <folder project>` (cari tombol penulis DB).
+
+**Jebakan yang sudah terjadi (jangan diulang):**
+- Broker lama masih menyala → operasi baru "tidak diizinkan"; cek `kode_terbaru`.
+- Membuka `ProyekTes.vbp` memunculkan dialog SourceSafe (Login → Cancel; "Add this project to SourceSafe?" → No); IDE *disabled* selama dialog terbuka. Tangani dengan `dialogs` + `dialog_respond`.
+- Input dari `keys` dihitung "pengguna aktif": aksi fisik berikutnya tunggu ≥1,8 dtk (C7).
+- Python/heredoc dari Git Bash bisa gagal menulis file; file berisi `\` ditulis dengan alat tulis file/PowerShell lalu dibaca ulang.
+
+**Keputusan database (07-12-2026, "tenang databaas nanti programer yg arahkan kamu ga usah tau"):** MCP tidak mendeteksi database aplikasi sendiri dan tidak membuka `req.ocx`. `db_target_declared` tetap `belum` (aksi data ditolak) sampai programmer menyatakannya.
+
 ## Keputusan pengguna — sudah final, JANGAN ditanyakan ulang
 | Keputusan | Kutipan / tanggal |
 |---|---|
@@ -20,7 +47,8 @@
 | vb6-mcp didaftarkan ke Claude Code lewat `.mcp.json` project | "1 ya" 07-12 |
 | Kata tombol data ditambah dari pencarian kode SIMRS (closing, proses, eksekusi, set harga, perbaiki) | "2. cari" 07-12 |
 | Saat aplikasi berjalan, Enter dan Alt+huruf/angka ikut minta izin (C5) | "3 ya" 07-12 |
-| Aplikasi SIMRS bisa tersambung ke database uji **atau** produksi (dari `req.ocx`, terenkripsi) | "4. bisa dua duanya" 07-12; cara MCP mengetahuinya belum diputuskan |
+| Aplikasi SIMRS bisa tersambung ke database uji **atau** produksi; MCP tidak perlu tahu sendiri, programmer yang mengarahkan (`db_target_declared`) | "4. bisa dua duanya" · "tenang databaas nanti programer yg arahkan kamu ga usah tau" 07-12 |
+| Status terakhir disimpan di `CLAUDE.md` (bagian atas) + skrip uji di `tes/skrip/`, agar obrolan yang hilang tidak memaksa mengulang percobaan | "simpan starus terahir ..." 07-12 |
 
 Yang perlu ditanyakan hanya hal yang **belum** ada di tabel ini.
 

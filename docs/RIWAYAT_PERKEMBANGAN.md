@@ -6,10 +6,18 @@
 
 - **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 di harness belum diuji), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Belum: capture (no. 5).
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
-- **Keputusan terbuka:** cara MCP mengetahui database yang sedang dipakai aplikasi (uji/produksi), lihat lanjutan 8.
+- **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Langkah berikutnya:** pengguna membuka ulang sesi Claude Code dan menyetujui server `vb6-mcp` dari `.mcp.json` → uji dialog persetujuan C5 di harness; P1 no. 5 `capture_window` (screenshot berdasarkan HWND, opsi samarkan C6).
 
 ---
+
+## 07-12-2026 (lanjutan 9): Status terakhir disimpan; database diarahkan programmer
+
+- **Oleh:** Claude Code / claude-opus-5-5
+- **Kata pengguna:** "1 kamu yg lalkukan / terahir aku lakukan obrolan ke reset atau hilang, / simpan starus terahir sehingga kalo hilang ga haru sulang berbagai percobaan / tenang databaas nanti programer yg arahkan kamu ga usah tau"
+- **Dikerjakan:** bagian **STATUS TERAKHIR** di atas `CLAUDE.md` (yang terbukti, cara melanjutkan, jebakan); skrip uji dipindah dari folder sementara sesi ke `tes/skrip/` (`uji_mcp`, `uji_broker`, `uji_izin`, `uji_p1no3`, `uji_p1no4`, `cari_tombol`); keputusan database dicatat (MCP tidak mendeteksi/membuka `req.ocx`; `db_target_declared` tetap `belum` sampai programmer menyatakan).
+- **Catatan:** AI tidak bisa membuka ulang sesi Claude Code-nya sendiri; pengguna yang membuka ulang agar `.mcp.json` terbaca.
+- **Langkah berikutnya:** sama dengan Ringkasan status.
 
 ## 07-12-2026 (lanjutan 8): Kata tombol data dari kode SIMRS, Enter/Alt minta izin, `.mcp.json`
 
