@@ -2,7 +2,35 @@
 
 > **Ringkasan:** project MCP agar AI bisa membantu programmer coding VB6 secara natif, seperti programmer (baca project, edit aman, compile, kendali IDE, uji + bukti). Dimulai 06-12-2026 dari telaah percakapan ChatGPT "Codex Untuk VB6". Terpisah dari STANDAR_AI_TIM (keputusan pengguna 06-12-2026).
 
+## Ringkasan status
+
+- **Tahap:** coding P1 dimulai 07-12-2026. Sudah jadi: kerangka `src/vb6_mcp/` + tool `health_check` (diuji lewat klien MCP). Belum: broker Admin (`vb6-broker`), inspeksi/kendali IDE, dialog, capture.
+- **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
+- **Keputusan terbuka:** pilihan fitur standar project; susunan riwayat (entri terbaru di atas, beda dari standar 2.13).
+- **Langkah berikutnya:** P1 lanjutan: kerangka `vb6-broker` mode kembangkan (named pipe ber-ACL + token, allowlist kosong dulu), lalu `health_check` membaca status broker sungguhan.
+
 ---
+
+## 07-12-2026: CLAUDE.md, cadangan E:, coding P1 `health_check`
+
+- **Oleh:** Claude Code / claude-opus-5-5
+- **Kata pengguna:** "1 ya 2 ya 3 ya 4 b" (1 = betulkan path §8 C9; 2 = buat `CLAUDE.md`; 3 = mulai coding P1 dari `health_check`; 4b = cadangan ke drive lain)
+- **Dikerjakan:**
+  - `SPESIFIKASI_MCP.md` §8 C9: karakter kendali (`\v` termakan) di path diganti jadi `C:\Program Files\vb6-mcp-bundle\`.
+  - `CLAUDE.md` dibuat (status: baru, development; fitur standar belum dipilih), salinan `AGENTS.md`, `.clinerules`, `GEMINI.md`. `.sesi-kerja` masuk `.gitignore`.
+  - Cadangan: repo bare `E:\CADANGAN_GIT\MCPVB6.git` (SSD fisik terpisah dari C:), remote `cadangan`. D: juga disk lain tetapi tidak bisa dipastikan lewat `Get-Partition`, jadi dipilih E:.
+  - `.venv` Python 3.12.10 + `mcp` 1.30.0 (ikut `pywin32` 312). `requirements.txt`, `config.example.json`.
+  - Kode: `jalankan_mcp.py` (server stdio / `--cek`), `src/vb6_mcp/server.py`, `tools/health.py`, `core/compat.py` (Win32 lewat ctypes/winreg, hanya membaca), `core/konfigurasi.py`, `data/`.
+  - `health_check` melapor: Python & paket, VB6.EXE, token elevasi MCP & tiap proses VB6 (IDE dibedakan dari `CompatWindow` lewat kelas `wndclass_desked_gsk`), `AppCompatFlags\Layers` HKLM 64/32 + HKCU, status pipe broker, DPI + awareness, sesi RDP, peringatan bahasa sederhana.
+- **Hasil uji:**
+  - `--cek`: Python 3.12.10 sesuai; MCP = biasa; Layers HKLM 64 = `~ RUNASADMIN WINXPSP2` (dipaksa admin); VB6 tidak sedang berjalan; broker mati; DPI 96 (100%), per_monitor_v2; bukan RDP.
+  - Konfigurasi: `config.json` (sementara, dihapus lagi) → asal `config.json`, 1 project; `VB6_EXE_PATH` salah → `exe_ada: false` + peringatan.
+  - Token: `explorer.exe` = biasa; `lsass.exe` = tidak_terbaca (proses sistem).
+  - Klien MCP stdio sungguhan: tool `health_check` terdaftar, `isError: false`, 0,01 detik.
+  - **Belum diuji:** pembacaan token & kelas jendela IDE VB6 yang sedang terbuka sebagai Admin (VB6 tertutup saat uji).
+- **Temuan:** Python dijalankan dari Git Bash melaporkan file tertulis, tetapi isi file tidak berubah; heredoc Git Bash juga menulis `\\` salah di JSON. Penulisan file dibuktikan dengan membaca ulang (dicatat di `CLAUDE.md` §3).
+- **Commit:** lihat `git log`.
+- **Langkah berikutnya:** pengguna membuka VB6 (Admin) → `jalankan_mcp.py --cek` untuk membuktikan deteksi IDE + elevasi; lalu kerangka `vb6-broker` mode kembangkan.
 
 ## 06-12-2026: Project dipulihkan dari catatan obrolan
 

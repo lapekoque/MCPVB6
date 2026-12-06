@@ -1,0 +1,124 @@
+"""Tool health_check (spesifikasi §6 P1 no. 1, §8 C9, C10).
+
+Memeriksa kesiapan lingkungan sebelum MCP mengendalikan VB6: Python, paket, VB6.EXE,
+hak akses (token elevasi), setelan kompatibilitas, broker Admin, DPI, dan sesi RDP.
+Hanya membaca; tidak mengubah file, registry, atau jendela apa pun. Target selesai < 2 detik (C8).
+Dipanggil dari: server.py (tool MCP) dan jalankan_mcp.py --cek (uji dari terminal).
+"""
+
+import os
+
+from vb6_mcp import __version__
+from vb6_mcp.core import compat
+from vb6_mcp.core.konfigurasi import NAMA_PIPE_BROKER, baca_konfigurasi
+
+# Paket yang dipakai bundle menurut spesifikasi §3 (nama modul untuk import)
+PAKET_WAJIB = {
+    "mcp": "mcp",
+    "pywinauto": "pywinauto",
+    "pywin32": "win32api",
+    "pyautogui": "pyautogui",
+    "Pillow": "PIL",
+}
+
+# Kelas jendela utama IDE VB6. Proses VB6.EXE tanpa jendela ini (mis. hanya "CompatWindow")
+# bukan IDE yang bisa dikendalikan (temuan 06-12-2026).
+KELAS_IDE_VB6 = "wndclass_desked_gsk"
+
+
+def periksa_vb6(jalur_exe):
+    """Status VB6.EXE: file ada, setelan registry, dan setiap proses yang sedang berjalan."""
+    nama_exe = os.path.basename(jalur_exe)
+    daftar_pid = compat.cari_pid(nama_exe)
+    kelas_per_pid = compat.kelas_jendela_per_pid(daftar_pid)
+
+    proses = []
+    for pid in daftar_pid:
+        kelas = kelas_per_pid.get(pid, [])
+        proses.append({
+            "pid": pid,
+            "elevasi": compat.elevasi_pid(pid),
+            "ide": KELAS_IDE_VB6 in kelas,
+            "kelas_jendela": sorted(set(kelas)),
+        })
+
+    layers = compat.baca_layers(jalur_exe)
+    paksa_admin = any(nilai and "RUNASADMIN" in nilai.upper() for nilai in layers.values())
+
+    return {
+        "exe_path": jalur_exe,
+        "exe_ada": compat.file_ada(jalur_exe),
+        "appcompat_layers": layers,
+        "dipaksa_admin": paksa_admin,
+        "proses": proses,
+        "ide_terbuka": any(p["ide"] for p in proses),
+    }
+
+
+def susun_peringatan(hasil):
+    """Daftar peringatan bahasa sederhana dari hasil pemeriksaan, beserta langkah untuk pengguna."""
+    peringatan = []
+    python = hasil["python"]
+    if not python["sesuai_spesifikasi"]:
+        peringatan.append(
+            f"Python {python['versi']} di luar rentang spesifikasi (3.10–3.12). "
+            "Jalankan MCP dengan .venv\\Scripts\\python.exe (Python 3.12)."
+        )
+
+    kurang = [nama for nama, ada in hasil["paket"].items() if not ada]
+    if kurang:
+        peringatan.append("Paket belum terpasang: " + ", ".join(kurang) + ".")
+
+    vb6 = hasil["vb6"]
+    if not vb6["exe_ada"]:
+        peringatan.append(f"VB6.EXE tidak ditemukan di {vb6['exe_path']}. Atur vb6.exe_path di config.json.")
+
+    mcp_level = hasil["hak_akses"]["mcp"]
+    for proses in vb6["proses"]:
+        if proses["ide"] and proses["elevasi"] != mcp_level:
+            peringatan.append(
+                f"IDE VB6 (PID {proses['pid']}) berjalan sebagai {proses['elevasi']}, MCP sebagai {mcp_level}: "
+                "Windows (UIPI) memblokir kendali langsung. Kendali IDE harus lewat broker Admin (C9)."
+            )
+
+    if hasil["broker"]["status"] != "menyala":
+        peringatan.append(
+            "Broker Admin belum menyala: inspeksi/kendali IDE VB6 belum bisa dipakai. "
+            "Broker belum dibuat (P1 berikutnya)."
+        )
+
+    if hasil["layar"]["sesi_rdp"]:
+        peringatan.append(
+            "Sesi Remote Desktop: jangan me-minimize jendela RDP, karena GUI berhenti digambar "
+            "dan otomasi gagal (C10)."
+        )
+    return peringatan
+
+
+def health_check():
+    """Menjalankan semua pemeriksaan dan mengembalikan hasil dalam bentuk dict (siap jadi JSON)."""
+    konfigurasi = baca_konfigurasi()
+    mode_dpi = compat.aktifkan_dpi_awareness()
+
+    hasil = {
+        "versi_mcp": __version__,
+        "python": compat.info_python(),
+        "paket": compat.cek_paket(PAKET_WAJIB.values()),
+        "hak_akses": {"mcp": compat.elevasi_proses_ini()},
+        "vb6": periksa_vb6(konfigurasi["vb6"]["exe_path"]),
+        "broker": {
+            "pipe": NAMA_PIPE_BROKER,
+            "status": compat.status_pipe(NAMA_PIPE_BROKER),
+            "mode": None,  # pakai/kembangkan: diisi broker setelah broker dibuat
+        },
+        "layar": {**compat.baca_dpi_sistem(), "dpi_awareness": mode_dpi, "sesi_rdp": compat.sesi_rdp()},
+        "konfigurasi": {
+            "asal_exe_path": konfigurasi["_asal_exe_path"],
+            "jumlah_project_terdaftar": len(konfigurasi["projects"]),
+        },
+    }
+    # Kunci paket ditampilkan dengan nama paket (bukan nama modul) agar mudah dibaca
+    hasil["paket"] = {nama: hasil["paket"][modul] for nama, modul in PAKET_WAJIB.items()}
+    hasil["peringatan"] = susun_peringatan(hasil)
+    hasil["siap_kendali_ide"] = hasil["broker"]["status"] == "menyala" and hasil["vb6"]["ide_terbuka"]
+    return hasil
