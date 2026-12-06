@@ -4,6 +4,19 @@
 
 ---
 
+## 06-12-2026: Paksaan Admin VB6 dicabut di registry (C9)
+
+- **Oleh:** Claude Code / Claude Opus 5.5
+- **Kata pengguna:** "sdh saya buka, bisa buka vb6, bisa explore project, bisa create exe" · "3 sukses, 4 saya buka lewat browser dan cari file prj bisa kebuka" · screenshot `reg add`/`reg query` berhasil
+- **Dikerjakan:**
+  - Uji token elevasi membuktikan **peluncur `alat/buka_vb6_biasa.cmd` tidak efektif**: VB6 yang dibuka lewat peluncur tetap ELEVATED. Cek awal lewat "path proses tidak terbaca" juga kurang tepat; cek yang benar = `OpenProcessToken` + `TokenElevation`.
+  - Pengguna mengubah registry lewat cmd Administrator: `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers` untuk `VB6.EXE` dari `~ RUNASADMIN WINXPSP2` menjadi `~ WINXPSP2`. Percobaan pertama tidak tersimpan; percobaan kedua berhasil (dicocokkan Claude dari registry 64-bit).
+  - Peluncur dihapus (masih ada di riwayat git).
+  - Pengembalian, bila perlu: `reg add ... /d "~ RUNASADMIN WINXPSP2" /f` dari cmd Administrator.
+- **Uji:** pengguna: VB6 bisa dibuka, project bisa dijelajahi, bisa Make EXE (saat itu masih sebagai Admin). Elevasi VB6 setelah perubahan registry **belum dicek** (VB6 sedang tertutup).
+- **Pelajaran untuk `health_check`:** pemeriksaan hak akses wajib memakai token elevasi; nilai registry `AppCompatFlags\Layers` ikut dilaporkan.
+- **Langkah berikutnya:** pengguna membuka VB6 → Claude cek token = pengguna biasa → pengguna mencoba Make EXE lagi. Coding P1 menunggu instruksi (§7).
+
 ## 06-12-2026: Python 3.12 dipasang + peluncur VB6 pengguna biasa
 
 - **Oleh:** Claude Code / Claude Opus 5.5
