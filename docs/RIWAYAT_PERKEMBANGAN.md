@@ -4,12 +4,30 @@
 
 ## Ringkasan status
 
-- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 di harness belum diuji). Belum: dialog (no. 4), capture (no. 5).
+- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 di harness belum diuji), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Belum: capture (no. 5).
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** kata tombol data khusus SIMRS; Enter/Alt+huruf minta izin?; database saat F5 aplikasi SIMRS (lihat lanjutan 5).
-- **Langkah berikutnya:** P1 no. 4 penanganan dialog `#32770` (baca pesan, pilih tombol), termasuk dialog SourceSafe; daftarkan vb6-mcp ke harness (menunggu jawaban pengguna).
+- **Langkah berikutnya:** P1 no. 5 `capture_window` (screenshot jendela/form berdasarkan HWND, opsi samarkan C6); daftarkan vb6-mcp ke harness (menunggu jawaban pengguna).
 
 ---
+
+## 07-12-2026 (lanjutan 7): P1 no. 4 dialog, lulus di VB6
+
+- **Oleh:** Claude Code / claude-opus-5-5
+- **Kata pengguna:** "lanjut p1 no 4" · "sudah" (ProyekTes dibuka ulang) · "sudah" (broker dinyalakan ulang 01:25:51)
+- **Dikerjakan:**
+  - `core/dialog.py`: `daftar_dialog` (#32770 milik VB6: judul, jenis `pesan`/`error_runtime`/`error_compile`/`sourcesafe`, pesan Static, tombol + aktif, isian; isian `ES_PASSWORD` tidak dibaca, pemilik) dan `jawab_dialog` (tombol berdasarkan tulisan, BM_CLICK via PostMessage; tombol tidak ada → ditolak + daftar pilihan). C5: jawaban setuju (OK/Yes/Ya/Retry) pada dialog ≥2 tombol yang pesannya menyebut aksi data saat aplikasi berjalan → pagar aksi data. Dialog satu tombol (pemberitahuan) tidak kena.
+  - Broker: operasi `daftar_dialog`, `jawab_dialog`. Tool MCP: `dialogs`, `dialog_respond` (dengan dialog persetujuan harness bila `uji`).
+  - `health_check`: broker membawa sidik kode saat menyala; `kode_terbaru: false` + peringatan "Broker memakai kode LAMA" bila repo berubah (kejadian: pengguna sempat menguji dengan broker lama 01:17:40, operasi baru ditolak).
+  - Form tes: tombol Pesan (Yes/No), Tanya ("Hapus data ini?"), Error (bagi nol).
+- **Hasil uji** (klien MCP stdio + broker Admin 01:25:51):
+  1. Dialog "Source Code Control: Add this project to SourceSafe?" terbaca (yes/no/help) → dijawab **No** (project tes tidak dimasukkan SourceSafe); dialog hilang.
+  2. F5 → run. Pesan → dialog "Tes Dialog" terbaca → Yes → judul form "jawaban: Yes".
+  3. Tanya → "Hapus data ini?" → **Yes ditolak C5** (`db_target_declared = 'belum'`) → No → judul "hapus: No" (tidak ada "pagar C5 bocor").
+  4. Error → dialog `error_runtime` "Run-time error '11': Division by zero", Continue tidak aktif → End → status `design`.
+  5. Tidak ada dialog tersisa. HKCU TypeLib VB6 bersih.
+  - Sesudah uji: judul "Source Code Control" kini digolongkan `sourcesafe`; kutip pesan C5 dirapikan (broker perlu dinyalakan ulang untuk memuatnya).
+- **Langkah berikutnya:** sama dengan Ringkasan status.
 
 ## 07-12-2026 (lanjutan 6): P1 no. 3 diuji di VB6 sungguhan, lulus
 

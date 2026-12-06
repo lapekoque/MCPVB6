@@ -34,7 +34,7 @@ def jenis_dialog(judul, pesan):
         return "error_runtime"
     if re.search(r"Compile error", gabung, re.IGNORECASE):
         return "error_compile"
-    if "SourceSafe" in (judul or ""):
+    if "SourceSafe" in (judul or "") or judul == "Source Code Control" or "SourceSafe" in gabung:
         return "sourcesafe"
     return "pesan"
 
@@ -116,7 +116,7 @@ def jawab_dialog(hwnd, exe_vb6, keamanan, nama_tombol, izin_pengguna=False):
         pesan = " ".join(data["pesan"])
         interaksi.pastikan_bukan_aksi_data(
             hwnd, keamanan, izin_pengguna,
-            teks=pesan, nama_aksi=f"{sasaran['teks']} pada dialog '{pesan[:80]}'",
+            teks=pesan, nama_aksi=f"{sasaran['teks']} pada dialog \"{pesan[:80]}\"",
         )
 
     win32gui.PostMessage(sasaran["hwnd"], win32con.BM_CLICK, 0, 0)
