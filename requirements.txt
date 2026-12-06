@@ -1,3 +1,4 @@
 # Dipasang ke .venv (Python 3.12): .venv\Scripts\python.exe -m pip install -r requirements.txt
-# Paket lain dari spesifikasi §3 (pywinauto, pyautogui, Pillow) ditambahkan saat tool yang memakainya dibuat.
+# Paket lain dari spesifikasi (pyautogui, Pillow) ditambahkan saat tool yang memakainya dibuat.
 mcp>=1.2,<2
+pywinauto>=0.6.8,<0.7

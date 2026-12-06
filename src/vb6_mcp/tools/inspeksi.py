@@ -34,6 +34,21 @@ def vb6_windows(termasuk_tersembunyi=False):
     return jawaban
 
 
+def click(hwnd, x=None, y=None, fisik=False):
+    """Klik kontrol VB6 lewat broker (pagar C5/C7 di broker)."""
+    return minta_broker("klik", {"hwnd": int(hwnd), "x": x, "y": y, "fisik": bool(fisik)})
+
+
+def set_text(hwnd, teks):
+    """Isi TextBox/Edit/ComboBox VB6 lewat broker."""
+    return minta_broker("isi_teks", {"hwnd": int(hwnd), "teks": str(teks)})
+
+
+def keys(hwnd, tombol):
+    """Kirim tombol keyboard ke jendela VB6 lewat broker (pagar C5/C7 di broker)."""
+    return minta_broker("kirim_tombol", {"hwnd": int(hwnd), "tombol": str(tombol)})
+
+
 def inspect_window(hwnd, kedalaman_maks=3):
     """Daftar kontrol di bawah satu jendela VB6 (kelas, id, teks, rect, terlihat, aktif)."""
     return minta_broker("inspeksi_jendela", {"hwnd": int(hwnd), "kedalaman_maks": int(kedalaman_maks)})

@@ -15,6 +15,9 @@ FILE_CONFIG = FOLDER_MCP / "config.json"
 
 VB6_EXE_BAWAAN = r"C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB6.EXE"
 
+# Spesifikasi §8 C5: Simpan/Hapus/Ubah/Posting/Save/Delete/Update (daftar dapat diatur, hanya ditambah)
+KATA_AKSI_DATA_BAWAAN = ("simpan", "hapus", "ubah", "posting", "save", "delete", "update")
+
 # Nama pipe broker Admin (rancangan C9). Broker belum dibuat; health_check hanya memeriksa ada/tidaknya.
 NAMA_PIPE_BROKER = r"\\.\pipe\vb6-mcp-broker"
 
@@ -24,6 +27,11 @@ def baca_konfigurasi():
     konfigurasi = {
         "vb6": {"exe_path": VB6_EXE_BAWAAN},
         "projects": [],
+        # C5: kata pada caption tombol yang dianggap aksi data; db_target_declared harus "uji"
+        "safety_guardrails": {
+            "data_action_words": list(KATA_AKSI_DATA_BAWAAN),
+            "db_target_declared": "belum",
+        },
     }
     asal = "bawaan"
 
@@ -32,6 +40,12 @@ def baca_konfigurasi():
             dari_file = json.load(berkas)
         konfigurasi["vb6"].update(dari_file.get("vb6", {}))
         konfigurasi["projects"] = dari_file.get("projects", [])
+        pagar = dari_file.get("safety_guardrails", {})
+        # Daftar kata hanya boleh DITAMBAH dari config, tidak bisa dikurangi di bawah daftar bawaan
+        tambahan = [str(kata) for kata in pagar.get("data_action_words", [])]
+        konfigurasi["safety_guardrails"]["data_action_words"] = sorted(set(KATA_AKSI_DATA_BAWAAN) | set(tambahan))
+        if "db_target_declared" in pagar:
+            konfigurasi["safety_guardrails"]["db_target_declared"] = str(pagar["db_target_declared"])
         asal = "config.json"
 
     dari_env = os.environ.get("VB6_EXE_PATH")

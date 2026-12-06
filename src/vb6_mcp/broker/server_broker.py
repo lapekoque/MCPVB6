@@ -28,7 +28,7 @@ import win32security
 import winerror
 
 from vb6_mcp import __version__
-from vb6_mcp.core import compat, jendela
+from vb6_mcp.core import compat, interaksi, jendela
 from vb6_mcp.core.konfigurasi import FOLDER_MCP, NAMA_PIPE_BROKER, baca_konfigurasi
 from vb6_mcp.core.pipa import FILE_JEJAK, FILE_TOKEN, FOLDER_DATA_PENGGUNA, GagalBroker, baca_pesan, kirim_pesan
 
@@ -96,11 +96,32 @@ def operasi_inspeksi_jendela(argumen, keadaan):
     return jendela.daftar_kontrol(hwnd, keadaan["exe_vb6"], argumen.get("kedalaman_maks", 3))
 
 
+def operasi_klik(argumen, keadaan):
+    """Klik kontrol VB6 (P1 no. 3); pagar C5/C7 di core/interaksi.py."""
+    return interaksi.klik(
+        int(argumen["hwnd"]), keadaan["exe_vb6"], keadaan["keamanan"],
+        argumen.get("x"), argumen.get("y"), bool(argumen.get("fisik")),
+    )
+
+
+def operasi_isi_teks(argumen, keadaan):
+    """Mengisi TextBox/Edit/ComboBox VB6 (P1 no. 3)."""
+    return interaksi.isi_teks(int(argumen["hwnd"]), keadaan["exe_vb6"], argumen["teks"])
+
+
+def operasi_kirim_tombol(argumen, keadaan):
+    """Mengirim tombol keyboard ke jendela VB6 (P1 no. 3); pagar C5/C7."""
+    return interaksi.kirim_tombol(int(argumen["hwnd"]), keadaan["exe_vb6"], keadaan["keamanan"], argumen["tombol"])
+
+
 # Hanya operasi di daftar ini yang dijalankan broker. Operasi baru ditambah di sini, satu per satu.
 DAFTAR_OPERASI = {
     "ping": operasi_ping,
     "daftar_jendela": operasi_daftar_jendela,
     "inspeksi_jendela": operasi_inspeksi_jendela,
+    "klik": operasi_klik,
+    "isi_teks": operasi_isi_teks,
+    "kirim_tombol": operasi_kirim_tombol,
 }
 
 
@@ -122,6 +143,9 @@ def layani_permintaan(permintaan, token_sesi, keadaan):
     except jendela.SasaranDitolak as galat:
         catat_jejak(nama, "DITOLAK sasaran bukan VB6")
         return {"ok": False, "galat": str(galat)}
+    except interaksi.AksiDitolak as galat:
+        catat_jejak(nama, "DITOLAK pagar")
+        return {"ok": False, "galat": str(galat)}
     except (KeyError, ValueError, TypeError):
         catat_jejak(nama, "DITOLAK argumen salah")
         return {"ok": False, "galat": f"Argumen operasi '{nama}' tidak lengkap atau salah."}
@@ -136,8 +160,10 @@ def jalankan(menganggur_maks_detik=MENGANGGUR_MAKS_DETIK):
     """Loop utama broker: tunggu klien, layani satu permintaan, putuskan, ulangi."""
     FOLDER_DATA_PENGGUNA.mkdir(parents=True, exist_ok=True)
     compat.aktifkan_dpi_awareness()  # rect kontrol dalam piksel fisik (spesifikasi §3)
+    konfigurasi = baca_konfigurasi()
     keadaan = {
-        "exe_vb6": baca_konfigurasi()["vb6"]["exe_path"],
+        "exe_vb6": konfigurasi["vb6"]["exe_path"],
+        "keamanan": konfigurasi["safety_guardrails"],
         "mode": mode_broker(),
         "menyala_sejak": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "menganggur_maks_detik": menganggur_maks_detik,

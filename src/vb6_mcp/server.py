@@ -35,5 +35,28 @@ def inspect_window(hwnd: int, max_depth: int = 3) -> dict:
     return inspeksi.inspect_window(hwnd, max_depth)
 
 
+@server.tool()
+def click(hwnd: int, x: int | None = None, y: int | None = None, physical: bool = False) -> dict:
+    """Klik kontrol VB6. Tanpa x/y: tombol -> BM_CLICK, kontrol lain -> klik di tengah lewat pesan HWND
+    (tidak menggeser kursor pengguna). x/y = titik relatif pojok kiri-atas kontrol dalam piksel
+    (mis. sel MSFlexGrid). physical=True memakai kursor sungguhan, hanya saat pengguna diam (C7).
+    Tombol aksi data (Simpan/Hapus/Ubah/Posting/Save/Delete/Update) ditolak saat aplikasi berjalan (C5)."""
+    return inspeksi.click(hwnd, x, y, physical)
+
+
+@server.tool()
+def set_text(hwnd: int, text: str) -> dict:
+    """Ganti isi TextBox/Edit/ComboBox VB6 lewat WM_SETTEXT, lalu dibaca ulang ('terverifikasi')."""
+    return inspeksi.set_text(hwnd, text)
+
+
+@server.tool()
+def keys(hwnd: int, keys: str) -> dict:
+    """Kirim tombol keyboard ke jendela VB6 (sintaks pywinauto): {F5} jalankan, {F8} langkah,
+    ^{BREAK} Ctrl+Break, {TAB}, {ENTER}, {ESC}, %{F4} Alt+F4, atau teks biasa. Jendela sasaran
+    diaktifkan dulu; hanya saat pengguna diam (C7); jendela pengguna dikembalikan sesudahnya."""
+    return inspeksi.keys(hwnd, keys)
+
+
 def main():
     server.run()  # transport stdio

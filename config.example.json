@@ -6,5 +6,9 @@
   },
   "projects": [
     "D:\\RunningSource\\Aplikasi System Administration\\"
-  ]
+  ],
+  "safety_guardrails": {
+    "data_action_words": ["posting ulang"],
+    "db_target_declared": "belum"
+  }
 }
