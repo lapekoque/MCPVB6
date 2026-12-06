@@ -4,9 +4,8 @@
 
 ## Ringkasan status
 
-- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2). Belum: interaksi UI/keyboard (no. 3), dialog (no. 4), capture (no. 5).
+- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), kode interaksi `click`/`set_text`/`keys` + persetujuan C5 di harness (P1 no. 3, belum diuji di VB6). Belum: dialog (no. 4), capture (no. 5).
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
-- **Keputusan terbuka:** kata tombol data khusus SIMRS; Enter/Alt+huruf minta izin?; database saat F5 aplikasi SIMRS (lihat lanjutan 5).
 - **Keputusan terbuka:** kata tombol data khusus SIMRS; Enter/Alt+huruf minta izin?; database saat F5 aplikasi SIMRS (lihat lanjutan 5).
 - **Langkah berikutnya:** uji P1 no. 3 di VB6 dengan `tes/proyek_vb6/ProyekTes.vbp` (broker dinyalakan ulang); daftarkan vb6-mcp ke harness untuk membuktikan dialog persetujuan tampil ke pengguna.
 
