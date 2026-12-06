@@ -4,12 +4,22 @@
 
 ## Ringkasan status
 
-- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 di harness belum diuji), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Belum: capture (no. 5).
+- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 lulus di Claude Code terminal, lanjutan 12), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Belum: capture (no. 5).
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
-- **Langkah berikutnya:** dialog C5 di Claude Code (Antigravity) berkedip lalu decline otomatis (lanjutan 11), menunggu pilihan pengguna cara menguji jalur setuju; langkah di `CLAUDE.md` › Uji C5 di harness; P1 no. 5 `capture_window` (screenshot berdasarkan HWND, opsi samarkan C6).
+- **Langkah berikutnya:** P1 no. 5 `capture_window` (screenshot berdasarkan HWND, opsi samarkan C6). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
 
 ---
+
+## 07-12-2026 (lanjutan 12): Uji C5 di Claude Code terminal: LULUS (tolak dan setuju)
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "lanjut uji c5 di harness" · "1 a 2 ya" (dialog muncul dan dipilih tolak; boleh lanjut uji setuju)
+- **Dikerjakan:** `health_check` (broker admin, `kode_terbaru = true`); `config.json` sementara `db_target_declared = uji`; `vb6_windows` (ProyekTes sudah `run`); `inspect_window` form "MCP Form Tes"; `click` `&Simpan` dua kali; `dialogs` + `dialog_respond OK`; `config.json` dihapus (kembali `belum`).
+- **Hasil uji:** (1) Uji tolak: dialog muncul di terminal, pengguna memilih tolak → `decline`, tombol tidak tertekan. (2) Uji setuju: pengguna memilih setuju → `ok: true`, `disetujui_pengguna: true`, cara `BM_CLICK`. MsgBox ProyekTes yang muncul berbunyi "Tombol Simpan tertekan: pagar C5 bocor!" (teks bawaan ProyekTes yang ditulis untuk uji tolak; di uji setuju MsgBox ini memang hasil yang benar). MsgBox ditutup dengan OK.
+- **Kesimpulan:** jalur persetujuan C5 terbukti di harness sungguhan (Claude Code terminal). Di Antigravity dialog tidak bisa dijawab (lanjutan 10–11) dan pagar tetap aman karena aksi ditolak.
+- **Commit:** (lihat git log)
+- **Langkah berikutnya:** P1 no. 5 `capture_window`.
 
 ## 07-12-2026 (lanjutan 11): Uji C5 di harness (percobaan 2): dialog berkedip lalu decline otomatis
 
