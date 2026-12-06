@@ -1,4 +1,6 @@
 # Dipasang ke .venv (Python 3.12): .venv\Scripts\python.exe -m pip install -r requirements.txt
-# Paket lain dari spesifikasi (pyautogui, Pillow) ditambahkan saat tool yang memakainya dibuat.
+# Paket lain dari spesifikasi (pyautogui) ditambahkan saat tool yang memakainya dibuat.
+# Pillow: capture_window (P1 no. 5), dipasang 07-12-2026.
 mcp>=1.2,<2
 pywinauto>=0.6.8,<0.7
+Pillow>=10,<12

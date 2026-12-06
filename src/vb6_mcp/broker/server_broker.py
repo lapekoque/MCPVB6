@@ -28,7 +28,7 @@ import win32security
 import winerror
 
 from vb6_mcp import __version__
-from vb6_mcp.core import compat, dialog, interaksi, jendela
+from vb6_mcp.core import compat, dialog, interaksi, jendela, tangkap
 from vb6_mcp.core.konfigurasi import FOLDER_MCP, NAMA_PIPE_BROKER, baca_konfigurasi, sidik_kode
 from vb6_mcp.core.pipa import FILE_JEJAK, FILE_TOKEN, FOLDER_DATA_PENGGUNA, GagalBroker, baca_pesan, kirim_pesan
 
@@ -132,6 +132,11 @@ def operasi_jawab_dialog(argumen, keadaan):
     )
 
 
+def operasi_tangkap_jendela(argumen, keadaan):
+    """Screenshot jendela VB6 ke file PNG di folder tetap broker (P1 no. 5); samarkan C6."""
+    return tangkap.tangkap_jendela(int(argumen["hwnd"]), keadaan["exe_vb6"], str(argumen.get("samarkan", "isian")))
+
+
 # Hanya operasi di daftar ini yang dijalankan broker. Operasi baru ditambah di sini, satu per satu.
 DAFTAR_OPERASI = {
     "ping": operasi_ping,
@@ -142,6 +147,7 @@ DAFTAR_OPERASI = {
     "kirim_tombol": operasi_kirim_tombol,
     "daftar_dialog": operasi_daftar_dialog,
     "jawab_dialog": operasi_jawab_dialog,
+    "tangkap_jendela": operasi_tangkap_jendela,
 }
 
 

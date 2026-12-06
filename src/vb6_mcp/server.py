@@ -5,14 +5,22 @@ diteruskan ke vb6-broker.
 Dipanggil dari: jalankan_mcp.py.
 """
 
-from mcp.server.fastmcp import Context, FastMCP
+import io
+from pathlib import Path
+
+from mcp.server.fastmcp import Context, FastMCP, Image
 from mcp.types import ClientCapabilities, ElicitationCapability
+from PIL import Image as PILImage
 from pydantic import BaseModel, Field
 
+from vb6_mcp.core.pipa import FOLDER_DATA_PENGGUNA
 from vb6_mcp.tools import inspeksi
 from vb6_mcp.tools.health import health_check as jalankan_health_check
 
 server = FastMCP("vb6-mcp")
+
+FOLDER_TANGKAPAN = FOLDER_DATA_PENGGUNA / "tangkapan"  # sama dengan core/tangkap.py (milik broker)
+GAMBAR_SISI_MAKS = 1600  # gambar untuk AI diperkecil bila lebih besar (file asli tidak diubah)
 
 
 class PersetujuanAksiData(BaseModel):
@@ -95,6 +103,26 @@ async def keys(ctx: Context, hwnd: int, keys: str) -> dict:
     diaktifkan dulu; hanya saat pengguna diam (C7); jendela pengguna dikembalikan sesudahnya.
     Enter/Spasi ke tombol aksi data saat aplikasi berjalan mengikuti pagar C5."""
     return await dengan_izin_pengguna(ctx, lambda izin: inspeksi.keys(hwnd, keys, izin))
+
+
+@server.tool()
+def capture_window(hwnd: int, samarkan: str = "isian"):
+    """Screenshot satu jendela/form VB6 (HWND dari vb6_windows/dialogs), tetap utuh walau tertutup
+    jendela lain. samarkan (C6): 'isian' (bawaan: TextBox/ComboBox/List/Grid dipikselasi),
+    'semua' (seluruh gambar), 'tidak' (hanya untuk data uji). Mengembalikan info + gambar PNG."""
+    jawaban = inspeksi.capture_window(hwnd, samarkan)
+    if not jawaban["ok"]:
+        return jawaban
+    info = jawaban["hasil"]
+    jalur = Path(info["file"]).resolve()
+    # File hanya diterima dari folder tangkapan broker (bukan jalur sembarang)
+    if FOLDER_TANGKAPAN.resolve() not in jalur.parents or jalur.suffix.lower() != ".png":
+        return {"ok": False, "galat": "Jalur tangkapan dari broker tidak dikenal; gambar tidak dibaca."}
+    with PILImage.open(jalur) as gambar:
+        gambar.thumbnail((GAMBAR_SISI_MAKS, GAMBAR_SISI_MAKS))  # hemat token; file asli tetap utuh
+        penampung = io.BytesIO()
+        gambar.save(penampung, "PNG", optimize=True)
+    return [{"ok": True, "hasil": info}, Image(data=penampung.getvalue(), format="png")]
 
 
 @server.tool()

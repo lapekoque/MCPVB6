@@ -16,7 +16,9 @@
 | 4 | `dialogs`, `dialog_respond` (+ C5 di dialog) | lanjutan 7 |
 | — | dialog persetujuan C5 di harness: **Claude Code terminal** LULUS tolak + setuju | lanjutan 12 |
 
-**Belum:** P1 no. 5 `capture_window`; P2, P3.
+**Belum:** P1 no. 5 `capture_window` (kode jadi, uji VB6 lewat broker menunggu broker dinyalakan ulang, lanjutan 13); P2, P3.
+
+**Temuan terbuka (lanjutan 13), perbaiki SETELAH capture_window selesai:** IDE VB6 yang diminimize → VB6 menyembunyikan `wndclass_desked_gsk`, yang tersisa `IDEOwner` di -32000 berjudul "... - Microsoft Visual Basic [...]". `health_check` (`compat.py:170`) dan `vb6_windows` (`jendela.py:112`) hanya melihat jendela terlihat → IDE minimize dianggap tidak ada. `capture_window` pada IDE minimize **ditolak** dengan pesan, tidak memulihkan sendiri (C7).
 
 **Uji C5 di harness (07-12-2026, lanjutan 10–12):** **LULUS di Claude Code terminal** (lanjutan 12): tolak → `decline`; setuju → `disetujui_pengguna: true`, MsgBox ProyekTes "Tombol Simpan tertekan: pagar C5 bocor!" (teks bawaan untuk uji tolak; di uji setuju ini hasil yang benar). Di **Antigravity** dialog tidak bisa dijawab: Percobaan 1: 2x `decline`. Percobaan 2 (setelah Antigravity dibuka ulang): cek `elicitation` lolos, dialog **berkedip sekejap lalu hilang**, `decline` datang tanpa pengguna memilih; ProyekTes tetap berjalan, tanpa MsgBox (aman). Percobaan 3 (mode izin diganti pengguna, bukan auto): dialog **tidak tampil sama sekali**, tetap `decline`. Jalur **setuju tidak bisa diuji di Antigravity**; jangan ulangi di sana. Aksi data yang butuh izin dikerjakan dari terminal `claude`. **Cara uji (bila perlu diulang):** (1) `health_check`; (2) tulis `config.json` sementara `{"safety_guardrails": {"db_target_declared": "uji"}}` (ProyekTes tanpa database); (3) `vb6_windows` → bila IDE `design`, `keys {F5}`; (4) `inspect_window` form "MCP Form Tes" → `click` tombol `&Simpan`: uji tolak lalu uji setuju; setuju → MsgBox "Tombol Simpan tertekan" (tutup dengan `dialog_respond OK`); (5) tanyakan pengguna apakah dialog tampil; (6) **hapus `config.json`** setelah uji.
 

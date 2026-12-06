@@ -4,12 +4,26 @@
 
 ## Ringkasan status
 
-- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 lulus di Claude Code terminal, lanjutan 12), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Belum: capture (no. 5).
+- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 lulus di Claude Code terminal, lanjutan 12), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Capture (no. 5): kode jadi, uji VB6 menunggu broker dinyalakan ulang (lanjutan 13).
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
-- **Langkah berikutnya:** P1 no. 5 `capture_window` (screenshot berdasarkan HWND, opsi samarkan C6). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+- **Temuan terbuka (lanjutan 13):** IDE VB6 yang diminimize dianggap tidak ada oleh `health_check` (`compat.py:170`) dan `vb6_windows` (`jendela.py:112`). Perbaikan dikerjakan **setelah** `capture_window` selesai.
+- **Langkah berikutnya:** uji `capture_window` di VB6 (broker perlu dinyalakan ulang), lalu perbaikan temuan IDE minimize. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
 
 ---
+
+## 07-12-2026 (lanjutan 13): P1 no. 5 `capture_window` (kode jadi, uji VB6 menunggu broker) + temuan IDE minimize
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "ya lanjut capture_window" · "IDE VB6 tadi saya minimize ... Catat sebagai temuan; perbaiki setelah capture_window selesai, sekaligus tentukan capture_window untuk IDE yang diminimalkan."
+- **Dikerjakan:**
+  - Pillow 11.3 dipasang di `.venv`, ditambahkan ke `requirements.txt`.
+  - `core/tangkap.py` (broker): PrintWindow `PW_RENDERFULLCONTENT` (tetap utuh walau tertutup jendela lain) → PNG di `%LOCALAPPDATA%\vb6-mcp\tangkapan\` (simpan 20 terakhir; jalur tidak bisa diisi pemanggil). Pilihan `samarkan` (C6): `isian` (bawaan, pikselasi TextBox/ComboBox/List/Grid/ListView/TreeView/MaskEdit/DTPicker), `semua`, `tidak`. Label VB6 tidak punya HWND, jadi tidak ikut disamarkan pada `isian` (dicantumkan di jawaban tool).
+  - Broker: operasi allowlist `tangkap_jendela`. Server: tool `capture_window(hwnd, samarkan)` membaca PNG hanya dari folder tangkapan broker, memperkecil ke sisi maks 1600 px untuk AI (file asli utuh), mengembalikan info + gambar.
+- **Temuan (dari sesi lain, dibuktikan di sini dengan `vb6_windows include_hidden=true`):** saat IDE diminimize, VB6 **menyembunyikan** jendela `wndclass_desked_gsk` (terlihat=false, rect maximize lama tetap -4,-4 1928×1058), menyisakan `IDEOwner` terlihat di -32000,-32000 (160×28) berjudul "<Project> - Microsoft Visual Basic [design]". `health_check` (`compat.py:170`) dan `vb6_windows` (`jendela.py:112`) hanya melihat jendela terlihat → IDE minimize dianggap tidak ada. **Belum diperbaiki** (sesuai arahan: setelah capture selesai).
+- **Keputusan capture IDE minimize (ditetapkan AI atas permintaan pengguna, bisa dikoreksi):** ditolak dengan pesan "IDE VB6 sedang diminimize ... MCP tidak memulihkan sendiri (C7)". Alasan: memulihkan jendela mengubah layar/fokus pengguna (C7), dan gambar jendela tersembunyi tidak bisa dipercaya. Berlaku juga untuk jendela tersembunyi/iconic lain.
+- **Uji:** tanpa broker (non-admin): PrintWindow + pikselasi pada jendela biasa OK (1330×734); `kelas_isian` benar (TextBox/FlexGrid ya, CommandButton tidak); tool `capture_window` terdaftar; broker lama menolak operasi `tangkap_jendela` (allowlist); konversi jawaban info+gambar = TextContent + ImageContent; penjaga minimize menolak `wndclass_desked_gsk` 1640474 dan `IDEOwner` 2820414, meloloskan form 328940 dan IDE ProyekTes 1836482. **Belum:** uji di VB6 lewat broker Admin.
+- **Langkah berikutnya:** pengguna menyalakan ulang broker → uji `capture_window` (form ProyekTes: `tidak`/`isian`/`semua` dengan teks uji; IDE tertutup jendela lain; IDE minimize ditolak) → buat `tes/skrip/uji_p1no5.py` → perbaiki temuan IDE minimize di `health_check`/`vb6_windows`.
 
 ## 07-12-2026 (lanjutan 12): Uji C5 di Claude Code terminal: LULUS (tolak dan setuju)
 

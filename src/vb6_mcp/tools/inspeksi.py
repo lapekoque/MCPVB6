@@ -73,6 +73,11 @@ def dialog_respond(hwnd, tombol, izin_pengguna=False):
     })
 
 
+def capture_window(hwnd, samarkan="isian"):
+    """Screenshot jendela VB6 lewat broker; hasilnya file PNG + info (ukuran, area disamarkan)."""
+    return minta_broker("tangkap_jendela", {"hwnd": int(hwnd), "samarkan": str(samarkan)})
+
+
 def inspect_window(hwnd, kedalaman_maks=3):
     """Daftar kontrol di bawah satu jendela VB6 (kelas, id, teks, rect, terlihat, aktif)."""
     return minta_broker("inspeksi_jendela", {"hwnd": int(hwnd), "kedalaman_maks": int(kedalaman_maks)})
