@@ -141,6 +141,25 @@ def elevasi_pid(pid):
         kernel32.CloseHandle(handle)
 
 
+kernel32.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+STILL_ACTIVE = 259
+ERROR_ACCESS_DENIED = 5
+
+
+def proses_hidup(pid):
+    """True bila proses PID masih berjalan. Proses yang tidak boleh dibuka (akses ditolak) dianggap hidup."""
+    handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid))
+    if not handle:
+        return ctypes.get_last_error() == ERROR_ACCESS_DENIED
+    try:
+        kode = wintypes.DWORD()
+        if not kernel32.GetExitCodeProcess(handle, ctypes.byref(kode)):
+            return True
+        return kode.value == STILL_ACTIVE
+    finally:
+        kernel32.CloseHandle(handle)
+
+
 def cari_pid(nama_exe):
     """Daftar PID proses yang nama EXE-nya sama (huruf besar-kecil diabaikan)."""
     hasil = []

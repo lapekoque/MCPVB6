@@ -8,8 +8,19 @@
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
-- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17).
-- **Langkah berikutnya:** P2-2 `core/penjaga.py` lanjutan: lockfile `.mcp_vb6.lock`, backup `.backup_mcp/` (maks 20/file, 30 hari), jurnal hash. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18).
+- **Langkah berikutnya:** P2-3 `vb6_edit_file` + `vb6_write_file` (tulis pertama ke file project; hanya `tes\proyek_vb6`). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+
+---
+
+## 07-12-2026 (lanjutan 18): P2-2 penjaga: kunci, backup, jurnal hash
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "lanjut"
+- **Dikerjakan:** `core/penjaga.py` ditambah: `akar_project`, `hash_file`; **kunci** `.mcp_vb6.lock` di akar project (`os.O_EXCL`, isi pid/sesi/tool/token; tunggu maks 3 dtk lalu `Terkunci` dengan pesan pemilik; kunci basi = proses mati atau >10 menit, diambil alih; saat keluar hanya menghapus kunci bertoken sendiri); **backup** byte-persis ke `.backup_mcp\<jalur relatif file>\<waktu>_<hash12><ext>`, diverifikasi, dibersihkan maks 20/file + 30 hari (keputusan no. 5; backup yang baru dibuat tidak pernah dihapus); **jurnal** `.backup_mcp\jurnal.jsonl` (waktu, file, tool, hash sebelum/sesudah, backup, pid, sesi) + `tulisan_terakhir` untuk rollback P2-4. `compat.proses_hidup(pid)` baru. Belum ada tool baru (dipakai P2-3/P2-4). `.backup_mcp/` dan `.mcp_vb6.lock` sudah ada di `.gitignore`.
+- **Uji:** `tes\skrip\uji_p2no2.py` (tanpa VB6/broker): **19/19 lulus** setelah satu perbaikan. **Bug ditemukan uji:** backup beruntun dalam waktu sama bernama sama dan saling menimpa (25 backup → tersisa 7) karena jam Windows beresolusi kasar; diperbaiki dengan memajukan waktu 1 µs bila nama sudah ada. Proses lain ditolak saat terkunci (3,1 dtk, pesan menyebut pid/tool), kunci proses mati & kunci tua diambil alih, file project tidak berubah, sisa uji dibersihkan. `uji_p2no1.py` tetap 28/28.
+- **Catatan untuk SystemAdministration nanti:** `.gitignore`-nya (bila ada) tidak diubah diam-diam; ditawarkan saat folder itu didaftarkan.
+- **Langkah berikutnya:** P2-3.
 
 ---
 
