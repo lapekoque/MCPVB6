@@ -8,8 +8,18 @@
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
-- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18).
-- **Langkah berikutnya:** P2-3 `vb6_edit_file` + `vb6_write_file` (tulis pertama ke file project; hanya `tes\proyek_vb6`). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19).
+- **Langkah berikutnya:** P2-4 `vb6_rollback` (hanya bila hash file = tulisan MCP terakhir, C2). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+
+---
+
+## 07-12-2026 (lanjutan 19): P2-3 edit & tulis file VB6 lewat MCP
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "lanjut"
+- **Dikerjakan:** tool `vb6_edit_file(path, old_string, new_string, replace_all)` dan `vb6_write_file(path, content)` (`tools/berkas.py`, `server.py`). Syarat edit: file sudah dibaca `vb6_read_file` di sesi ini, hash belum berubah sejak dibaca (C1), tidak hanya-baca (SourceSafe), bukan UTF-8/BOM; `old_string` harus unik kecuali `replace_all`. Teks AI (LF) dijadikan CRLF; seluruh file yang ditulis MCP dijadikan CRLF (C3: normalisasi hanya pada file yang ditulis MCP) dan jumlahnya dilaporkan. Huruf di luar cp1252 ditolak dengan daftar hurufnya. Urutan tulis: kunci project → periksa ulang hash → backup → tulis atomik (file sementara + `os.replace` + baca ulang) → jurnal → hash baru dicatat (edit beruntun tanpa baca ulang). `vb6_write_file` hanya file **baru** (yang ada ditolak), ekstensi teks VB6, folder harus sudah ada, tidak menambah ke `.vbp`. Jawaban edit memuat `catatan_ide`: IDE masih memakai kode lama sampai project dibuka ulang (otomatis di P2-5). `io_vb6`: `jadikan_crlf`, `huruf_bukan_cp1252`, `tulis_atomik`.
+- **Uji:** `tes\skrip\uji_p2no3.py` (stdio MCP, tanpa VB6/broker; menulis pada **salinan** `FormTes.frm` di folder uji, bukan file yang dimuat IDE): **27/27 lulus** — byte hasil persis (é = 0xE9, sisa file identik), backup = file asli, jurnal benar, tanpa kunci/temp tertinggal; ditolak: belum dibaca, diubah dari luar, terkunci sesi lain, hanya-baca, UTF-8, emoji, tidak ditemukan, ganda, `.frx`/`.txt`/luar folder/folder tidak ada; file LF dinormalisasi dan dilaporkan. `uji_p2no1` 28/28 dan `uji_p2no2` 19/19 tetap lulus.
+- **Langkah berikutnya:** P2-4.
 
 ---
 

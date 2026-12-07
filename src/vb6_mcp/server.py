@@ -158,5 +158,21 @@ def vb6_check_encoding(path: str) -> dict:
     return berkas.vb6_check_encoding(path)
 
 
+@server.tool()
+def vb6_edit_file(path: str, old_string: str, new_string: str, replace_all: bool = False) -> dict:
+    """Ubah file sumber VB6 dengan mengganti teks persis (seperti Edit). WAJIB dipakai untuk file VB6,
+    BUKAN Edit/Write harness (yang merusak cp1252/CRLF). Syarat: file sudah dibaca lewat vb6_read_file
+    dan belum berubah sejak itu. old_string harus unik kecuali replace_all=true; tanpa nomor baris.
+    Hasil ditulis cp1252 + CRLF, dengan kunci project, backup .backup_mcp, dan jurnal hash."""
+    return berkas.vb6_edit_file(path, old_string, new_string, replace_all)
+
+
+@server.tool()
+def vb6_write_file(path: str, content: str) -> dict:
+    """Buat file sumber VB6 BARU (.bas/.cls/.frm/...) dalam cp1252 + CRLF di folder project terdaftar.
+    File yang sudah ada ditolak (pakai vb6_edit_file). Tidak menambahkannya ke .vbp."""
+    return berkas.vb6_write_file(path, content)
+
+
 def main():
     server.run()  # transport stdio

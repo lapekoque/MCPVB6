@@ -53,6 +53,146 @@ def vb6_read_file(jalur, mulai=1, batas=BARIS_BAWAAN):
     }}
 
 
+CATATAN_IDE = ("Bila project ini sedang terbuka di IDE VB6, IDE masih memakai kode LAMA dari memorinya "
+               "(spike P2-0). Muat ulang project di IDE (Ctrl+O -> path .vbp -> Open) saat IDE design "
+               "sebelum F5; jangan biarkan programmer menekan Save di IDE sebelum dimuat ulang.")
+
+
+class TulisDitolak(Exception):
+    """Syarat tulis tidak terpenuhi (pesan langsung untuk AI)."""
+
+
+def _kunci_catatan(berkas):
+    return os.path.normcase(str(berkas))
+
+
+def _pastikan_boleh_ditulis(berkas, data):
+    """Syarat menulis file yang sudah ada (C1, C3): sudah dibaca, belum berubah, bukan hanya-baca/UTF-8."""
+    catatan = CATATAN_BACA.get(_kunci_catatan(berkas))
+    if catatan is None:
+        raise TulisDitolak(f"{berkas.name} belum dibaca lewat vb6_read_file di sesi ini. Baca dulu.")
+    if io_vb6.hash_byte(data) != catatan["hash_sha256"]:
+        raise TulisDitolak(f"{berkas.name} berubah sejak terakhir dibaca (mungkin programmer sedang "
+                           "mengubahnya, C1). Tidak ditulis. Baca ulang dulu dan pastikan tidak ada yang "
+                           "sedang mengerjakan file ini.")
+    if not os.access(berkas, os.W_OK):
+        raise TulisDitolak(f"{berkas.name} hanya-baca (mungkin belum di-check-out dari SourceSafe). Tidak ditulis.")
+    laporan = io_vb6.laporan_encoding(data)
+    if laporan["bom_utf8"] or laporan["dugaan_utf8"]:
+        raise TulisDitolak(f"{berkas.name} tampak berencoding UTF-8 (bukan cp1252). Tidak ditulis; "
+                           "laporkan ke programmer (vb6_check_encoding).")
+
+
+def _enkode_atau_tolak(teks):
+    try:
+        return io_vb6.enkode(teks)
+    except UnicodeEncodeError:
+        huruf = io_vb6.huruf_bukan_cp1252(teks)
+        raise TulisDitolak(f"Ada huruf yang tidak bisa disimpan VB6 (cp1252): {huruf!r}. Ganti hurufnya.")
+
+
+def _tulis_terjaga(berkas, data_baru, tool, hash_sebelum, periksa_ulang):
+    """Kunci project -> periksa ulang -> backup -> tulis atomik -> jurnal -> catat hash baru."""
+    akar = penjaga.akar_project(berkas)
+    with penjaga.kunci(akar, tool):
+        periksa_ulang()  # keadaan file bisa berubah selama menunggu kunci
+        backup = penjaga.buat_backup(berkas)
+        io_vb6.tulis_atomik(berkas, data_baru)
+        hash_sesudah = io_vb6.hash_byte(data_baru)
+        penjaga.catat_jurnal(berkas, tool, hash_sebelum, hash_sesudah, backup)
+    CATATAN_BACA[_kunci_catatan(berkas)] = {"hash_sha256": hash_sesudah, "waktu": time.time()}
+    return backup, hash_sesudah
+
+
+def vb6_edit_file(jalur, teks_lama, teks_baru, ganti_semua=False):
+    """Ganti teks persis di file sumber VB6 (seperti Edit), ditulis cp1252 + CRLF dengan backup & jurnal."""
+    try:
+        berkas = penjaga.periksa_jalur(jalur)
+        data = io_vb6.baca_byte(berkas)
+        _pastikan_boleh_ditulis(berkas, data)
+        if not teks_lama:
+            raise TulisDitolak("old_string kosong. Untuk file baru pakai vb6_write_file.")
+        if teks_lama == teks_baru:
+            raise TulisDitolak("old_string dan new_string sama; tidak ada yang diubah.")
+
+        teks = io_vb6.dekode(data)
+        teks_crlf = io_vb6.jadikan_crlf(teks)
+        lama = io_vb6.jadikan_crlf(teks_lama)
+        baru = io_vb6.jadikan_crlf(teks_baru)
+        jumlah = teks_crlf.count(lama)
+        if jumlah == 0:
+            raise TulisDitolak("old_string tidak ditemukan persis di file (periksa spasi/indentasi; "
+                               "jangan ikutkan nomor baris dari vb6_read_file).")
+        if jumlah > 1 and not ganti_semua:
+            raise TulisDitolak(f"old_string ditemukan {jumlah} kali. Tambah teks sekitarnya agar unik, "
+                               "atau pakai replace_all=true.")
+
+        # nomor baris tempat penggantian (maks 10), dihitung pada teks sebelum diganti
+        baris_diganti, posisi = [], teks_crlf.find(lama)
+        while posisi != -1 and len(baris_diganti) < 10:
+            baris_diganti.append(teks_crlf.count("\r\n", 0, posisi) + 1)
+            posisi = teks_crlf.find(lama, posisi + len(lama)) if ganti_semua else -1
+
+        hasil = teks_crlf.replace(lama, baru) if ganti_semua else teks_crlf.replace(lama, baru, 1)
+        data_baru = _enkode_atau_tolak(hasil)
+        hash_sebelum = io_vb6.hash_byte(data)
+
+        def periksa_ulang():
+            if io_vb6.hash_byte(berkas.read_bytes()) != hash_sebelum:
+                raise TulisDitolak(f"{berkas.name} berubah saat menunggu kunci. Tidak ditulis; baca ulang.")
+
+        backup, hash_sesudah = _tulis_terjaga(berkas, data_baru, "vb6_edit_file", hash_sebelum, periksa_ulang)
+    except (penjaga.JalurDitolak, penjaga.Terkunci, io_vb6.BukanFileTeks, TulisDitolak, OSError) as galat:
+        return _galat(galat)
+
+    laporan_lama = io_vb6.laporan_encoding(data)
+    dinormalisasi = laporan_lama["akhir_baris"]["lf"] + laporan_lama["akhir_baris"]["cr"]
+    return {"ok": True, "hasil": {
+        "file": str(berkas),
+        "jumlah_diganti": jumlah if ganti_semua else 1,
+        "baris": baris_diganti,
+        "akhir_baris_dijadikan_crlf": dinormalisasi,
+        "hash_sebelum": hash_sebelum,
+        "hash_sesudah": hash_sesudah,
+        "backup": backup,
+        "catatan_ide": CATATAN_IDE,
+    }}
+
+
+def vb6_write_file(jalur, isi):
+    """Buat file sumber VB6 BARU (cp1252 + CRLF). File yang sudah ada ditolak: pakai vb6_edit_file."""
+    try:
+        berkas = penjaga.periksa_jalur(jalur)
+        if berkas.exists():
+            raise TulisDitolak(f"{berkas.name} sudah ada. Untuk mengubahnya pakai vb6_edit_file "
+                               "(setelah vb6_read_file).")
+        ekstensi = berkas.suffix.lower()
+        if ekstensi in io_vb6.EKSTENSI_BINER or ekstensi not in io_vb6.EKSTENSI_TEKS:
+            raise TulisDitolak(f"{berkas.name}: hanya file sumber teks VB6 {sorted(io_vb6.EKSTENSI_TEKS)} "
+                               "yang boleh dibuat.")
+        if not berkas.parent.is_dir():
+            raise TulisDitolak(f"Folder {berkas.parent} tidak ada; MCP tidak membuat folder baru.")
+        data_baru = _enkode_atau_tolak(io_vb6.jadikan_crlf(isi))
+        if len(data_baru) > io_vb6.UKURAN_MAKS:
+            raise TulisDitolak("Isi terlalu besar untuk file sumber VB6.")
+
+        def periksa_ulang():
+            if berkas.exists():
+                raise TulisDitolak(f"{berkas.name} muncul saat menunggu kunci. Tidak ditulis.")
+
+        backup, hash_sesudah = _tulis_terjaga(berkas, data_baru, "vb6_write_file", None, periksa_ulang)
+    except (penjaga.JalurDitolak, penjaga.Terkunci, TulisDitolak, OSError) as galat:
+        return _galat(galat)
+
+    return {"ok": True, "hasil": {
+        "file": str(berkas),
+        "ukuran_byte": len(data_baru),
+        "jumlah_baris": len(io_vb6.pecah_baris(io_vb6.dekode(data_baru))),
+        "hash_sesudah": hash_sesudah,
+        "catatan": "File baru belum masuk project. Bila perlu, tambahkan barisnya di .vbp lewat vb6_edit_file.",
+    }}
+
+
 def _file_teks_di_folder(folder):
     """File sumber VB6 di folder (rekursif), tanpa folder backup/git, maks FILE_MAKS_PER_FOLDER."""
     hasil = []

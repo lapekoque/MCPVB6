@@ -11,6 +11,7 @@ Dipanggil dari: tools/berkas.py.
 
 import codecs
 import hashlib
+import os
 import re
 from pathlib import Path
 
@@ -82,6 +83,23 @@ def baca_byte(jalur: Path) -> bytes:
     return data
 
 
+def tulis_atomik(jalur: Path, data: bytes):
+    """Tulis lewat file sementara di folder yang sama lalu os.replace, agar file tidak pernah
+    setengah tertulis. Dibaca ulang dan dibandingkan; beda -> OSError."""
+    sementara = jalur.with_name(f".~mcp_{jalur.name}.tmp")
+    try:
+        with open(sementara, "wb") as tulis:
+            tulis.write(data)
+            tulis.flush()
+            os.fsync(tulis.fileno())
+        os.replace(sementara, jalur)
+    finally:
+        if sementara.exists():
+            sementara.unlink()
+    if jalur.read_bytes() != data:
+        raise OSError(f"{jalur.name}: isi yang dibaca ulang tidak sama dengan yang ditulis.")
+
+
 def pecah_baris(teks: str):
     """Daftar (isi_baris, akhir_baris) tanpa membuang apa pun; akhir_baris '' untuk baris terakhir tanpa enter."""
     hasil, awal = [], 0
@@ -90,6 +108,25 @@ def pecah_baris(teks: str):
         awal = cocok.end()
     if awal < len(teks):
         hasil.append((teks[awal:], ""))
+    return hasil
+
+
+def jadikan_crlf(teks: str) -> str:
+    """Semua akhir baris (CRLF/LF/CR) menjadi CRLF, seperti yang dipakai VB6."""
+    return POLA_AKHIR_BARIS.sub("\r\n", teks)
+
+
+def huruf_bukan_cp1252(teks: str):
+    """Huruf pertama (maks 5) yang tidak bisa ditulis dalam cp1252, untuk pesan galat."""
+    hasil = []
+    for huruf in teks:
+        try:
+            enkode(huruf)
+        except UnicodeEncodeError:
+            if huruf not in hasil:
+                hasil.append(huruf)
+                if len(hasil) >= 5:
+                    break
     return hasil
 
 
