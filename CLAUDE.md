@@ -36,6 +36,7 @@
 - Broker lama masih menyala → operasi baru "tidak diizinkan"; cek `kode_terbaru`.
 - File VB6 yang diubah dari luar TIDAK dimuat ulang IDE: F5 memakai kode lama dari memori (properti form justru dibaca baru). Setelah menulis file, buka ulang project (Ctrl+O → path → Open) saat IDE `design` — kini otomatis lewat `reload_ide` / `vb6_reload_project` (P2-5).
 - Dialog yang hancur saat sedang dibaca (mis. tepat setelah Cancel) dulu membuat `dialogs` broker gagal "error"; kini dilewati (lanjutan 22). Bila muncul lagi di tempat lain: cek broker `kode_terbaru`.
+- File ProyekTes yang disimpan dari IDE berubah format (spasi di ujung baris `Begin VB.xxx nama `, `IconForm=` di `.vbp`); acuan uji tetap isi git (`FormTes.frm` hash `8843564AD388`). Cek `git status tes/proyek_vb6` sebelum uji; pulihkan dengan git + `vb6_reload_project`.
 - Menghentikan ProyekTes yang `run`: Alt+F4 ke form (`keys {ESC}` ke IDE tidak berpengaruh).
 - Server `vb6-mcp` di sesi harness tetap memakai kode lama sampai disambungkan ulang (`/mcp` → vb6-mcp → Reconnect); tool baru belum muncul. Uji kode baru lewat skrip `tes/skrip/` (menyalakan server MCP sendiri).
 - Galat `ValueError` dari operasi broker tertelan menjadi "Argumen ... salah"; galat yang pesannya perlu sampai ke AI memakai kelas galat khusus yang ditangkap di `layani_permintaan`.
