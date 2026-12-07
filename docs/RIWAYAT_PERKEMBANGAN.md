@@ -8,8 +8,18 @@
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
-- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19).
-- **Langkah berikutnya:** P2-4 `vb6_rollback` (hanya bila hash file = tulisan MCP terakhir, C2). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20).
+- **Langkah berikutnya:** P2-5 muat ulang project di IDE setelah MCP menulis (butuh VB6 + broker; uji keadaan "belum disimpan" butuh pengguna mengetik di IDE). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+
+---
+
+## 07-12-2026 (lanjutan 20): P2-4 rollback
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "lanjut"
+- **Dikerjakan:** tool `vb6_rollback(path)` + `berkas.kembalikan_file` (dipakai juga rollback otomatis compile gagal di P2-6). Jurnal kini memberi `id` tiap entri; entri rollback mencatat `membatalkan`. `penjaga.tulisan_untuk_dibatalkan` membaca jurnal sebagai tumpukan, sehingga rollback berulang **mundur satu tulisan per panggilan** (bukan bolak-balik). Syarat (C2): isi file sekarang = `hash_sesudah` tulisan itu, dan backup ada + cocok dengan `hash_sebelum`; selain itu ditolak dengan pesan berisi kedua hash. Di bawah kunci: isi sekarang dibackup dulu, lalu dikembalikan (tulis atomik) atau, untuk file baru buatan MCP, dihapus. Setelah rollback AI wajib membaca ulang sebelum mengedit.
+- **Uji:** `tes\skrip\uji_p2no4.py` (stdio MCP, salinan FormTes.frm, tanpa VB6/broker): **16/16 lulus** — dua edit lalu dua rollback kembali byte-persis ke asli, rollback ketiga ditolak; ketikan "programmer" sesudah tulisan MCP tidak ditimpa; backup hilang/terkunci ditolak; file baru: rollback ke isi buatan lalu dihapus; luar folder ditolak; file project & jurnal tidak berubah. Uji P2-1/2/3 tetap lulus.
+- **Langkah berikutnya:** P2-5.
 
 ---
 

@@ -238,11 +238,12 @@ def _jalur_jurnal(akar):
     return Path(akar) / FOLDER_BACKUP / NAMA_JURNAL
 
 
-def catat_jurnal(jalur, tool, hash_sebelum, hash_sesudah, backup):
-    """Tambah satu baris jurnal untuk satu tulisan MCP."""
+def catat_jurnal(jalur, tool, hash_sebelum, hash_sesudah, backup, membatalkan=None):
+    """Tambah satu baris jurnal untuk satu tulisan MCP. `membatalkan` = id entri yang dibatalkan rollback."""
     jalur = Path(jalur)
     akar = akar_project(jalur)
     entri = {
+        "id": uuid.uuid4().hex[:16],
         "waktu": datetime.now().isoformat(timespec="seconds"),
         "file": str(jalur.relative_to(akar)),
         "tool": tool,
@@ -252,6 +253,8 @@ def catat_jurnal(jalur, tool, hash_sebelum, hash_sesudah, backup):
         "pid": os.getpid(),
         "sesi": ID_SESI,
     }
+    if membatalkan:
+        entri["membatalkan"] = membatalkan
     jurnal = _jalur_jurnal(akar)
     jurnal.parent.mkdir(parents=True, exist_ok=True)
     with open(jurnal, "a", encoding="utf-8", newline="\n") as tulis:
@@ -259,15 +262,15 @@ def catat_jurnal(jalur, tool, hash_sebelum, hash_sesudah, backup):
     return entri
 
 
-def tulisan_terakhir(jalur):
-    """Entri jurnal terakhir untuk file ini, atau None. Baris jurnal yang rusak dilewati."""
+def _entri_file(jalur):
+    """Semua entri jurnal untuk file ini, urut waktu. Baris jurnal yang rusak dilewati."""
     jalur = Path(jalur)
     akar = akar_project(jalur)
     relatif = str(jalur.relative_to(akar)).lower()
     jurnal = _jalur_jurnal(akar)
     if not jurnal.is_file():
-        return None
-    terakhir = None
+        return []
+    hasil = []
     with open(jurnal, encoding="utf-8") as baca:
         for baris in baca:
             try:
@@ -275,5 +278,26 @@ def tulisan_terakhir(jalur):
             except ValueError:
                 continue
             if str(entri.get("file", "")).lower() == relatif:
-                terakhir = entri
-    return terakhir
+                hasil.append(entri)
+    return hasil
+
+
+def tulisan_terakhir(jalur):
+    """Entri jurnal terakhir untuk file ini, atau None."""
+    semua = _entri_file(jalur)
+    return semua[-1] if semua else None
+
+
+def tulisan_untuk_dibatalkan(jalur):
+    """Tulisan MCP yang akan dibatalkan rollback berikutnya, atau None.
+
+    Jurnal dibaca seperti tumpukan: tulisan biasa ditumpuk, entri rollback mengambil tulisan yang
+    dibatalkannya. Jadi rollback berturut-turut mundur satu tulisan demi satu, bukan bolak-balik.
+    """
+    tumpukan = []
+    for entri in _entri_file(jalur):
+        if entri.get("tool") == "vb6_rollback":
+            tumpukan = [e for e in tumpukan if e.get("id") != entri.get("membatalkan")]
+        else:
+            tumpukan.append(entri)
+    return tumpukan[-1] if tumpukan else None

@@ -174,5 +174,13 @@ def vb6_write_file(path: str, content: str) -> dict:
     return berkas.vb6_write_file(path, content)
 
 
+@server.tool()
+def vb6_rollback(path: str) -> dict:
+    """Batalkan tulisan MCP terakhir (vb6_edit_file/vb6_write_file) pada satu file VB6: isi dikembalikan
+    dari backup, atau file baru buatan MCP dihapus. Hanya bila isi file sekarang PERSIS hasil tulisan MCP
+    itu; bila sudah diubah orang lain -> ditolak dan dilaporkan (C2). Panggil berulang untuk mundur lagi."""
+    return berkas.vb6_rollback(path)
+
+
 def main():
     server.run()  # transport stdio

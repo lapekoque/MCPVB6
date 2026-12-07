@@ -193,6 +193,65 @@ def vb6_write_file(jalur, isi):
     }}
 
 
+def kembalikan_file(berkas):
+    """Membatalkan tulisan MCP terakhir pada satu file (C2). Dipakai vb6_rollback dan, nanti,
+    rollback otomatis setelah compile gagal (P2-6, keputusan no. 4).
+
+    Hanya bila isi file sekarang PERSIS hasil tulisan MCP itu; bila berbeda (ada yang mengubah
+    sesudahnya) -> TulisDitolak, file tidak disentuh. Isi sekarang ikut dibackup dulu.
+    """
+    entri = penjaga.tulisan_untuk_dibatalkan(berkas)
+    if entri is None:
+        raise TulisDitolak(f"{berkas.name}: tidak ada tulisan MCP tercatat yang bisa dibatalkan.")
+    hash_kini = penjaga.hash_file(berkas)
+    if hash_kini != entri["hash_sesudah"]:
+        raise TulisDitolak(
+            f"{berkas.name} sudah berubah sejak ditulis MCP ({entri['waktu']}, {entri['tool']}): "
+            f"hash sekarang {str(hash_kini)[:12]}, hash tulisan MCP {entri['hash_sesudah'][:12]}. "
+            "Tidak dikembalikan (C2), agar perubahan sesudahnya tidak hilang. Tanyakan ke pengguna.")
+
+    akar = penjaga.akar_project(berkas)
+    data_asal = None
+    if entri.get("backup"):
+        jalur_backup = akar / entri["backup"]
+        if not jalur_backup.is_file():
+            raise TulisDitolak(f"Backup {entri['backup']} sudah tidak ada (mungkin lewat 30 hari). Tidak dikembalikan.")
+        data_asal = jalur_backup.read_bytes()
+        if io_vb6.hash_byte(data_asal) != entri["hash_sebelum"]:
+            raise TulisDitolak(f"Backup {entri['backup']} tidak cocok dengan hash di jurnal. Tidak dikembalikan.")
+
+    with penjaga.kunci(akar, "vb6_rollback"):
+        if penjaga.hash_file(berkas) != hash_kini:
+            raise TulisDitolak(f"{berkas.name} berubah saat menunggu kunci. Tidak dikembalikan.")
+        backup_kini = penjaga.buat_backup(berkas)
+        if data_asal is None:
+            berkas.unlink()  # file baru buatan MCP yang belum diubah siapa pun
+            hash_hasil = None
+        else:
+            io_vb6.tulis_atomik(berkas, data_asal)
+            hash_hasil = entri["hash_sebelum"]
+        penjaga.catat_jurnal(berkas, "vb6_rollback", hash_kini, hash_hasil, backup_kini, membatalkan=entri.get("id"))
+    CATATAN_BACA.pop(_kunci_catatan(berkas), None)  # isi berganti: AI wajib membaca ulang sebelum mengedit
+    return {
+        "file": str(berkas),
+        "tindakan": "dihapus (file baru buatan MCP)" if data_asal is None else "dikembalikan dari backup",
+        "membatalkan": {"waktu": entri["waktu"], "tool": entri["tool"]},
+        "hash_sekarang": hash_hasil,
+        "backup_isi_sebelum_rollback": backup_kini,
+        "masih_bisa_mundur": penjaga.tulisan_untuk_dibatalkan(berkas) is not None,
+    }
+
+
+def vb6_rollback(jalur):
+    """Membatalkan tulisan MCP terakhir pada satu file (tool)."""
+    try:
+        hasil = kembalikan_file(penjaga.periksa_jalur(jalur))
+    except (penjaga.JalurDitolak, penjaga.Terkunci, TulisDitolak, OSError) as galat:
+        return _galat(galat)
+    hasil["catatan_ide"] = CATATAN_IDE
+    return {"ok": True, "hasil": hasil}
+
+
 def _file_teks_di_folder(folder):
     """File sumber VB6 di folder (rekursif), tanpa folder backup/git, maks FILE_MAKS_PER_FOLDER."""
     hasil = []
