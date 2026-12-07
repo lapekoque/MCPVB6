@@ -6,6 +6,7 @@ Dipanggil dari: jalankan_mcp.py.
 """
 
 import io
+import time
 from pathlib import Path
 
 from mcp.server.fastmcp import Context, FastMCP, Image
@@ -21,6 +22,8 @@ server = FastMCP("vb6-mcp")
 
 FOLDER_TANGKAPAN = FOLDER_DATA_PENGGUNA / "tangkapan"  # sama dengan core/tangkap.py (milik broker)
 GAMBAR_SISI_MAKS = 1600  # gambar untuk AI diperkecil bila lebih besar (file asli tidak diubah)
+# C5: jawaban dialog persetujuan lebih cepat dari ini dianggap dijawab harness, bukan pengguna
+BATAS_JAWAB_MANUSIA_MS = 1500
 
 
 class PersetujuanAksiData(BaseModel):
@@ -50,12 +53,23 @@ async def dengan_izin_pengguna(ctx, kerjakan):
         f"(aplikasi sedang {detail['status_aplikasi']}). Aksi ini MENGUBAH DATA di database "
         f"yang dinyatakan '{detail['db_target_declared']}'. Setujui?"
     )
+    mulai = time.monotonic()
     hasil = await ctx.elicit(pesan, PersetujuanAksiData)
+    waktu_jawab_ms = round((time.monotonic() - mulai) * 1000)
     if hasil.action == "accept" and hasil.data is not None and hasil.data.setuju:
         jawaban = kerjakan(True)
         jawaban["disetujui_pengguna"] = True
+        jawaban["waktu_jawab_ms"] = waktu_jawab_ms
         return jawaban
-    return {"ok": False, "galat": f"Pengguna tidak menyetujui ({hasil.action}). Aksi data tidak dilakukan."}
+    if hasil.action != "accept" and waktu_jawab_ms < BATAS_JAWAB_MANUSIA_MS:
+        # Terlalu cepat untuk manusia: harness menjawab sendiri tanpa menampilkan dialog.
+        # Bug yang dikenal di ekstensi Claude Code VS Code/Antigravity (lanjutan 10-11, issue #98978).
+        return {"ok": False, "waktu_jawab_ms": waktu_jawab_ms,
+                "galat": f"Harness menolak dialog persetujuan secara otomatis ({hasil.action} dalam "
+                         f"{waktu_jawab_ms} ms, terlalu cepat untuk manusia); pengguna tidak sempat "
+                         f"memilih. Aksi data tidak dilakukan (C5). Jalankan dari Claude Code terminal."}
+    return {"ok": False, "waktu_jawab_ms": waktu_jawab_ms,
+            "galat": f"Pengguna tidak menyetujui ({hasil.action}). Aksi data tidak dilakukan."}
 
 
 @server.tool()

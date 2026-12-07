@@ -28,11 +28,15 @@ async def setuju(ctx, params):
     print("  dialog:", params.message)
     return ElicitResult(action="accept", content={"setuju": True})
 async def tolak(ctx, params): return ElicitResult(action="decline")
+async def tolak_manusia(ctx, params):
+    await asyncio.sleep(2)  # manusia butuh waktu membaca dan memilih
+    return ElicitResult(action="decline")
 async def tidak_centang(ctx, params): return ElicitResult(action="accept", content={"setuju": False})
 
 async def utama():
     await jalan("setuju", setuju)
-    await jalan("tolak", tolak)
+    await jalan("tolak otomatis harness", tolak)
+    await jalan("tolak manusia 2 dtk", tolak_manusia)
     await jalan("accept tanpa centang", tidak_centang)
     await jalan("harness tanpa dialog", None)
     async with sambung(srv.server._mcp_server) as sesi:

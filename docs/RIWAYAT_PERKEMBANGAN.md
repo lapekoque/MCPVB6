@@ -9,7 +9,23 @@
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20).
-- **Langkah berikutnya:** P2-5 muat ulang project di IDE setelah MCP menulis (butuh VB6 + broker; uji keadaan "belum disimpan" butuh pengguna mengetik di IDE). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+- **Langkah berikutnya:** P2-5 muat ulang project di IDE setelah MCP menulis (butuh VB6 + broker; uji keadaan "belum disimpan" butuh pengguna mengetik di IDE). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+
+---
+
+## 07-12-2026 (lanjutan 21): Penyebab dialog C5 gagal di Antigravity; pengukur waktu jawab; draf kotak izin broker
+
+- **Oleh:** Claude Code (ekstensi di Antigravity, paralel dengan terminal) / claude-opus-5-5
+- **Kata pengguna:** "paralel dengan terminal, kamu bisa cari penyebabnya kenapa gagal di anti gravity? ini brati kan keleluasaan pindah2 harnes dan model sdh kesandung?" · "1 ya 2 ya 3 ya" (1 = terminal menulis, Antigravity menyelidiki; 2 = selidiki penyebab; 3 = rancang kotak izin dari broker)
+- **Dikerjakan:**
+  - Pencarian web (tanpa data project): bug dikenal ekstensi Claude Code VS Code, dialog MCP (*elicitation*) diakui didukung tetapi ditolak otomatis tanpa ditampilkan (anthropics/claude-code #98978, #103296, #98256, #79174, #112463 versi 2.1.332). Cocok dengan bukti: `claude.exe` yang dipakai terminal berasal dari folder ekstensi Antigravity (2.1.337), jadi mesinnya sama, beda tampilan saja. Mode izin bukan penyebab.
+  - **Celah ditemukan:** hook `Elicitation` Claude Code bisa menjawab dialog atas nama pengguna; dipasang lewat `.claude/settings*.json` yang bisa diubah AI → persetujuan C5 lewat harness secara teori bisa dipalsukan.
+  - `server.py`: `dengan_izin_pengguna` mengukur `waktu_jawab_ms`; jawaban bukan-setuju < 1500 ms (`BATAS_JAWAB_MANUSIA_MS`) dilaporkan "Harness menolak dialog persetujuan secara otomatis ... Jalankan dari Claude Code terminal". Perilaku aman tidak berubah (tetap ditolak).
+  - `tes/skrip/uji_izin.py`: kasus baru "tolak otomatis harness" (0 ms) dan "tolak manusia 2 dtk".
+  - Draf `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md` (kotak izin dari broker Admin; UIPI memblokir proses biasa menekannya; 4 keputusan menunggu pengguna).
+- **Hasil uji:** `uji_izin.py` lulus 5/5: setuju → `ok`, broker dipanggil `[False, True]`; tolak otomatis 0 ms → pesan harness; tolak manusia 2015 ms → "Pengguna tidak menyetujui"; accept tanpa centang → ditolak; harness tanpa dialog → ditolak. Belum diuji di Antigravity sungguhan (server `vb6-mcp` sesi perlu disambung ulang).
+- **Catatan:** kode `src/vb6_mcp` berubah → broker perlu dinyalakan ulang (sekaligus untuk P2-5 terminal).
+- **Langkah berikutnya:** pengguna memutuskan draf kotak izin broker; terminal lanjut P2-5.
 
 ---
 
