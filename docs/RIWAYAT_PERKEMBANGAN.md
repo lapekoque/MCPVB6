@@ -8,7 +8,19 @@
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
-- **Langkah berikutnya:** P2-1 `core/io_vb6.py` + `vb6_read_file` + `vb6_check_encoding` (spike P2-0 selesai, lanjutan 16). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17).
+- **Langkah berikutnya:** P2-2 `core/penjaga.py` lanjutan: lockfile `.mcp_vb6.lock`, backup `.backup_mcp/` (maks 20/file, 30 hari), jurnal hash. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity.
+
+---
+
+## 07-12-2026 (lanjutan 17): P2-1 baca file VB6 byte-aman
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "lanjut"
+- **Dikerjakan:** `core/io_vb6.py` (dekode/enkode cp1252 dengan penangan galat khusus: 5 byte tak terdefinisi 0x81/0x8D/0x8F/0x90/0x9D ↔ U+0081… sehingga bolak-balik persis; ekstensi teks vs biner; laporan encoding: BOM/dugaan UTF-8, akhir baris CRLF/LF/CR, byte tak terdefinisi). `core/penjaga.py` bagian pertama: folder terdaftar = hanya `tes\proyek_vb6` (keputusan P2 no. 2), jalur dinormalisasi (`realpath`), ditolak: relatif, `\\…`, aliran NTFS `:`, keluar folder lewat `..\` atau junction. `tools/berkas.py` + tool `vb6_read_file` (nomor baris, offset/limit maks 2000, hash dicatat di `CATATAN_BACA` untuk syarat tulis P2-3) dan `vb6_check_encoding` (file atau folder rekursif, maks 500 file). Tidak butuh broker.
+- **Uji:** `tes\skrip\uji_p2no1.py` (stdio MCP, tanpa VB6): **28/28 lulus** — 256 byte bolak-balik persis, huruf é ° ± ’ terbaca benar, `.frx`/`.txt`/luar folder/`..\`/junction/relatif/aliran NTFS/SystemAdministration ditolak, LF/UTF-8/BOM/byte tak terdefinisi terdeteksi, file ProyekTes semuanya `baik`, hash file project sebelum = sesudah, folder uji sementara dihapus.
+- **Catatan:** kode `src` berubah → broker yang menyala menjadi `kode_terbaru = false`; tool P2-1 tidak memakai broker, tapi nyalakan ulang broker sebelum uji yang memakai broker.
+- **Langkah berikutnya:** P2-2.
 
 ---
 

@@ -14,7 +14,7 @@ from PIL import Image as PILImage
 from pydantic import BaseModel, Field
 
 from vb6_mcp.core.pipa import FOLDER_DATA_PENGGUNA
-from vb6_mcp.tools import inspeksi
+from vb6_mcp.tools import berkas, inspeksi
 from vb6_mcp.tools.health import health_check as jalankan_health_check
 
 server = FastMCP("vb6-mcp")
@@ -139,6 +139,23 @@ async def dialog_respond(ctx: Context, hwnd: int, button: str) -> dict:
     'End', 'Debug', 'Continue'). Jawaban setuju (Yes/OK/Retry) pada dialog pilihan yang pesannya
     menyebut aksi data, saat aplikasi berjalan, mengikuti pagar C5 (ditolak / izin pengguna)."""
     return await dengan_izin_pengguna(ctx, lambda izin: inspeksi.dialog_respond(hwnd, button, izin))
+
+
+@server.tool()
+def vb6_read_file(path: str, offset: int = 1, limit: int = 2000) -> dict:
+    """Baca file sumber VB6 (.frm/.bas/.cls/.vbp/.ctl/...) byte-aman cp1252, dengan nomor baris
+    (nomor<TAB>isi). Pakai tool ini, BUKAN Read harness, untuk file VB6. offset = baris awal (mulai 1),
+    limit = jumlah baris (maks 2000); lanjutkan dari 'baris_berikutnya'. Hash file dicatat sebagai
+    syarat sebelum file boleh diubah lewat MCP. Hanya folder project terdaftar; .frx/.ctx/.res ditolak."""
+    return berkas.vb6_read_file(path, offset, limit)
+
+
+@server.tool()
+def vb6_check_encoding(path: str) -> dict:
+    """Laporan encoding cp1252 + akhir baris CRLF untuk satu file sumber VB6 atau semua file di satu
+    folder (rekursif): BOM/dugaan UTF-8, baris bukan CRLF, byte cp1252 tak terdefinisi. Tidak mengubah
+    apa pun (C3)."""
+    return berkas.vb6_check_encoding(path)
 
 
 def main():
