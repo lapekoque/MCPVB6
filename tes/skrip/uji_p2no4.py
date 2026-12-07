@@ -73,7 +73,7 @@ async def uji():
             cek("6 setelah rollback wajib baca ulang", not r["ok"] and "belum dibaca" in r["galat"], r)
 
             entri = [json.loads(b) for b in JURNAL.read_text(encoding="utf-8").splitlines()]
-            rb = [e for e in entri if e["tool"] == "vb6_rollback"]
+            rb = [e for e in entri if e["tool"] == "vb6_rollback" and e["file"] == "_uji_p2no4\\FormUji.frm"]
             cek("7 jurnal mencatat rollback + id yang dibatalkan", len(rb) == 2 and all(e.get("membatalkan") for e in rb)
                 and all((PROYEK / e["backup"]).is_file() for e in rb), rb)
 

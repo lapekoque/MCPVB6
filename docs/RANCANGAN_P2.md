@@ -28,7 +28,7 @@
 | P2-2 ✔ | `core/penjaga.py`: daftar project, lockfile, backup, jurnal hash (lulus 07-12, lanjutan 18) | `.backup_mcp/`, `.mcp_vb6.lock` | path dinormalisasi; `..\`/symlink keluar folder terdaftar ditolak; backup bertimestamp sebelum tulis; jurnal mencatat hash sebelum/sesudah setiap tulisan MCP |
 | P2-3 ✔ (lanjutan 19) | tool **`vb6_edit_file`** (ganti teks persis, seperti Edit) + **`vb6_write_file`** (file baru) | **ya** | syarat tulis: file sudah dibaca lewat `vb6_read_file` dan hash tidak berubah sejak dibaca (kalau berubah, berarti programmer sedang mengubahnya → ditolak, C1); hasil ditulis cp1252 + CRLF; dibaca ulang dan dibandingkan |
 | P2-4 ✔ (lanjutan 20) | tool **`vb6_rollback`** (mundur satu tulisan per panggilan) | ya (mengembalikan) | hanya bila hash file = hash tulisan MCP terakhir (C2); bila berbeda: tidak dikembalikan, dilaporkan |
-| P2-5 | muat ulang komponen di IDE setelah tulis | tidak | cara dari hasil spike P2-0(a); dipanggil otomatis oleh `vb6_edit_file`/`vb6_write_file` bila komponen sedang dimuat IDE |
+| P2-5 ✔ (lanjutan 22) | muat ulang komponen di IDE setelah tulis (`reload_ide` + tool `vb6_reload_project`) | tidak | cara dari hasil spike P2-0(a); dipanggil otomatis oleh `vb6_edit_file`/`vb6_write_file` bila komponen sedang dimuat IDE |
 | P2-6 | tool **`vb6_make`** (broker) | keluaran hanya ke `uji/` | `/make /out log`; log dibaca terstruktur (file, baris, pesan); hash `.vbp` sebelum = sesudah |
 | P2-7 | `core/dpi_twips.py` + tool **`twips_to_pixel`** | tidak | `Pixel = Twips × DPI / 1440`; dipakai menghitung titik klik dari posisi kontrol di `.frm` |
 

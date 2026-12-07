@@ -1,6 +1,7 @@
-"""Tool berkas VB6 (rancangan P2-1): membaca file sumber dan melapor encoding. Tidak menulis.
+"""Tool berkas VB6 (rancangan P2-1 s.d. P2-5): baca, cek encoding, edit, tulis, rollback.
 
-Berjalan di vb6-mcp (pengguna biasa); tidak butuh broker (rancangan P2 keputusan no. 6).
+Membaca/menulis file berjalan di vb6-mcp (pengguna biasa; rancangan P2 keputusan no. 6). Hanya
+muat ulang project di IDE (P2-5) yang memakai broker, lewat tools/muat_ulang.py.
 Dipanggil dari: server.py.
 """
 
@@ -8,6 +9,7 @@ import os
 import time
 
 from vb6_mcp.core import io_vb6, penjaga
+from vb6_mcp.tools import muat_ulang
 
 BARIS_BAWAAN = 2000
 FILE_MAKS_PER_FOLDER = 500
@@ -53,9 +55,23 @@ def vb6_read_file(jalur, mulai=1, batas=BARIS_BAWAAN):
     }}
 
 
-CATATAN_IDE = ("Bila project ini sedang terbuka di IDE VB6, IDE masih memakai kode LAMA dari memorinya "
-               "(spike P2-0). Muat ulang project di IDE (Ctrl+O -> path .vbp -> Open) saat IDE design "
-               "sebelum F5; jangan biarkan programmer menekan Save di IDE sebelum dimuat ulang.")
+CATATAN_TANPA_MUAT_ULANG = ("IDE tidak dimuat ulang (reload_ide=false). Bila project terbuka di IDE, IDE masih "
+                            "memakai kode LAMA; panggil vb6_reload_project setelah semua edit selesai, sebelum F5. "
+                            "Jangan biarkan programmer menekan Save di IDE sebelum dimuat ulang.")
+
+
+def laporan_ide(berkas, muat):
+    """Hasil muat ulang IDE untuk file yang baru ditulis/dikembalikan (P2-5)."""
+    if not muat:
+        return {"catatan": CATATAN_TANPA_MUAT_ULANG}
+    hasil = muat_ulang.muat_ulang_untuk_file(berkas)
+    if not hasil:
+        return {"catatan": "File ini tidak dimuat project (.vbp) mana pun di folder terdaftar."}
+    ringkas = {"project": hasil}
+    if any(h.get("perlu_tindakan") and not h.get("dimuat_ulang") for h in hasil):
+        ringkas["peringatan"] = ("IDE BELUM dimuat ulang (lihat 'alasan'): IDE masih memakai kode LAMA. "
+                                 "Jangan F5/Save di IDE sebelum dimuat ulang (vb6_reload_project).")
+    return ringkas
 
 
 class TulisDitolak(Exception):
@@ -104,7 +120,7 @@ def _tulis_terjaga(berkas, data_baru, tool, hash_sebelum, periksa_ulang):
     return backup, hash_sesudah
 
 
-def vb6_edit_file(jalur, teks_lama, teks_baru, ganti_semua=False):
+def vb6_edit_file(jalur, teks_lama, teks_baru, ganti_semua=False, muat_ulang_ide=True):
     """Ganti teks persis di file sumber VB6 (seperti Edit), ditulis cp1252 + CRLF dengan backup & jurnal."""
     try:
         berkas = penjaga.periksa_jalur(jalur)
@@ -155,7 +171,7 @@ def vb6_edit_file(jalur, teks_lama, teks_baru, ganti_semua=False):
         "hash_sebelum": hash_sebelum,
         "hash_sesudah": hash_sesudah,
         "backup": backup,
-        "catatan_ide": CATATAN_IDE,
+        "ide": laporan_ide(berkas, muat_ulang_ide),
     }}
 
 
@@ -242,13 +258,14 @@ def kembalikan_file(berkas):
     }
 
 
-def vb6_rollback(jalur):
+def vb6_rollback(jalur, muat_ulang_ide=True):
     """Membatalkan tulisan MCP terakhir pada satu file (tool)."""
     try:
-        hasil = kembalikan_file(penjaga.periksa_jalur(jalur))
+        berkas = penjaga.periksa_jalur(jalur)
+        hasil = kembalikan_file(berkas)
     except (penjaga.JalurDitolak, penjaga.Terkunci, TulisDitolak, OSError) as galat:
         return _galat(galat)
-    hasil["catatan_ide"] = CATATAN_IDE
+    hasil["ide"] = laporan_ide(berkas, muat_ulang_ide)
     return {"ok": True, "hasil": hasil}
 
 
@@ -303,3 +320,17 @@ def vb6_check_encoding(jalur):
         "file_bermasalah": jumlah_masalah,
         "file": per_file,
     }}
+
+
+def vb6_reload_project(jalur):
+    """Muat ulang di IDE project yang memuat file ini (atau .vbp ini)."""
+    try:
+        berkas = penjaga.periksa_jalur(jalur)
+        if not berkas.is_file():
+            raise TulisDitolak(f"{berkas}: file tidak ada.")
+    except (penjaga.JalurDitolak, TulisDitolak) as galat:
+        return _galat(galat)
+    hasil = muat_ulang.muat_ulang_untuk_file(berkas)
+    if not hasil:
+        return _galat(f"{berkas.name} tidak dimuat project (.vbp) mana pun di folder terdaftar.")
+    return {"ok": all(h["dimuat_ulang"] or not h.get("perlu_tindakan") for h in hasil), "hasil": hasil}

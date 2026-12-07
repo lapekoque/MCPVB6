@@ -1,0 +1,232 @@
+"""Muat ulang project di IDE VB6 setelah MCP menulis file (rancangan P2-5, spesifikasi §8 C1).
+
+Spike P2-0: IDE tidak memuat ulang file yang diubah dari luar (F5 = properti baru + kode lama).
+Cara yang terbukti: buka ulang project (Ctrl+O -> isi path .vbp -> Open), hanya saat IDE `design`.
+
+Pagar:
+- IDE run/break/diminimize, atau sedang ada dialog -> tidak dimuat ulang, dilaporkan.
+- Dialog "Save changes ...?" (IDE punya perubahan belum disimpan) -> MCP menekan Cancel, lapor.
+  MCP TIDAK PERNAH menjawab Yes/No sendiri: Yes menimpa tulisan MCP dengan versi lama di memori
+  IDE, No membuang ketikan programmer.
+- Dialog SourceSafe yang sudah dikenal: Login -> Cancel; "Add this project to SourceSafe?" -> No.
+- Dialog lain -> dibiarkan, dilaporkan agar AI/pengguna memutuskan.
+Semua aksi lewat broker (keys/set_text/dialog_respond yang sudah ada; tanpa operasi broker baru).
+Dipanggil dari: tools/berkas.py, server.py.
+"""
+
+import os
+import re
+import time
+from pathlib import Path
+
+from vb6_mcp.core import io_vb6, penjaga
+from vb6_mcp.tools import inspeksi
+
+POLA_NAMA = re.compile(r'^Name="([^"]*)"', re.MULTILINE)
+# Baris .vbp yang menunjuk file komponen. Module/Class: "Nama; file.bas"; lainnya: "file".
+POLA_KOMPONEN = re.compile(r"^(Form|Module|Class|UserControl|PropertyPage|UserDocument|Designer|RelatedDoc)=(.*)$",
+                           re.MULTILINE | re.IGNORECASE)
+COBA_KEYS = 4             # C7: keys ditolak saat pengguna aktif; dicoba ulang tiap 1 dtk
+TUNGGU_DIALOG = 4.0
+TUNGGU_SELESAI = 6.0      # total terburuk ±14 dtk (C8 ≤15 dtk)
+
+
+def _relatif_sama(a, b):
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def project_pemuat(berkas):
+    """[(jalur .vbp, nama project)] di folder terdaftar yang memuat file ini (atau file itu .vbp-nya)."""
+    berkas = Path(berkas)
+    akar = penjaga.akar_project(berkas)
+    hasil = []
+    for vbp in sorted(akar.rglob("*.vbp")):
+        if any(bagian.lower() in (".backup_mcp", ".git") for bagian in vbp.relative_to(akar).parts):
+            continue
+        try:
+            teks = io_vb6.dekode(io_vb6.baca_byte(vbp))
+        except (io_vb6.BukanFileTeks, OSError):
+            continue
+        nama = POLA_NAMA.search(teks)
+        if not nama:
+            continue
+        memuat = _relatif_sama(vbp, berkas)
+        for cocok in POLA_KOMPONEN.finditer(teks):
+            nilai = cocok.group(2).strip().strip('"')
+            file_komponen = nilai.split(";", 1)[1].strip() if ";" in nilai else nilai
+            if file_komponen and _relatif_sama(vbp.parent / file_komponen, berkas):
+                memuat = True
+                break
+        if memuat:
+            hasil.append((vbp, nama.group(1)))
+    return hasil
+
+
+def _dialog_milik(pid):
+    """Dialog milik proses IDE. Dicoba ulang bila gagal sekejap (dialog hancur saat sedang dibaca)."""
+    for coba in range(3):
+        jawaban = inspeksi.dialogs()
+        if jawaban["ok"]:
+            return [d for d in jawaban["hasil"] if d.get("pid") == pid]
+        time.sleep(0.3)
+    raise RuntimeError(jawaban["galat"])
+
+
+def _tombol(dialog, teks):
+    teks = teks.lower()
+    return next((t for t in dialog["tombol"] if t["teks"].lower().replace("&", "") == teks), None)
+
+
+def _tekan(dialog, teks):
+    jawaban = inspeksi.dialog_respond(dialog["hwnd"], teks)
+    if not jawaban["ok"]:
+        raise RuntimeError(f"Gagal menekan '{teks}' di dialog '{dialog['judul']}': {jawaban['galat']}")
+
+
+def _ringkas(dialog):
+    return {"hwnd": dialog["hwnd"], "judul": dialog["judul"], "pesan": dialog["pesan"],
+            "tombol": [t["teks"] for t in dialog["tombol"]]}
+
+
+def _dialog_simpan(dialog):
+    pesan = " ".join(dialog.get("pesan", [])).lower()
+    return "save changes" in pesan or "simpan perubahan" in pesan
+
+
+def _tangani_sourcesafe(dialog):
+    """Dialog SourceSafe yang sudah dikenal (CLAUDE.md jebakan). True bila sudah ditangani."""
+    pesan = " ".join(dialog.get("pesan", [])).lower()
+    if "add this project to sourcesafe" in pesan and _tombol(dialog, "no"):
+        _tekan(dialog, "No")
+        return True
+    if dialog.get("jenis") == "sourcesafe" and _tombol(dialog, "cancel"):
+        _tekan(dialog, "Cancel")
+        return True
+    return False
+
+
+def _ide_project(nama_project):
+    jawaban = inspeksi.vb6_windows(True)
+    if not jawaban["ok"]:
+        raise RuntimeError(jawaban["galat"])
+    return [i for i in jawaban["hasil"]["ide"] if (i.get("project") or "").lower() == nama_project.lower()]
+
+
+def _tekan_ctrl_o(hwnd):
+    """keys ^o ke IDE; bila pengguna sedang aktif (C7) dicoba ulang beberapa kali."""
+    galat = None
+    for _ in range(COBA_KEYS):
+        jawaban = inspeksi.keys(hwnd, "^o")
+        if jawaban["ok"]:
+            return
+        galat = jawaban["galat"]
+        if "Pengguna sedang memakai" not in galat:
+            break
+        time.sleep(1.0)
+    raise RuntimeError(f"Ctrl+O ke IDE gagal: {galat}")
+
+
+def muat_ulang(jalur_vbp, nama_project):
+    """Buka ulang satu project di IDE yang sedang memuatnya. Mengembalikan dict laporan (tidak raise)."""
+    laporan = {"project": nama_project, "vbp": str(jalur_vbp), "dimuat_ulang": False}
+    try:
+        ide = _ide_project(nama_project)
+        if not ide:
+            laporan["alasan"] = "Project tidak sedang terbuka di IDE VB6; tidak perlu dimuat ulang."
+            laporan["perlu_tindakan"] = False
+            return laporan
+        laporan["perlu_tindakan"] = True
+        if len(ide) > 1:
+            laporan["alasan"] = (f"Ada {len(ide)} IDE dengan project '{nama_project}'; MCP tidak menebak. "
+                                 "Muat ulang manual di IDE yang benar (File > Open Project).")
+            return laporan
+        ide = ide[0]
+        laporan["ide"] = {"hwnd": ide["hwnd"], "pid": ide["pid"], "status": ide["status"]}
+        if ide.get("diminimize"):
+            laporan["alasan"] = "IDE sedang diminimize; minta pengguna memulihkannya, lalu panggil vb6_reload_project."
+            return laporan
+        if ide["status"] != "design":
+            laporan["alasan"] = (f"IDE sedang {ide['status']}. Hentikan program dulu (IDE design), lalu panggil "
+                                 "vb6_reload_project. Sampai itu, IDE masih memakai kode LAMA.")
+            return laporan
+        ada = _dialog_milik(ide["pid"])
+        if ada:
+            laporan["alasan"] = "IDE sedang menampilkan dialog; selesaikan dulu (dialogs/dialog_respond)."
+            laporan["dialog"] = [_ringkas(d) for d in ada]
+            return laporan
+
+        _tekan_ctrl_o(ide["hwnd"])
+        batas = time.monotonic() + TUNGGU_DIALOG
+        buka = None
+        while time.monotonic() < batas and buka is None:
+            time.sleep(0.3)
+            for d in _dialog_milik(ide["pid"]):
+                if d["judul"] == "Open Project":
+                    buka = d
+                elif _dialog_simpan(d):
+                    _tekan(d, "Cancel")
+                    laporan["alasan"] = ("IDE punya perubahan BELUM DISIMPAN. MCP menekan Cancel (tidak menjawab "
+                                         "Yes/No). Minta programmer menyimpan atau membuang perubahannya, lalu "
+                                         "panggil vb6_reload_project.")
+                    laporan["dialog_dibatalkan"] = _ringkas(d)
+                    return laporan
+        if buka is None:
+            laporan["alasan"] = "Dialog Open Project tidak muncul setelah Ctrl+O."
+            return laporan
+
+        if len(buka["isian"]) != 1:
+            _tekan(buka, "Cancel")
+            laporan["alasan"] = "Bentuk dialog Open Project tidak dikenal (isian bukan satu); dibatalkan."
+            return laporan
+        isi = inspeksi.set_text(buka["isian"][0]["hwnd"], str(jalur_vbp))
+        if not isi["ok"]:
+            _tekan(buka, "Cancel")
+            laporan["alasan"] = f"Gagal mengisi path .vbp: {isi['galat']}"
+            return laporan
+        _tekan(buka, "Open")
+
+        batas = time.monotonic() + TUNGGU_SELESAI
+        ditangani = []
+        while time.monotonic() < batas:
+            time.sleep(0.4)
+            dialog_kini = _dialog_milik(ide["pid"])
+            lain = []
+            for d in dialog_kini:
+                if _dialog_simpan(d):
+                    _tekan(d, "Cancel")
+                    sisa = [x for x in _dialog_milik(ide["pid"]) if x["judul"] == "Open Project"]
+                    for x in sisa:
+                        _tekan(x, "Cancel")
+                    laporan["alasan"] = ("IDE punya perubahan BELUM DISIMPAN. MCP menekan Cancel (tidak menjawab "
+                                         "Yes/No), project lama tetap terbuka. Minta programmer menyimpan atau "
+                                         "membuang perubahannya, lalu panggil vb6_reload_project.")
+                    laporan["dialog_dibatalkan"] = _ringkas(d)
+                    return laporan
+                if _tangani_sourcesafe(d):
+                    ditangani.append(_ringkas(d))
+                    break
+                if d["judul"] != "Open Project":  # Open Project yang masih menutup: tunggu saja
+                    lain.append(d)
+            else:
+                if lain:
+                    laporan["alasan"] = "Muncul dialog yang tidak dikenal saat membuka project; dibiarkan untuk diputuskan."
+                    laporan["dialog"] = [_ringkas(d) for d in lain]
+                    return laporan
+                ide_baru = _ide_project(nama_project)
+                if not dialog_kini and ide_baru and ide_baru[0]["status"] == "design":
+                    laporan["dimuat_ulang"] = True
+                    laporan["ide"] = {"hwnd": ide_baru[0]["hwnd"], "pid": ide_baru[0]["pid"], "status": "design"}
+                    if ditangani:
+                        laporan["dialog_sourcesafe_ditangani"] = ditangani
+                    laporan["catatan"] = "Jendela kode/desainer yang tadi terbuka di IDE bisa tertutup setelah dimuat ulang."
+                    return laporan
+        laporan["alasan"] = "Project belum terbuka kembali dalam batas waktu; periksa IDE (vb6_windows/dialogs)."
+        return laporan
+    except RuntimeError as galat:
+        laporan["alasan"] = str(galat)
+        return laporan
+
+
+def muat_ulang_untuk_file(berkas):
+    """Muat ulang setiap project (di folder terdaftar) yang memuat file ini. Daftar laporan."""
+    return [muat_ulang(vbp, nama) for vbp, nama in project_pemuat(berkas)]

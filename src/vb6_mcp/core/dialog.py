@@ -10,6 +10,7 @@ Dipanggil dari: broker/server_broker.py.
 
 import re
 
+import pywintypes
 import win32con
 import win32gui
 
@@ -85,9 +86,12 @@ def daftar_dialog(exe_vb6):
     hasil = []
 
     def periksa(hwnd, _):
-        if (win32gui.IsWindowVisible(hwnd) and win32gui.GetClassName(hwnd) == KELAS_DIALOG
-                and jendela.jendela_milik_vb6(hwnd, exe_vb6)):
-            hasil.append(isi_dialog(hwnd))
+        try:
+            if (win32gui.IsWindowVisible(hwnd) and win32gui.GetClassName(hwnd) == KELAS_DIALOG
+                    and jendela.jendela_milik_vb6(hwnd, exe_vb6)):
+                hasil.append(isi_dialog(hwnd))
+        except pywintypes.error:
+            pass  # dialog hancur saat sedang dibaca (mis. tepat setelah Cancel): dilewati (P2-5)
         return True
 
     win32gui.EnumWindows(periksa, None)

@@ -173,12 +173,16 @@ def vb6_check_encoding(path: str) -> dict:
 
 
 @server.tool()
-def vb6_edit_file(path: str, old_string: str, new_string: str, replace_all: bool = False) -> dict:
+def vb6_edit_file(path: str, old_string: str, new_string: str, replace_all: bool = False,
+                  reload_ide: bool = True) -> dict:
     """Ubah file sumber VB6 dengan mengganti teks persis (seperti Edit). WAJIB dipakai untuk file VB6,
     BUKAN Edit/Write harness (yang merusak cp1252/CRLF). Syarat: file sudah dibaca lewat vb6_read_file
     dan belum berubah sejak itu. old_string harus unik kecuali replace_all=true; tanpa nomor baris.
-    Hasil ditulis cp1252 + CRLF, dengan kunci project, backup .backup_mcp, dan jurnal hash."""
-    return berkas.vb6_edit_file(path, old_string, new_string, replace_all)
+    Hasil ditulis cp1252 + CRLF, dengan kunci project, backup .backup_mcp, dan jurnal hash.
+    reload_ide=true (bawaan): project yang memuat file ini dibuka ulang di IDE (bila terbuka & design)
+    agar IDE tidak memakai kode lama. Untuk banyak edit beruntun: reload_ide=false lalu
+    vb6_reload_project sekali di akhir. Baca bagian 'ide' di hasil."""
+    return berkas.vb6_edit_file(path, old_string, new_string, replace_all, reload_ide)
 
 
 @server.tool()
@@ -189,11 +193,19 @@ def vb6_write_file(path: str, content: str) -> dict:
 
 
 @server.tool()
-def vb6_rollback(path: str) -> dict:
+def vb6_rollback(path: str, reload_ide: bool = True) -> dict:
     """Batalkan tulisan MCP terakhir (vb6_edit_file/vb6_write_file) pada satu file VB6: isi dikembalikan
     dari backup, atau file baru buatan MCP dihapus. Hanya bila isi file sekarang PERSIS hasil tulisan MCP
     itu; bila sudah diubah orang lain -> ditolak dan dilaporkan (C2). Panggil berulang untuk mundur lagi."""
-    return berkas.vb6_rollback(path)
+    return berkas.vb6_rollback(path, reload_ide)
+
+
+@server.tool()
+def vb6_reload_project(path: str) -> dict:
+    """Buka ulang di IDE VB6 project (.vbp di folder terdaftar) yang memuat file ini, agar IDE memakai
+    isi file terbaru (IDE tidak memuat ulang sendiri). Hanya saat IDE design. Bila IDE punya perubahan
+    belum disimpan, MCP menekan Cancel dan melapor (tidak pernah menjawab Yes/No). Butuh broker."""
+    return berkas.vb6_reload_project(path)
 
 
 def main():

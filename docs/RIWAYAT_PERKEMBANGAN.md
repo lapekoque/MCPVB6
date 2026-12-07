@@ -8,8 +8,20 @@
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
-- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20).
-- **Langkah berikutnya:** P2-5 muat ulang project di IDE setelah MCP menulis (butuh VB6 + broker; uji keadaan "belum disimpan" butuh pengguna mengetik di IDE). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22).
+- **Langkah berikutnya:** P2-6 `vb6_make` lewat broker (keluaran ke `uji/`, rollback otomatis bila gagal, keputusan no. 4). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+
+---
+
+## 07-12-2026 (lanjutan 22): P2-5 muat ulang project di IDE setelah MCP menulis
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "Broker sudah dinyalakan ulang. Lanjut P2-5." · "sudah" (spasi diketik di jendela kode FormTes, IDE kotor) · "sudah" (broker dinyalakan ulang setelah perbaikan)
+- **Dikerjakan:** `tools/muat_ulang.py`: cari `.vbp` di folder terdaftar yang memuat file (`Form=`/`Module=nama; file`/`Class=`/... atau `.vbp` itu sendiri) → cocokkan `Name=` dengan IDE di `vb6_windows` → hanya bila tepat satu IDE, `design`, tidak diminimize, tanpa dialog → `keys ^o` (dicoba ulang bila pengguna aktif, C7) → dialog "Open Project" → `set_text` path `.vbp` → tekan Open → tunggu IDE `design` tanpa dialog. Dialog "Save changes ...?" → **Cancel** + lapor (tidak pernah Yes/No). SourceSafe dikenal: Login → Cancel, "Add this project to SourceSafe?" → No. Dialog lain dibiarkan + dilaporkan. Tanpa operasi broker baru. `vb6_edit_file`/`vb6_rollback` punya `reload_ide` (bawaan true; bagian `ide` di hasil + `peringatan` bila belum dimuat ulang); tool baru `vb6_reload_project(path)` untuk edit beruntun (`reload_ide=false` lalu sekali di akhir).
+- **Temuan + perbaikan:** `dialogs` di broker gagal (`Operasi 'daftar_dialog' gagal: error`) bila sebuah dialog hancur tepat saat dibaca (sesudah Cancel). `core/dialog.py` kini melewati jendela yang hilang (`pywintypes.error`); `muat_ulang` mencoba ulang daftar dialog 3x.
+- **Uji (VB6 sungguhan, ProyekTes pid 2320):** `tes\skrip\uji_p2no5.py` **12/12**: edit kode `FormTes.frm` → IDE dibuka ulang otomatis **1,3 dtk** → F5 → klik Tes → judul `diklik P2-5` (kode **baru** dipakai) → Alt+F4 → rollback + dibuka ulang → file = isi git, IDE design tanpa dialog. `uji_p2no5.py --kotor` (pengguna mengetik spasi di jendela kode): **3/3** setelah perbaikan broker — "Save changes to the following files?" ditemukan, Cancel ditekan (1,0 dtk), dilaporkan, tidak ada dialog tertinggal, file tidak berubah. Uji P2-1..4 tetap lulus (`uji_p2no4` no. 7 disaring per file karena jurnal ProyekTes kini berisi entri sungguhan dari uji P2-5).
+- **Catatan:** `tes\proyek_vb6\.backup_mcp\` (gitignore) kini berisi backup + jurnal sungguhan dari uji P2-5; dibiarkan sebagai jejak.
+- **Langkah berikutnya:** P2-6 `vb6_make`.
 
 ---
 
