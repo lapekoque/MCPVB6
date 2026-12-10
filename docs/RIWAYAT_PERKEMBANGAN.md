@@ -8,8 +8,20 @@
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
-- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.**
-- **Langkah berikutnya:** keputusan pengguna: (a) daftarkan folder SystemAdministration (P2 lulus, keputusan P2 no. 2), (b) mulai P3, (c) draf kotak izin broker C5. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25).
+- **Langkah berikutnya:** pengguna memilih: uji tulis pertama di SystemAdministration (perubahan kecil disetujui + `vb6_make`), P3, atau kotak izin broker C5. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+
+---
+
+## 10-12-2026 (lanjutan 25): SystemAdministration didaftarkan; uji baca
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "1 ya" (pilihan 1: daftarkan folder SystemAdministration; keputusan P2 no. 2 terpenuhi: P2 lulus + pengguna menyatakan)
+- **Pemeriksaan folder (baca saja):** `D:\RunningSource\Aplikasi System Administration\`: 1622 file; satu project `PrjSysAdmin.vbp` (`Name="SystemAdministration"`, `Type=Exe`, `ExeName32="Administrasi Sistem.exe"`, 291 komponen, semua ada di disk) + `Group1.vbg`; 281 `.frm`, 9 `.bas`, 5 `.cls`; `MSSCCPRJ.SCC` (SourceSafe); tidak ada file read-only; **bukan repo git** (tidak ada `.gitignore` yang perlu disentuh).
+- **Dikerjakan:** `core/penjaga.py` `FOLDER_TERDAFTAR` + folder itu. Skrip `tes\skrip\uji_sysadmin_baca.py` (hanya membaca; **isi kode tidak dicetak** karena bisa memuat string koneksi/sandi).
+- **Uji:** **9/9**: `vb6_check_encoding` seluruh folder 298 file sumber, **0 bermasalah** (cp1252 + CRLF); `vb6_read_file` `.vbp` 352 baris baik; nama project + 291 komponen terbaca; `project_pemuat` menemukan `.vbp` dari form; `twips_to_pixel` pada `MDIFrm1.frm`; **sidik 1622 file sebelum = sesudah**, tidak ada `.backup_mcp`/`.mcp_vb6.lock`. IDE SystemAdministration tidak disentuh, broker tidak dipakai. Uji `uji_p2no1..4`, `uji_p2no7` tetap lulus.
+- **Catatan:** broker masih memakai `penjaga` lama (hanya ProyekTes) → `vb6_make` untuk SystemAdministration baru bisa setelah broker dinyalakan ulang. Tulisan pertama MCP di folder ini akan membuat `.backup_mcp\` dan `.mcp_vb6.lock` di akar folder (bukan git; SourceSafe hanya melacak file yang ditambahkan).
+- **Langkah berikutnya:** uji tulis pertama di SystemAdministration hanya dengan perubahan yang disetujui pengguna; atau P3 / kotak izin C5.
 
 ---
 

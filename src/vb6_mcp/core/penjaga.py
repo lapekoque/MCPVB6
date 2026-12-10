@@ -33,9 +33,12 @@ BACKUP_MAKS_PER_FILE = 20
 BACKUP_MAKS_HARI = 30
 
 # Keputusan pengguna 07-12-2026 (rancangan P2 no. 2): selama P2 hanya ProyekTes yang terdaftar.
-# D:\RunningSource\Aplikasi System Administration\ baru ditambahkan setelah P2 lulus DAN
-# pengguna menyatakannya. Jangan menambah folder di sini tanpa keputusan pengguna.
-FOLDER_TERDAFTAR = (FOLDER_MCP / "tes" / "proyek_vb6",)
+# SystemAdministration ditambahkan 10-12-2026 setelah P2 lulus, atas pernyataan pengguna ("1 ya").
+# Jangan menambah folder di sini tanpa keputusan pengguna.
+FOLDER_TERDAFTAR = (
+    FOLDER_MCP / "tes" / "proyek_vb6",
+    Path(r"D:\RunningSource\Aplikasi System Administration"),
+)
 
 
 class JalurDitolak(Exception):
