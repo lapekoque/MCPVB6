@@ -14,6 +14,17 @@
 
 ---
 
+## 10-12-2026 (lanjutan 34): spike fokus — tombol sebagai pesan TIDAK merebut fokus
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:** "1 ya" (spike ke-4: a `WM_COMMAND`/tanpa menu → b kembalikan fokus).
+- **Dikerjakan:** `tes/spike/spike_fokus.py` (pemantau jendela depan tiap 5 ms), `spike_langsung.py`, `spike_pesan.py`; semua dijalankan pengguna di PowerShell Admin; hasil `hasil_*.json` di-.gitignore.
+- **Hasil:**
+  - Menu IDE lewat UIA `Invoke` (dibuka atau langsung pada sub-item; sub-item sudah ada sebelum menu dibuka) **selalu** membawa IDE ke depan. `LockSetForegroundWindow` tidak mencegahnya. Cadangan "kembalikan fokus" (AttachThreadInput + SetForegroundWindow) jalan: IDE di depan ±0,3 dtk.
+  - **Tombol sebagai PESAN** (`PostMessage WM_KEYDOWN/UP` ke jendela IDE; pengubah Shift/Ctrl dipasang lewat `AttachThreadInput` + `SetKeyboardState` di thread VB6, lalu dipulihkan), diukur dari jendela pengguna di depan: **Shift+F7 → desain, Ctrl+O → dialog Save changes → Cancel, F5 → run; fokus TIDAK pernah pindah (termasuk saat dialog dan form muncul), kursor tidak bergeser.** F7 tidak terbukti mengganti tampilan (kode sudah terbuka). Form ProyekTes ditutup dengan `WM_CLOSE` → design.
+- **Langkah berikutnya:** rancangan "keyboard sendiri MCP" (tombol-pesan di broker, menggantikan input fisik untuk perintah IDE) + kursor bayangan; menunggu persetujuan; butuh pasang ulang broker.
+
+---
 ## 10-12-2026 (lanjutan 33): spike tanpa input fisik (kursor & keyboard sendiri untuk MCP)
 
 - **Oleh:** Claude Code (terminal) / Claude Opus 5.5
