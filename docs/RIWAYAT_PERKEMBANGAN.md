@@ -9,8 +9,23 @@
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
-- **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → 2 broker mode pakai (C9) → 3 kotak izin broker C5 (ringkas dulu untuk pengguna) → 4 P3 `learned_rules` → 5 README + rilis. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21).
-- **Langkah berikutnya:** no 2 broker mode pakai.
+- **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → 3 kotak izin broker C5 (ringkas dulu untuk pengguna) → 4 P3 `learned_rules` → 5 README + rilis. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21).
+- **Langkah berikutnya:** no 3: ringkas `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md` untuk pengguna, tunggu persetujuan.
+
+---
+
+## 10-12-2026 (lanjutan 29): broker mode pakai (C9 §3 no. 5)
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:** "jalankan saranmu" (urutan sisa 1→5); "sudah" (pemasangan dijalankan pengguna sebagai Admin).
+- **Temuan celah sebelum mode pakai:** (1) `.venv` memakai Python di `AppData` pengguna → Python/paket bisa diubah tanpa Admin; (2) broker mengambil path `VB6.EXE` dari `config.json` repo / variabel `VB6_EXE_PATH` lalu menjalankannya sebagai Admin saat `/make` → AI bisa membelokkan ke program lain; (3) `LOCALAPPDATA` dari variabel lingkungan.
+- **Dikerjakan:**
+  - `pasang_broker.ps1` (dijalankan PENGGUNA, `#Requires -RunAsAdministrator`): salin Python dasar + `site-packages` → `...\vb6-mcp-bundle\python`, `src` + `jalankan_broker.py` → `...\app`, `config.json` broker (VB6.EXE, `folder_repo`, `db_target_declared` lama dipertahankan), `manifest.json` (sha256 tiap file); periksa `sys.path` hanya Program Files, impor broker, Users tanpa hak tulis; shortcut Start Menu semua pengguna "Broker VB6 (MCP)" (`python -I -B`, bit RunAs).
+  - `core/konfigurasi.py`: `FOLDER_KODE`, `MODE` (Program Files dari `SHGetFolderPathW`, bukan env), mode pakai → config dari Program Files + `FOLDER_MCP` = `folder_repo`, `VB6_EXE_PATH` diabaikan; `folder_khusus()`. `core/manifest.py` (baru). `core/pipa.py`: Local AppData dari Windows. `server_broker.py`: mode pakai memeriksa manifest saat menyala (tidak cocok → menolak, kode 2). `health.py`: `broker_terpasang()`, pesan cara menyalakan/pasang ulang. `jalankan_broker.py`: jeda Enter di mode pakai. `mulai_broker.cmd`: ditandai MODE KEMBANGKAN.
+- **Uji:** `uji_mode_pakai.py` A 7/7 (manifest berubah/hilang/bertambah, `__pycache__` diabaikan, `LOCALAPPDATA` dibelokkan tidak berpengaruh) + `--terpasang` B 11/11 (mode pakai, admin, kode = repo, manifest cocok, AI **tidak bisa** menulis kode/config/python/menambah file, `vb6_windows` jalan, shortcut RunAs) = 18/18; `uji_p2no6.py` semua lulus dan compile SystemAdministration 54,8 dtk 0 galat lewat broker terpasang; regresi `uji_p2no1/2/3/4/7`, `uji_navigasi` lulus.
+- **Dampak cara kerja:** broker dinyalakan dari Start Menu; perubahan kode `src\` → pengguna pasang ulang (`kode_terbaru=false`); `db_target_declared` untuk broker disunting di config Program Files (Admin).
+- **Sisa risiko (dicatat):** folder `%LOCALAPPDATA%\vb6-mcp` tetap milik pengguna (token/jejak/tangkapan, nama file tetap); `pasang_broker.ps1` di repo bisa diubah sebelum dijalankan → pengguna memeriksa `git status` bersih sebelum memasang.
+- **Langkah berikutnya:** no 3 kotak izin broker C5.
 
 ---
 
