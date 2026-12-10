@@ -1,5 +1,5 @@
 {
- "mulai": "2026-12-10 15:21:44",
+ "mulai": "2026-12-10 15:23:45",
  "langkah": [
   {
    "nama": "E1 daftar menu IDE (UIA)",
@@ -7,8 +7,8 @@
     "foreground": 26151464,
     "judul_fg": "Administrator: Windows PowerShell",
     "kursor": [
-     1216,
-     913
+     1566,
+     317
     ]
    },
    "hasil": {
@@ -60,13 +60,13 @@
     }
    },
    "ok": true,
-   "detik": 0.12,
+   "detik": 0.11,
    "sesudah": {
     "foreground": 26151464,
     "judul_fg": "Administrator: Windows PowerShell",
     "kursor": [
-     1216,
-     913
+     1566,
+     317
     ]
    },
    "fokus_tetap": true,
@@ -78,72 +78,81 @@
     "foreground": 26151464,
     "judul_fg": "Administrator: Windows PowerShell",
     "kursor": [
-     1216,
-     913
+     1566,
+     317
     ]
    },
    "hasil": {
     "cara": "invoke",
-    "dialog_muncul": false
+    "dialog_dibatalkan": [
+     "Microsoft Visual Basic: Cancel"
+    ]
    },
    "ok": true,
-   "detik": 5.34,
-   "sesudah": {
-    "foreground": 3605370,
-    "judul_fg": "Microsoft Visual Basic",
-    "kursor": [
-     1216,
-     912
-    ]
-   },
-   "fokus_tetap": false,
-   "kursor_tetap": false
-  },
-  {
-   "nama": "E3 pilih FormTes di Project Explorer (TVM_SELECTITEM) + View > Object (UIA)",
-   "sebelum": {
-    "foreground": 3605370,
-    "judul_fg": "Microsoft Visual Basic",
-    "kursor": [
-     1216,
-     912
-    ]
-   },
-   "ok": false,
-   "galat": "RuntimeError: semua cara gagal untuk 'View': ['expand: NoPatternInterfaceError', 'invoke: COMError', 'legacy: COMError']",
-   "jejak": "Traceback (most recent call last):\n  File \"C:\\MCPVB6\\tes\\spike\\spike_tanpa_fisik.py\", line 57, in bungkus\n    catatan[\"hasil\"] = fungsi()\n                       ^^^^^^^^\n  File \"C:\\MCPVB6\\tes\\spike\\spike_tanpa_fisik.py\", line 245, in _\n    cara = jalankan_menu([\"View\", \"Object\"])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\MCPVB6\\tes\\spike\\spike_tanpa_fisik.py\", line 200, in jalankan_menu\n    aksi(kini, [\"expand\", \"invoke\", \"legacy\"])\n  File \"C:\\MCPVB6\\tes\\spike\\spike_tanpa_fisik.py\", line 164, in aksi\n    raise RuntimeError(f\"semua cara gagal untuk '{item.window_text()}': {galat}\")\nRuntimeError: semua cara gagal untuk 'View': ['expand: NoPatternInterfaceError', 'invoke: COMError', 'legacy: COMError']\n",
-   "detik": 0.17,
+   "detik": 4.53,
    "sesudah": {
     "foreground": 1836482,
     "judul_fg": "ProyekTes - Microsoft Visual Basic [design] - [ProyekTes - s",
     "kursor": [
-     1216,
-     912
+     1566,
+     317
     ]
    },
    "fokus_tetap": false,
    "kursor_tetap": true
   },
   {
-   "nama": "E4 Run > Start lewat UIA, lalu Run > End lewat UIA",
+   "nama": "E3 pilih FormTes di Project Explorer (TVM_SELECTITEM) + View > Code (UIA)",
    "sebelum": {
     "foreground": 1836482,
     "judul_fg": "ProyekTes - Microsoft Visual Basic [design] - [ProyekTes - s",
     "kursor": [
-     1216,
-     912
+     1566,
+     317
     ]
    },
-   "ok": false,
-   "galat": "RuntimeError: semua cara gagal untuk 'Run': ['expand: NoPatternInterfaceError', 'invoke: COMError', 'legacy: COMError']",
-   "jejak": "Traceback (most recent call last):\n  File \"C:\\MCPVB6\\tes\\spike\\spike_tanpa_fisik.py\", line 57, in bungkus\n    catatan[\"hasil\"] = fungsi()\n                       ^^^^^^^^\n  File \"C:\\MCPVB6\\tes\\spike\\spike_tanpa_fisik.py\", line 252, in _\n    cara = jalankan_menu([\"Run\", \"Start\"])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\MCPVB6\\tes\\spike\\spike_tanpa_fisik.py\", line 200, in jalankan_menu\n    aksi(kini, [\"expand\", \"invoke\", \"legacy\"])\n  File \"C:\\MCPVB6\\tes\\spike\\spike_tanpa_fisik.py\", line 164, in aksi\n    raise RuntimeError(f\"semua cara gagal untuk '{item.window_text()}': {galat}\")\nRuntimeError: semua cara gagal untuk 'Run': ['expand: NoPatternInterfaceError', 'invoke: COMError', 'legacy: COMError']\n",
-   "detik": 0.12,
+   "hasil": {
+    "dipilih": null,
+    "cara": "invoke",
+    "desainer_terbuka": true
+   },
+   "ok": true,
+   "detik": 0.36,
    "sesudah": {
     "foreground": 1836482,
-    "judul_fg": "ProyekTes - Microsoft Visual Basic [design] - [ProyekTes - s",
+    "judul_fg": "ProyekTes - Microsoft Visual Basic [design] - [sd (Code)]",
     "kursor": [
-     1216,
-     912
+     1566,
+     317
+    ]
+   },
+   "fokus_tetap": true,
+   "kursor_tetap": true
+  },
+  {
+   "nama": "E4 Run > Start lewat UIA, lalu Run > End lewat UIA",
+   "sebelum": {
+    "foreground": 1836482,
+    "judul_fg": "ProyekTes - Microsoft Visual Basic [design] - [sd (Code)]",
+    "kursor": [
+     1566,
+     317
+    ]
+   },
+   "hasil": {
+    "cara_start": "invoke",
+    "jadi_run": true,
+    "cara_end": "invoke",
+    "kembali_design": true
+   },
+   "ok": true,
+   "detik": 1.78,
+   "sesudah": {
+    "foreground": 1836482,
+    "judul_fg": "ProyekTes - Microsoft Visual Basic [design] - [sd (Code)]",
+    "kursor": [
+     1566,
+     317
     ]
    },
    "fokus_tetap": true,
@@ -153,10 +162,10 @@
    "nama": "E5 WM_KEYDOWN HOME sebagai pesan ke Project Explorer",
    "sebelum": {
     "foreground": 1836482,
-    "judul_fg": "ProyekTes - Microsoft Visual Basic [design] - [ProyekTes - s",
+    "judul_fg": "ProyekTes - Microsoft Visual Basic [design] - [sd (Code)]",
     "kursor": [
-     1216,
-     912
+     1566,
+     317
     ]
    },
    "hasil": {
@@ -167,10 +176,10 @@
    "detik": 0.52,
    "sesudah": {
     "foreground": 1836482,
-    "judul_fg": "ProyekTes - Microsoft Visual Basic [design] - [ProyekTes - s",
+    "judul_fg": "ProyekTes - Microsoft Visual Basic [design] - [sd (Code)]",
     "kursor": [
-     1216,
-     912
+     1566,
+     317
     ]
    },
    "fokus_tetap": true,
@@ -186,41 +195,119 @@
   {
    "item": "File",
    "cara": "invoke",
-   "ok": true
+   "ok": true,
+   "fg": "ProyekTes - Microsoft Visual Basic [desi",
+   "kursor": [
+    1566,
+    317
+   ]
   },
   {
    "ditemukan": "Open Project",
-   "letak": "anak_item"
+   "letak": "anak_item",
+   "fg": "ProyekTes - Microsoft Visual Basic [desi",
+   "kursor": [
+    1566,
+    317
+   ]
   },
   {
    "item": "Open Project",
    "cara": "invoke",
-   "ok": true
+   "ok": true,
+   "fg": "Microsoft Visual Basic",
+   "kursor": [
+    1566,
+    317
+   ]
   },
   {
    "item": "View",
-   "pola": [
-    "Invoke",
-    "LegacyIAccessible"
-   ],
-   "gagal": [
-    "expand: NoPatternInterfaceError",
-    "invoke: COMError",
-    "legacy: COMError"
+   "cara": "invoke",
+   "ok": true,
+   "fg": "ProyekTes - Microsoft Visual Basic [desi",
+   "kursor": [
+    1566,
+    317
+   ]
+  },
+  {
+   "ditemukan": "Code",
+   "letak": "anak_item",
+   "fg": "ProyekTes - Microsoft Visual Basic [desi",
+   "kursor": [
+    1566,
+    317
+   ]
+  },
+  {
+   "item": "Code",
+   "cara": "invoke",
+   "ok": true,
+   "fg": "ProyekTes - Microsoft Visual Basic [desi",
+   "kursor": [
+    1566,
+    317
    ]
   },
   {
    "item": "Run",
-   "pola": [
-    "Invoke",
-    "LegacyIAccessible"
-   ],
-   "gagal": [
-    "expand: NoPatternInterfaceError",
-    "invoke: COMError",
-    "legacy: COMError"
+   "cara": "invoke",
+   "ok": true,
+   "fg": "ProyekTes - Microsoft Visual Basic [desi",
+   "kursor": [
+    1566,
+    317
+   ]
+  },
+  {
+   "ditemukan": "Start",
+   "letak": "anak_item",
+   "fg": "ProyekTes - Microsoft Visual Basic [desi",
+   "kursor": [
+    1566,
+    317
+   ]
+  },
+  {
+   "item": "Start",
+   "cara": "invoke",
+   "ok": true,
+   "fg": "ProyekTes - Microsoft Visual Basic [desi",
+   "kursor": [
+    1566,
+    317
+   ]
+  },
+  {
+   "item": "Run",
+   "cara": "invoke",
+   "ok": true,
+   "fg": "ProyekTes - Microsoft Visual Basic [run]",
+   "kursor": [
+    1566,
+    317
+   ]
+  },
+  {
+   "ditemukan": "End",
+   "letak": "anak_item",
+   "fg": "ProyekTes - Microsoft Visual Basic [run]",
+   "kursor": [
+    1566,
+    317
+   ]
+  },
+  {
+   "item": "End",
+   "cara": "invoke",
+   "ok": true,
+   "fg": "ProyekTes - Microsoft Visual Basic [desi",
+   "kursor": [
+    1566,
+    317
    ]
   }
  ],
- "selesai": "2026-12-10 15:21:51"
+ "selesai": "2026-12-10 15:23:53"
 }

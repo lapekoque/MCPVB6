@@ -3,7 +3,7 @@
 
 === E2 File > Open Project lewat UIA, lalu Cancel lewat BM_CLICK
 
-=== E3 pilih FormTes di Project Explorer (TVM_SELECTITEM) + View > Object (UIA)
+=== E3 pilih FormTes di Project Explorer (TVM_SELECTITEM) + View > Code (UIA)
 
 === E4 Run > Start lewat UIA, lalu Run > End lewat UIA
 

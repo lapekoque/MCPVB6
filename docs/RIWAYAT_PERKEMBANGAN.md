@@ -14,6 +14,16 @@
 
 ---
 
+## 10-12-2026 (lanjutan 33): spike tanpa input fisik (kursor & keyboard sendiri untuk MCP)
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:** "buatkan cursor dan keyboard untuk kepentingan mcp sendiri saat bekerja, jadi saya sebagai pemantau juga tetap bisa pake keyboard dan mouse sendiri" → "1 ya 2 ya 3 ya 4 a" (jalan A UIA/pesan dulu, VM hanya bila perlu; kursor bayangan; input fisik cadangan saat pengguna diam).
+- **Dikerjakan:** `tes/spike/spike_tanpa_fisik.py` (dijalankan pengguna di PowerShell Admin; `jalankan_spike.cmd` lewat Explorer tidak memunculkan jendela, tidak dipakai). Tanpa Admin menu IDE tidak terlihat (UIPI).
+- **Hasil (percobaan ke-3, pengguna tidak menyentuh mouse):** menu atas IDE mendukung pola UIA `Invoke`; File→Open Project, View→Code, Run→Start, Run→End semua jalan lewat `Invoke` (sub-item = anak item); `WM_KEYDOWN` sebagai pesan ke Project Explorer jalan. **Kursor pengguna tidak pernah bergeser.** **Fokus direbut**: membuka menu atas lewat Invoke langsung membawa IDE ke depan. Open Project di IDE yang punya perubahan → "Save changes" → Cancel (aman). Percobaan ke-2 gagal E3/E4 karena dialog itu masih terbuka (IDE terkunci).
+- **Temuan lain:** form ProyekTes di IDE bernama `sd` (belum disimpan, file = FormTes); bukan ulah AI, dibiarkan.
+- **Langkah berikutnya:** spike ke-4 untuk fokus: (a) `WM_COMMAND` nomor perintah IDE tanpa membuka menu, (b) cadangan: menu lalu fokus dikembalikan; lalu kursor bayangan AI. Menunggu persetujuan.
+
+---
 ## 10-12-2026 (lanjutan 32): README, versi 1.0.0
 
 - **Oleh:** Claude Code (terminal) / Claude Opus 5.5
