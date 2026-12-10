@@ -186,9 +186,9 @@ def kembalikan_jendela_pengguna(sebelumnya, exe_vb6):
     """Mengembalikan jendela yang tadi dipakai pengguna, bila itu bukan jendela VB6."""
     if sebelumnya and win32gui.IsWindow(sebelumnya) and not jendela.jendela_milik_vb6(sebelumnya, exe_vb6):
         try:
-            from pywinauto.controls.hwndwrapper import HwndWrapper
-
-            HwndWrapper(sebelumnya).set_focus()
+            # set_focus biasa ditolak Windows bila broker bukan jendela depan (uji lanjutan 35): pakai cara
+            # AttachThreadInput yang terbukti di spike lanjutan 34
+            _kembalikan_depan(sebelumnya)
         except Exception:
             pass  # tidak fatal: hanya kenyamanan pengguna
 
@@ -304,6 +304,7 @@ def _kirim_rencana(hwnd, rencana):
     thread_kita = win32api.GetCurrentThreadId()
     tersambung = bool(user32.AttachThreadInput(thread_kita, thread_vb6, True))
     asli = None
+    terpasang = False
     try:
         keadaan = (ctypes.c_ubyte * 256)()
         if tersambung and user32.GetKeyboardState(keadaan):
@@ -330,7 +331,7 @@ def _kirim_rencana(hwnd, rencana):
                     for k in pengubah:
                         for vk in VK_PENGUBAH[k]:
                             baru[vk] = 0x80
-                    user32.SetKeyboardState(baru)
+                    terpasang = bool(user32.SetKeyboardState(baru)) or terpasang
                 pengubah_kini = pengubah
             alt = win32con.VK_MENU in pengubah
             turun, naik = (win32con.WM_SYSKEYDOWN, win32con.WM_SYSKEYUP) if alt else (win32con.WM_KEYDOWN, win32con.WM_KEYUP)
@@ -340,6 +341,7 @@ def _kirim_rencana(hwnd, rencana):
             time.sleep(JEDA_PENGUBAH if pengubah else 0.02)
         if pengubah_kini:
             time.sleep(JEDA_PENGUBAH)
+        return {"tersambung_thread_vb6": tersambung, "pengubah_terpasang": terpasang}
     finally:
         if asli is not None:
             user32.SetKeyboardState((ctypes.c_ubyte * 256).from_buffer_copy(asli))
@@ -377,8 +379,12 @@ def kirim_tombol(hwnd, exe_vb6, keamanan, tombol, izin_pengguna=False, cara="pes
         except Exception as galat:
             raise AksiDitolak(f"Sintaks tombol tidak dikenal: {galat}")
         kursor_bayangan.tunjuk_kontrol(hwnd, tombol)
-        _kirim_rencana(hwnd, rencana)
-        return {"cara": "pesan", "tombol": tombol, "jumlah_pesan": len(rencana)}
+        vb6_di_depan = jendela.jendela_milik_vb6(win32gui.GetForegroundWindow(), exe_vb6)
+        info = _kirim_rencana(hwnd, rencana)
+        hasil = {"cara": "pesan", "tombol": tombol, "jumlah_pesan": len(rencana), "vb6_di_depan": vb6_di_depan}
+        if any(p.get("pengubah") for p in rencana):
+            hasil.update(info)
+        return hasil
 
     pastikan_pengguna_diam()
     kursor_bayangan.tunjuk_kontrol(hwnd, f"keyboard fisik {tombol}")
@@ -447,16 +453,31 @@ def jalankan_menu(hwnd_ide, exe_vb6, jalur):
                 antre.append((c, dalam + 1))
     if bar is None:
         raise AksiDitolak("Menu IDE tidak terbaca lewat UI Automation.")
-    item = bar
-    for nama in jalur:
-        cocok = [c for c in item.children() if c.window_text().replace("&", "").lower() == nama.lower()]
-        if not cocok:
-            raise AksiDitolak(f"Menu '{nama}' tidak ditemukan.")
-        item = cocok[0]
+    def cari_item():
+        item = bar
+        for nama in jalur:
+            cocok = [c for c in item.children() if c.window_text().replace("&", "").lower() == nama.lower()]
+            if not cocok:
+                raise AksiDitolak(f"Menu '{nama}' tidak ditemukan.")
+            item = cocok[0]
+        return item
+
+    import comtypes
 
     sebelumnya = win32gui.GetForegroundWindow()
     kursor_bayangan.tunjuk_kontrol(hwnd_ide, " > ".join(jalur), x=60, y=10)
-    get_elem_interface(item.element_info.element, "Invoke").Invoke()
+    galat = None
+    for _ in range(2):  # COMError pernah muncul sekali-sekali (uji lanjutan 35): coba ulang sekali, item dicari baru
+        try:
+            get_elem_interface(cari_item().element_info.element, "Invoke").Invoke()
+            galat = None
+            break
+        except comtypes.COMError as g:
+            galat = g
+            time.sleep(0.5)
+    if galat is not None:
+        raise AksiDitolak(f"Menu {' > '.join(jalur)} ditolak IDE (COMError {galat.hresult & 0xFFFFFFFF:#010x} {galat.text}). "
+                          "Periksa dialog yang terbuka (dialogs).")
     dikembalikan = None
     if not jendela.jendela_milik_vb6(sebelumnya, exe_vb6):
         time.sleep(0.05)

@@ -123,7 +123,8 @@ def buka_jendela(ide, nama_project, komponen, jenis):
     if _tunggu_jendela(ide, nama_project, komponen, jenis, TUNGGU_JENDELA):
         return judul + " (lewat keyboard fisik)"
     raise NavigasiGagal(f"Jendela '{komponen} ({jenis})' tidak muncul. Mungkin nama komponen tidak ditemukan "
-                        "di Project Explorer; periksa dengan capture_window.")
+                        "di Project Explorer (nama di IDE bisa berbeda dengan file bila ada perubahan belum disimpan); "
+                        "periksa dengan capture_window.")
 
 def _komponen_dari_file(berkas_vb6):
     cocok = POLA_VB_NAME.search(io_vb6.dekode(io_vb6.baca_byte(berkas_vb6)))

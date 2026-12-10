@@ -91,16 +91,27 @@ def bagian_b():
             time.sleep(0.2)
         return False
 
+    if judul().endswith("(Form)]"):  # mulai dari kode agar Shift+F7 terlihat berpengaruh
+        inspeksi.keys(hwnd, "{F7}")
+        tunggu(lambda: judul().endswith("(Code)]"))
     j = inspeksi.keys(hwnd, "+{F7}")
     cek("B1 Shift+F7 (pesan) -> desain", j["ok"] and j["hasil"]["cara"] == "pesan"
-        and tunggu(lambda: judul().endswith("(Form)]")), judul()[-20:])
+        and tunggu(lambda: judul().endswith("(Form)]")), (judul()[-20:], j.get("hasil")))
     cek("B2 fokus pengguna tetap", tetap())
     j = inspeksi.keys(hwnd, "{F7}")
     cek("B3 F7 (pesan) -> kode", j["ok"] and tunggu(lambda: judul().endswith("(Code)]")), judul()[-20:])
     cek("B4 fokus pengguna tetap", tetap())
 
-    r = navigasi.vb6_open_designer(TES_FRM, "desain")
-    cek("B5 vb6_open_designer lewat pesan (bukan menu/fisik)", r["ok"] and "lewat" not in str(r["hasil"]), r)
+    # nama komponen DI IDE (bisa berbeda dengan file bila ada perubahan belum disimpan, mis. "sd")
+    nama_ide = [k for k, _ in navigasi.jendela_terbuka(hwnd, "ProyekTes")] or ["FormTes"]
+    inspeksi.keys(hwnd, "{F7}")
+    tunggu(lambda: judul().endswith("(Code)]"))
+    try:
+        r = navigasi.buka_jendela(ide[0], "ProyekTes", nama_ide[0], "Form")
+    except navigasi.NavigasiGagal as g:
+        r = f"GAGAL {g}"
+    cek("B5 buka desain lewat Project Explorer + pesan (bukan menu/fisik)", "lewat" not in r and "GAGAL" not in r,
+        (nama_ide[0], r))
     cek("B6 fokus pengguna tetap", tetap())
 
     m = inspeksi.menu_ide(hwnd, ["View", "Code"])
