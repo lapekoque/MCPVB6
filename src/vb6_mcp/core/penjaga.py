@@ -129,6 +129,24 @@ def _kunci_basi(isi, jalur_kunci):
 @contextlib.contextmanager
 def kunci(akar, tool):
     """Memegang `.mcp_vb6.lock` di akar project selama blok `with`. Gagal -> Terkunci."""
+    token = ambil_kunci(akar, tool)
+    try:
+        yield
+    finally:
+        lepas_kunci(akar, token)
+
+
+def lepas_kunci(akar, token):
+    """Hapus kunci hanya bila masih milik pemegang token ini."""
+    jalur_kunci = Path(akar) / NAMA_KUNCI
+    if (_baca_kunci(jalur_kunci) or {}).get("token") == token:
+        with contextlib.suppress(OSError):
+            os.remove(jalur_kunci)
+
+
+def ambil_kunci(akar, tool):
+    """Ambil `.mcp_vb6.lock` dan kembalikan tokennya; dilepas dengan lepas_kunci.
+    Dipakai langsung oleh vb6_make, yang memegang kunci lintas beberapa panggilan tool."""
     jalur_kunci = Path(akar) / NAMA_KUNCI
     token = uuid.uuid4().hex
     isi = {"pid": os.getpid(), "sesi": ID_SESI, "tool": tool, "token": token,
@@ -154,12 +172,7 @@ def kunci(akar, tool):
                     f"periksa sesi AI lain yang sedang menulis ke {akar}."
                 )
             time.sleep(0.2)
-    try:
-        yield
-    finally:
-        if (_baca_kunci(jalur_kunci) or {}).get("token") == token:
-            with contextlib.suppress(OSError):
-                os.remove(jalur_kunci)
+    return token
 
 
 # ---------------------------------------------------------------- backup (C2, keputusan no. 5)
@@ -288,8 +301,8 @@ def tulisan_terakhir(jalur):
     return semua[-1] if semua else None
 
 
-def tulisan_untuk_dibatalkan(jalur):
-    """Tulisan MCP yang akan dibatalkan rollback berikutnya, atau None.
+def tumpukan_tulisan(jalur):
+    """Tulisan MCP pada file ini yang belum dibatalkan, urut waktu (terakhir = yang dibatalkan berikutnya).
 
     Jurnal dibaca seperti tumpukan: tulisan biasa ditumpuk, entri rollback mengambil tulisan yang
     dibatalkannya. Jadi rollback berturut-turut mundur satu tulisan demi satu, bukan bolak-balik.
@@ -300,4 +313,10 @@ def tulisan_untuk_dibatalkan(jalur):
             tumpukan = [e for e in tumpukan if e.get("id") != entri.get("membatalkan")]
         else:
             tumpukan.append(entri)
+    return tumpukan
+
+
+def tulisan_untuk_dibatalkan(jalur):
+    """Tulisan MCP yang akan dibatalkan rollback berikutnya, atau None."""
+    tumpukan = tumpukan_tulisan(jalur)
     return tumpukan[-1] if tumpukan else None

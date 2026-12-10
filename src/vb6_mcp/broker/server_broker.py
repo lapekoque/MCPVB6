@@ -28,7 +28,7 @@ import win32security
 import winerror
 
 from vb6_mcp import __version__
-from vb6_mcp.core import compat, dialog, interaksi, jendela, tangkap
+from vb6_mcp.core import buat_exe, compat, dialog, interaksi, jendela, tangkap
 from vb6_mcp.core.konfigurasi import FOLDER_MCP, NAMA_PIPE_BROKER, baca_konfigurasi, sidik_kode
 from vb6_mcp.core.pipa import FILE_JEJAK, FILE_TOKEN, FOLDER_DATA_PENGGUNA, GagalBroker, baca_pesan, kirim_pesan
 
@@ -137,6 +137,16 @@ def operasi_tangkap_jendela(argumen, keadaan):
     return tangkap.tangkap_jendela(int(argumen["hwnd"]), keadaan["exe_vb6"], str(argumen.get("samarkan", "isian")))
 
 
+def operasi_buat_exe(argumen, keadaan):
+    """Mulai VB6.EXE /make untuk satu .vbp terdaftar, keluaran ke uji\\ (P2-6)."""
+    return buat_exe.mulai(str(argumen["vbp"]), keadaan["exe_vb6"])
+
+
+def operasi_status_buat(argumen, _keadaan):
+    """Keadaan/hasil compile (log + EXE); bisa sekaligus menghentikan (P2-6)."""
+    return buat_exe.status(str(argumen["id"]), bool(argumen.get("hentikan")))
+
+
 # Hanya operasi di daftar ini yang dijalankan broker. Operasi baru ditambah di sini, satu per satu.
 DAFTAR_OPERASI = {
     "ping": operasi_ping,
@@ -148,6 +158,8 @@ DAFTAR_OPERASI = {
     "daftar_dialog": operasi_daftar_dialog,
     "jawab_dialog": operasi_jawab_dialog,
     "tangkap_jendela": operasi_tangkap_jendela,
+    "buat_exe": operasi_buat_exe,
+    "status_buat": operasi_status_buat,
 }
 
 
@@ -172,7 +184,7 @@ def layani_permintaan(permintaan, token_sesi, keadaan):
     except tangkap.TidakBisaDitangkap as galat:
         catat_jejak(nama, "DITOLAK tidak bisa ditangkap")
         return {"ok": False, "galat": str(galat)}
-    except interaksi.AksiDitolak as galat:
+    except (interaksi.AksiDitolak, buat_exe.BuatDitolak) as galat:
         catat_jejak(nama, "DITOLAK pagar")
         return {"ok": False, "galat": str(galat)}
     except interaksi.ButuhIzin as galat:

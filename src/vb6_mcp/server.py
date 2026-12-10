@@ -15,7 +15,7 @@ from PIL import Image as PILImage
 from pydantic import BaseModel, Field
 
 from vb6_mcp.core.pipa import FOLDER_DATA_PENGGUNA
-from vb6_mcp.tools import berkas, inspeksi
+from vb6_mcp.tools import berkas, inspeksi, kompilasi
 from vb6_mcp.tools.health import health_check as jalankan_health_check
 
 server = FastMCP("vb6-mcp")
@@ -206,6 +206,23 @@ def vb6_reload_project(path: str) -> dict:
     isi file terbaru (IDE tidak memuat ulang sendiri). Hanya saat IDE design. Bila IDE punya perubahan
     belum disimpan, MCP menekan Cancel dan melapor (tidak pernah menjawab Yes/No). Butuh broker."""
     return berkas.vb6_reload_project(path)
+
+
+@server.tool()
+def vb6_make(path: str) -> dict:
+    """Compile project VB6 (.vbp di folder terdaftar, Type=Exe) dengan VB6.EXE /make lewat broker; EXE dan log
+    ke C:\\MCPVB6\\uji\\<project>\\ (bukan folder project). Hasil: status berhasil/gagal/berjalan, daftar galat
+    (file, baris, pesan). Bila GAGAL compile, tulisan MCP sesudah compile berhasil terakhir yang belum diubah
+    orang lain DIKEMBALIKAN OTOMATIS (lihat 'rollback_otomatis') dan project dimuat ulang di IDE. Status
+    'berjalan' -> panggil vb6_make_status(id). Kunci project dipegang selama compile."""
+    return kompilasi.vb6_make(path)
+
+
+@server.tool()
+def vb6_make_status(id: str, stop: bool = False) -> dict:
+    """Lanjut menunggu compile dari vb6_make yang masih 'berjalan'/'menunggu_dialog' (paling lama ±9 dtk per
+    panggilan); stop=true menghentikan proses compile (tanpa rollback). Hasil akhir sama dengan vb6_make."""
+    return kompilasi.vb6_make_status(id, stop)
 
 
 def main():

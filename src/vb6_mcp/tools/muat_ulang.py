@@ -50,16 +50,30 @@ def project_pemuat(berkas):
         nama = POLA_NAMA.search(teks)
         if not nama:
             continue
-        memuat = _relatif_sama(vbp, berkas)
-        for cocok in POLA_KOMPONEN.finditer(teks):
-            nilai = cocok.group(2).strip().strip('"')
-            file_komponen = nilai.split(";", 1)[1].strip() if ";" in nilai else nilai
-            if file_komponen and _relatif_sama(vbp.parent / file_komponen, berkas):
-                memuat = True
-                break
+        memuat = _relatif_sama(vbp, berkas) or any(_relatif_sama(f, berkas) for f in file_komponen(vbp, teks))
         if memuat:
             hasil.append((vbp, nama.group(1)))
     return hasil
+
+
+def file_komponen(vbp, teks=None):
+    """Jalur file komponen (Form/Module/Class/...) yang disebut .vbp, sesuai urutan di .vbp."""
+    vbp = Path(vbp)
+    if teks is None:
+        teks = io_vb6.dekode(io_vb6.baca_byte(vbp))
+    hasil = []
+    for cocok in POLA_KOMPONEN.finditer(teks):
+        nilai = cocok.group(2).strip().strip('"')
+        nama_file = nilai.split(";", 1)[1].strip() if ";" in nilai else nilai
+        if nama_file:
+            hasil.append(Path(os.path.realpath(vbp.parent / nama_file)))
+    return hasil
+
+
+def nama_project(vbp):
+    """Isi Name="..." di .vbp, atau None."""
+    cocok = POLA_NAMA.search(io_vb6.dekode(io_vb6.baca_byte(Path(vbp))))
+    return cocok.group(1) if cocok else None
 
 
 def _dialog_milik(pid):
@@ -93,7 +107,7 @@ def _dialog_simpan(dialog):
     return "save changes" in pesan or "simpan perubahan" in pesan
 
 
-def _tangani_sourcesafe(dialog):
+def tangani_sourcesafe(dialog):
     """Dialog SourceSafe yang sudah dikenal (CLAUDE.md jebakan). True bila sudah ditangani."""
     pesan = " ".join(dialog.get("pesan", [])).lower()
     if "add this project to sourcesafe" in pesan and _tombol(dialog, "no"):
@@ -202,7 +216,7 @@ def muat_ulang(jalur_vbp, nama_project):
                                          "membuang perubahannya, lalu panggil vb6_reload_project.")
                     laporan["dialog_dibatalkan"] = _ringkas(d)
                     return laporan
-                if _tangani_sourcesafe(d):
+                if tangani_sourcesafe(d):
                     ditangani.append(_ringkas(d))
                     break
                 if d["judul"] != "Open Project":  # Open Project yang masih menutup: tunggu saja

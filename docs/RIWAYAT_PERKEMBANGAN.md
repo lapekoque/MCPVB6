@@ -8,8 +8,24 @@
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
-- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22).
-- **Langkah berikutnya:** P2-6 `vb6_make` lewat broker (keluaran ke `uji/`, rollback otomatis bila gagal, keputusan no. 4). Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23).
+- **Langkah berikutnya:** P2-7 `twips_to_pixel` (`core/dpi_twips.py`), tahap terakhir P2. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+
+---
+
+## 10-12-2026 (lanjutan 23): P2-6 `vb6_make` (compile lewat broker + rollback otomatis bila gagal)
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "kita lanjut" · "sudah" (broker dinyalakan ulang dengan operasi baru)
+- **Dikerjakan:**
+  - **Broker** `core/buat_exe.py`: operasi `buat_exe` (`VB6.EXE /make <vbp> /outdir C:\MCPVB6\uji\<nama .vbp> /out make_<waktu>.log`, di latar) dan `status_buat` (selesai?, kode keluar, isi log ≤32 KB, EXE ada/baru; `hentikan`). Pagar: `.vbp` di folder terdaftar, **hanya `Type=Exe`** (compile ActiveX mendaftarkan COM ke registry), folder keluaran ditentukan broker (bukan argumen), satu compile dalam satu waktu, dimatikan paksa setelah 5 menit.
+  - **vb6-mcp** `tools/kompilasi.py` + tool `vb6_make(path)` dan `vb6_make_status(id, stop)`: kunci `.mcp_vb6.lock` dipegang selama compile (`penjaga.ambil_kunci`/`lepas_kunci`, lintas panggilan); tunggu ≤9 dtk per panggilan (C8), sisanya `berjalan` → `vb6_make_status`; dialog SourceSafe dikenal ditangani, dialog lain → `menunggu_dialog`. Log → `galat` [{file, baris_vb6, baris_file, pesan}]. Hash `.vbp` + komponen sebelum/sesudah; `.vbp` berubah → dipulihkan (versi berubah dibackup). Berhasil → **titik aman** `.backup_mcp\make_aman.json` (tumpukan jurnal tiap file). **Gagal compile → rollback otomatis** (keputusan P2 no. 4) semua tulisan MCP sesudah titik aman yang hash-nya masih tulisan MCP (belum pernah berhasil → hanya tulisan sesi MCP ini), lalu project dimuat ulang di IDE. Dihentikan/lewat batas → tanpa rollback.
+  - `core/penjaga.py`: `ambil_kunci`/`lepas_kunci` (dipakai `kunci`), `tumpukan_tulisan`. `tools/muat_ulang.py`: `file_komponen`, `nama_project`, `tangani_sourcesafe` (dipakai bersama).
+- **Temuan (VB6 sungguhan):** log `/out` berbentuk `Compile Error in File '<jalur>', Line N : <pesan>` + `Build of 'X.exe' succeeded.`/`failed.`; kode keluar 0/1. **Nomor `Line` = baris KODE, bukan baris file**: dibuktikan 3 titik (.frm baris file 70 → Line 5, 98 → 33; .bas 6 → 4) → `baris_file = jumlah baris header + Line + 1`; dihitung sebelum rollback. Compile ProyekUji 0,5 dtk; tanpa dialog SourceSafe (salinan tanpa `MSSCCPRJ.SCC`).
+- **Galat dibetulkan saat uji:** percobaan pertama `baca_log` memakai `pecah_baris` (mengembalikan tuple) → exception, dan **kunci project tertinggal** (proses mati, jadi basi; dihapus). Kini pengolahan hasil dibungkus: apa pun galatnya kunci dilepas.
+- **Uji:** `tes\skrip\uji_p2no6.py` **14/14** (salinan `_uji_p2no6\ProyekUji.vbp`, tidak terbuka di IDE): OleDll ditolak; di luar folder ditolak; compile berhasil → EXE baru di `uji\ProyekUji\`, file tidak berubah, titik aman tercatat; kode salah (`Variable not defined`) → gagal, galat + `baris_file` tepat, file dikembalikan; dua tulisan sesudah titik aman → keduanya dikembalikan; file diubah programmer → tidak dikembalikan (C2); terkunci sesi lain → ditolak; `.vbp` tetap; sisa uji bersih. `uji_p2no1..4` tetap lulus; `project_pemuat` tetap menemukan ProyekTes.
+- **Catatan:** `kompilasi.py` diubah sesudah broker dinyalakan ulang, sehingga `kode_terbaru` broker = false walau kode broker (`buat_exe`, `server_broker`) sama; nyalakan ulang broker saat berikutnya sempat. `uji_p2no5.py` (butuh IDE + F5) tidak diulang: perubahan `muat_ulang` hanya pemindahan fungsi, dicek terpisah.
+- **Langkah berikutnya:** P2-7 `twips_to_pixel`.
 
 ---
 
