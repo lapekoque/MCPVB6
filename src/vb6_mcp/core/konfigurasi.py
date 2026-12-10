@@ -5,13 +5,40 @@ config.json tidak masuk git; contohnya config.example.json.
 Dipanggil dari: tools/health.py, server.py.
 """
 
+import ctypes
 import json
 import os
 from pathlib import Path
 
-# Folder utama MCP (C:\MCPVB6): tiga tingkat di atas file ini (core → vb6_mcp → src → root)
-FOLDER_MCP = Path(__file__).resolve().parents[3]
-FILE_CONFIG = FOLDER_MCP / "config.json"
+# Folder kode: tiga tingkat di atas file ini (core → vb6_mcp → src → akar). Repo C:\MCPVB6 (mode
+# kembangkan) atau C:\Program Files\vb6-mcp-bundle\app (mode pakai, dipasang pasang_broker.ps1).
+FOLDER_KODE = Path(__file__).resolve().parents[3]
+
+
+def folder_khusus(csidl):
+    """Folder khusus Windows (SHGetFolderPathW), BUKAN variabel lingkungan yang mudah dibelokkan.
+    0x26 = CSIDL_PROGRAM_FILES, 0x1C = CSIDL_LOCAL_APPDATA."""
+    penampung = ctypes.create_unicode_buffer(260)
+    ctypes.windll.shell32.SHGetFolderPathW(None, csidl, None, 0, penampung)
+    return Path(penampung.value).resolve()
+
+
+def _folder_program_files():
+    return folder_khusus(0x26)
+
+
+# Mode pakai (C9 §3 no. 5): kode berjalan dari Program Files (hanya bisa diubah Admin).
+MODE = "pakai" if _folder_program_files() in FOLDER_KODE.parents else "kembangkan"
+
+if MODE == "pakai":
+    # Config milik broker ada di Program Files (hanya Admin yang bisa mengubah): path VB6.EXE dan
+    # db_target_declared tidak bisa dibelokkan AI. Isinya juga menyebut folder repo (uji\, tes\).
+    FILE_CONFIG = FOLDER_KODE.parent / "config.json"
+    with open(FILE_CONFIG, encoding="utf-8") as _berkas:
+        FOLDER_MCP = Path(json.load(_berkas)["folder_repo"])
+else:
+    FOLDER_MCP = FOLDER_KODE  # folder utama MCP (C:\MCPVB6): uji\, tes\, config.json
+    FILE_CONFIG = FOLDER_MCP / "config.json"
 
 VB6_EXE_BAWAAN = r"C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB6.EXE"
 
@@ -33,8 +60,8 @@ def sidik_kode():
     import hashlib
 
     hash_kode = hashlib.sha256()
-    for berkas in sorted((FOLDER_MCP / "src" / "vb6_mcp").rglob("*.py")):
-        hash_kode.update(berkas.relative_to(FOLDER_MCP).as_posix().encode("utf-8"))
+    for berkas in sorted((FOLDER_KODE / "src" / "vb6_mcp").rglob("*.py")):
+        hash_kode.update(berkas.relative_to(FOLDER_KODE).as_posix().encode("utf-8"))
         hash_kode.update(berkas.read_bytes())
     return hash_kode.hexdigest()[:12]
 
@@ -66,7 +93,7 @@ def baca_konfigurasi():
         asal = "config.json"
 
     dari_env = os.environ.get("VB6_EXE_PATH")
-    if dari_env:
+    if dari_env and MODE == "kembangkan":  # mode pakai: variabel lingkungan pengguna diabaikan (C9)
         konfigurasi["vb6"]["exe_path"] = dari_env
         asal = "VB6_EXE_PATH"
 

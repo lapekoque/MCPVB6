@@ -7,7 +7,6 @@
 
 import ctypes
 import json
-import os
 from ctypes import wintypes
 from pathlib import Path
 
@@ -17,10 +16,10 @@ import win32file
 import win32pipe
 import winerror
 
-from vb6_mcp.core.konfigurasi import NAMA_PIPE_BROKER
+from vb6_mcp.core.konfigurasi import NAMA_PIPE_BROKER, folder_khusus
 
 # Folder kerja broker di profil pengguna: token sesi + jejak panggilan
-FOLDER_DATA_PENGGUNA = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "vb6-mcp"
+FOLDER_DATA_PENGGUNA = folder_khusus(0x1C) / "vb6-mcp"  # Local AppData dari Windows, bukan env (C9)
 FILE_TOKEN = FOLDER_DATA_PENGGUNA / "broker.token"
 FILE_JEJAK = FOLDER_DATA_PENGGUNA / "broker.log"
 

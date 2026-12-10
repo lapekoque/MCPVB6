@@ -10,8 +10,20 @@ import os
 
 from vb6_mcp import __version__
 from vb6_mcp.core import compat
-from vb6_mcp.core.konfigurasi import NAMA_PIPE_BROKER, baca_konfigurasi, sidik_kode
+from vb6_mcp.core.konfigurasi import NAMA_PIPE_BROKER, baca_konfigurasi, folder_khusus, sidik_kode
 from vb6_mcp.core.pipa import GagalBroker, panggil_broker
+
+
+def broker_terpasang():
+    """True bila mode pakai sudah dipasang (pasang_broker.ps1) di Program Files."""
+    return (folder_khusus(0x26) / "vb6-mcp-bundle" / "app" / "manifest.json").is_file()
+
+
+def _cara_nyalakan():
+    if broker_terpasang():
+        return ("Start Menu -> Broker VB6 (MCP) -> Yes di UAC (mode pakai). mulai_broker.cmd di repo hanya "
+                "untuk menguji broker (mode kembangkan).")
+    return "Klik kanan mulai_broker.cmd (C:\\MCPVB6) -> Run as administrator."
 
 # Paket yang dipakai bundle menurut spesifikasi §3 (nama modul untuk import)
 PAKET_WAJIB = {
@@ -128,14 +140,20 @@ def susun_peringatan(hasil):
     elif broker["status"] != "menyala":
         peringatan.append(
             "Broker Admin belum menyala: inspeksi/kendali IDE VB6 belum bisa dipakai. "
-            "Klik kanan mulai_broker.cmd (C:\\MCPVB6) -> Run as administrator."
+            + _cara_nyalakan()
         )
     else:
         if not broker.get("kode_terbaru"):
-            peringatan.append(
-                "Broker memakai kode LAMA (kode di repo sudah berubah sejak broker menyala): "
-                "tutup jendela broker, lalu nyalakan lagi mulai_broker.cmd sebagai administrator."
-            )
+            if broker.get("mode") == "pakai":
+                peringatan.append(
+                    "Kode broker TERPASANG berbeda dengan kode di repo: tinjau perubahannya, jalankan "
+                    "pasang_broker.ps1 sebagai administrator, lalu nyalakan ulang broker dari Start Menu."
+                )
+            else:
+                peringatan.append(
+                    "Broker memakai kode LAMA (kode di repo sudah berubah sejak broker menyala): "
+                    "tutup jendela broker, lalu nyalakan lagi mulai_broker.cmd sebagai administrator."
+                )
         if broker.get("mode") == "kembangkan":
             peringatan.append("Broker berjalan dalam MODE KEMBANGKAN (kode dari repo, untuk uji pengembang).")
         if broker.get("elevasi_dicek_mcp") != "admin":

@@ -17,7 +17,6 @@ import secrets
 import sys
 import time
 from datetime import datetime
-from pathlib import Path
 
 import pywintypes
 import win32api
@@ -28,8 +27,9 @@ import win32security
 import winerror
 
 from vb6_mcp import __version__
-from vb6_mcp.core import buat_exe, compat, dialog, interaksi, jendela, tangkap
-from vb6_mcp.core.konfigurasi import FOLDER_MCP, NAMA_PIPE_BROKER, baca_konfigurasi, sidik_kode
+from vb6_mcp.core import buat_exe, compat, dialog, interaksi, jendela, manifest, tangkap
+from vb6_mcp.core.konfigurasi import (FILE_CONFIG, FOLDER_KODE, FOLDER_MCP, MODE, NAMA_PIPE_BROKER,
+                                      baca_konfigurasi, sidik_kode)
 from vb6_mcp.core.pipa import FILE_JEJAK, FILE_TOKEN, FOLDER_DATA_PENGGUNA, GagalBroker, baca_pesan, kirim_pesan
 
 MENGANGGUR_MAKS_DETIK = 2 * 60 * 60  # keputusan pengguna 06-12-2026: 2 jam
@@ -38,11 +38,8 @@ FILE_FLAG_FIRST_PIPE_INSTANCE = 0x00080000
 
 
 def mode_broker():
-    """'pakai' bila broker berjalan dari Program Files (P3), selain itu 'kembangkan' (dari repo)."""
-    folder_program = Path(os.environ.get("ProgramFiles", r"C:\Program Files")).resolve()
-    if folder_program in FOLDER_MCP.resolve().parents:
-        return "pakai"
-    return "kembangkan"
+    """'pakai' bila broker berjalan dari Program Files (pasang_broker.ps1), selain itu 'kembangkan' (repo)."""
+    return MODE
 
 
 def sid_pengguna_ini():
@@ -205,6 +202,15 @@ def layani_permintaan(permintaan, token_sesi, keadaan):
 
 def jalankan(menganggur_maks_detik=MENGANGGUR_MAKS_DETIK):
     """Loop utama broker: tunggu klien, layani satu permintaan, putuskan, ulangi."""
+    if MODE == "pakai":
+        # C9 §3 no. 5: kode yang akan berjalan sebagai Admin harus persis yang dipasang pengguna
+        masalah = manifest.periksa(FOLDER_KODE)
+        if masalah:
+            print("BROKER MENOLAK MENYALA: kode di Program Files tidak cocok dengan manifest pemasangan.")
+            for baris in masalah[:20]:
+                print("  -", baris)
+            print("Pasang ulang dengan pasang_broker.ps1 (Run as administrator) setelah meninjau kodenya.")
+            return 2
     FOLDER_DATA_PENGGUNA.mkdir(parents=True, exist_ok=True)
     compat.aktifkan_dpi_awareness()  # rect kontrol dalam piksel fisik (spesifikasi §3)
     konfigurasi = baca_konfigurasi()
@@ -242,6 +248,9 @@ def jalankan(menganggur_maks_detik=MENGANGGUR_MAKS_DETIK):
     print(f" vb6-broker {__version__}   MODE: {keadaan['mode'].upper()}   hak akses: {compat.elevasi_proses_ini()}")
     if keadaan["mode"] == "kembangkan":
         print(f" Kode dijalankan dari repo {FOLDER_MCP} (mode uji pengembang).")
+    else:
+        print(f" Kode terpasang {FOLDER_KODE} (manifest cocok, sidik {keadaan['sidik_kode']}).")
+        print(f" Config broker: {FILE_CONFIG}  (db_target_declared = {keadaan['keamanan']['db_target_declared']})")
     lama = f"{menganggur_maks_detik // 60} menit" if menganggur_maks_detik >= 60 else f"{menganggur_maks_detik} detik"
     print(f" Mati sendiri setelah menganggur {lama}. Tutup jendela / Ctrl+C untuk berhenti.")
     print("=" * 64)
