@@ -13,6 +13,17 @@
 
 ---
 
+## 10-12-2026 (lanjutan 27): Kerja nyata pertama: kotak Obat di frmKonfigurasiPaket (desain)
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "1 ya" (kerja nyata) · "pahami ini form untuk apa ... buatkan kotakan untk seting obatnya, lokasinya di bawahnya yg kotakan pelayanan dengan ukuran yg sama nanti kota luatnya bertambah gpp kita sambil konsul, lihatkan designya biar saya bisa melihat kamukerja"
+- **Cara:** tool harness vb6-mcp belum disambung ulang → tool MCP dipanggil lewat `tes\skrip\mcp_panggil.py` (klien stdio; daftar panggilan dalam satu sesi). Tetap tool MCP (keputusan P2 no. 1).
+- **Dikerjakan (SystemAdministration, `frmKonfigurasiPaket.frm`, hanya desain):** form `ClientHeight`/`ScaleHeight` 7035 → 10155; `Frame1` Height 5295 → 8415; kontrol baru di dalam `Frame1` meniru baris pelayanan: `lblNamaObat` ("Nama Obat", 120/4680), `txtNamaObat` (1680/4680, 4215), `txtKdObat` (6000/4680, 1095), `fgObat` MSFlexGrid (120/5040, **13575×3255 = sama dengan `fgKonfigurasi`**, properti sama). TabIndex 35–38. Belum ada kode (isi grid, pencarian obat, simpan) — dikonsultasikan dulu.
+- **Uji:** 4 `vb6_edit_file` (backup tiap langkah) → `vb6_reload_project` (IDE dibuka ulang, tanpa dialog) → `vb6_make` **berhasil 54,3 dtk**, 0 galat, file tidak berubah saat compile. Kembali ke semula bila perlu: `vb6_rollback` ×4 (jurnal) atau backup `.backup_mcp\frmKonfigurasiPaket.frm\20261210-115540-816812_59b89da0bd9f.frm`.
+- **Langkah berikutnya:** pengguna melihat desain di IDE; konsultasi isi kotak Obat (kolom grid, sumber data obat, cara simpan).
+
+---
+
 ## 10-12-2026 (lanjutan 26): Uji tulis + compile pertama di SystemAdministration; compile kini memakai salinan project
 
 - **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
