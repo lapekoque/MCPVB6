@@ -78,6 +78,7 @@
 | ~~Persetujuan aksi data (C5) lewat dialog MCP di harness~~ → **diganti** kotak izin broker (baris bawah) | "masuk ke harnes" 07-12 |
 | C5: izin aksi data HANYA dari kotak izin Windows milik broker Admin (bukan dialog harness); 60 dtk; jawaban < 1,5 dtk ditolak; tool ≤9 dtk lalu `permission_status` | "1 ya 2 60 3 ya 4 ya" 10-12 |
 | P3: cakupan dialog IDE + cara klik; aksi berbahaya tidak pernah menjadi aturan (lebih ketat dari C4); aktif setelah 3x lolos; file aturan di repo (git); Add-in VBIDE ditunda | "1 ya 2 ya 3 3 4 ya 5 ya" 10-12 |
+| MCP 1.0.0 belum "beres" (belum push GitHub); berikutnya: MCP bekerja TANPA merebut mouse/keyboard/fokus pengguna (pengguna tetap bisa memakai jendela lain; di jendela VB6 yang dikerjakan MCP pengguna memantau, C1). Jalan A dulu: perintah IDE lewat UI Automation/MSAA + pesan ke kontrol, mulai dengan spike; VM (jalan B) hanya bila A tidak cukup. Kursor bayangan AI (overlay tembus klik). Input fisik tetap boleh sebagai CADANGAN, hanya saat pengguna diam (C7), dengan pemberitahuan | "1 belum 2 c ... buatkan cursor dan keyboard untuk kepentingan mcp sendiri" · "1 ya 2 ya 3 ya 4 a" 10-12 |
 | Urutan sisa sebelum "beres": 1 navigasi → 2 broker mode pakai → 3 kotak izin C5 → 4 P3 `learned_rules` → 5 README + rilis | "jalankan saranmu" 10-12 |
 | vb6-mcp didaftarkan ke Claude Code lewat `.mcp.json` project | "1 ya" 07-12 |
 | Kata tombol data ditambah dari pencarian kode SIMRS (closing, proses, eksekusi, set harga, perbaiki) | "2. cari" 07-12 |
