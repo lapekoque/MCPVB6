@@ -25,12 +25,12 @@ def _cara_nyalakan():
                 "untuk menguji broker (mode kembangkan).")
     return "Klik kanan mulai_broker.cmd (C:\\MCPVB6) -> Run as administrator."
 
-# Paket yang dipakai bundle menurut spesifikasi §3 (nama modul untuk import)
+# Paket yang dipakai bundle (nama modul untuk import). pyautogui dari spesifikasi §3 TIDAK dipakai:
+# klik fisik memakai win32api (core/interaksi.py), jadi tidak diperiksa (lanjutan 32).
 PAKET_WAJIB = {
     "mcp": "mcp",
     "pywinauto": "pywinauto",
     "pywin32": "win32api",
-    "pyautogui": "pyautogui",
     "Pillow": "PIL",
 }
 

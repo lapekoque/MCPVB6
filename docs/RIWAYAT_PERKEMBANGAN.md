@@ -18,7 +18,7 @@
 
 - **Oleh:** Claude Code (terminal) / Claude Opus 5.5
 - **Kata pengguna:** "jalankan saranmu" (no 5 dari urutan sisa).
-- **Dikerjakan:** `README.md` (baru: arsitektur, pasang, pakai sehari-hari, 22 tool, pagar, uji, batasan). **Temuan:** `projects` di `config.json` tidak membatasi apa pun (folder terdaftar ada di `core/penjaga.py`), tetapi `health_check` melaporkan jumlahnya → kini `folder_project_terdaftar` dari `penjaga.FOLDER_TERDAFTAR`; `config.example.json` dirapikan (tanpa `projects`/`encoding`/`line_ending` yang tidak dipakai). `__version__` 0.1.0 → 1.0.0.
+- **Dikerjakan:** `README.md` (baru: arsitektur, pasang, pakai sehari-hari, 22 tool, pagar, uji, batasan). **Temuan:** `projects` di `config.json` tidak membatasi apa pun (folder terdaftar ada di `core/penjaga.py`), tetapi `health_check` melaporkan jumlahnya → kini `folder_project_terdaftar` dari `penjaga.FOLDER_TERDAFTAR`; `config.example.json` dirapikan (tanpa `projects`/`encoding`/`line_ending` yang tidak dipakai). `__version__` 0.1.0 → 1.0.0. Peringatan palsu "pyautogui belum terpasang" dihapus dari `health_check` (tidak dipakai; klik fisik lewat win32api). Pengguna memasang ulang broker + `/mcp` Reconnect: `health_check` lewat harness = 1.0.0, mode pakai, admin, `kode_terbaru` true, tanpa peringatan; tool baru langsung dipakai harness.
 - **Uji:** `uji_p2no1`, `uji_p3` 21/21, `uji_kotak_izin` 16/16, `uji_mode_pakai` 7/7, `uji_navigasi` 12/12.
 - **Langkah berikutnya:** pasang ulang broker oleh pengguna; keputusan "beres" + push GitHub.
 
