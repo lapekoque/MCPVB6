@@ -8,8 +8,19 @@
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
-- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23).
-- **Langkah berikutnya:** P2-7 `twips_to_pixel` (`core/dpi_twips.py`), tahap terakhir P2. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.**
+- **Langkah berikutnya:** keputusan pengguna: (a) daftarkan folder SystemAdministration (P2 lulus, keputusan P2 no. 2), (b) mulai P3, (c) draf kotak izin broker C5. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+
+---
+
+## 10-12-2026 (lanjutan 24): P2-7 `twips_to_pixel` — P2 selesai
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "lanjut, ini sudah brp persen? dari target?"
+- **Dikerjakan:** `core/dpi_twips.py`: `Pixel = Twips × DPI / 1440` (dan kebalikannya); pembaca blok kontrol `.frm` (Begin/End bersarang, blok `BeginProperty` dilewati, kontrol array `nama(indeks)`); posisi kontrol relatif area isi form dengan menjumlahkan container dan memakai `ScaleMode` induk (twips/points/pixel/char/inch/mm/cm; User → ditolak jujur). Tool `twips_to_pixel(twips, pixels, path, control, dpi)` di `tools/koordinat.py` (tanpa broker; DPI bawaan = DPI layar aktif setelah proses dibuat sadar DPI).
+- **Uji:** `tes\skrip\uji_p2no7.py` bagian A **17/17** (rumus 96/144 DPI, FormTes, `.frm` buatan berisi Frame, PictureBox ScaleMode=3, kontrol array + blok Font, ScaleMode User, Timer, pagar jalur/DPI). Bagian B `--nyata` **4/4**: ProyekTes F5 → kotak 5 tombol hasil hitungan `.frm` = rect `inspect_window` **persis (selisih 0 px)** → Alt+F4 → IDE design. Percobaan B pertama: F5 tidak terkirim (pagar C7 — pengguna sedang aktif; skrip kini mencoba ulang dan mencetak penolakan) dan salah baca bentuk hasil `inspect_window` di skrip uji.
+- **Batas yang jujur:** hanya terbukti di skala 100% (96 DPI, layar komputer ini). 125%/150% baru diuji lewat rumus (A3), belum di layar sungguhan. Posisi dari `.frm` tidak tahu pemindahan kontrol oleh kode (Form_Load/Resize); bingkai PictureBox 1–2 px belum dihitung (dicatat di hasil).
+- **Langkah berikutnya:** pengguna memilih: daftarkan SystemAdministration, P3, atau kotak izin broker C5.
 
 ---
 

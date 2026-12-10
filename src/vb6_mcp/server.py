@@ -15,7 +15,7 @@ from PIL import Image as PILImage
 from pydantic import BaseModel, Field
 
 from vb6_mcp.core.pipa import FOLDER_DATA_PENGGUNA
-from vb6_mcp.tools import berkas, inspeksi, kompilasi
+from vb6_mcp.tools import berkas, inspeksi, kompilasi, koordinat
 from vb6_mcp.tools.health import health_check as jalankan_health_check
 
 server = FastMCP("vb6-mcp")
@@ -223,6 +223,16 @@ def vb6_make_status(id: str, stop: bool = False) -> dict:
     """Lanjut menunggu compile dari vb6_make yang masih 'berjalan'/'menunggu_dialog' (paling lama ±9 dtk per
     panggilan); stop=true menghentikan proses compile (tanpa rollback). Hasil akhir sama dengan vb6_make."""
     return kompilasi.vb6_make_status(id, stop)
+
+
+@server.tool()
+def twips_to_pixel(twips: list[float] | None = None, pixels: list[float] | None = None, path: str | None = None,
+                   control: str | None = None, dpi: int | None = None) -> dict:
+    """Konversi Twips <-> Pixel sadar DPI (pixel = twips x DPI / 1440; DPI bawaan = DPI layar aktif).
+    path (.frm di folder terdaftar) + control (mis. 'cmdTes' atau 'txtIsi(0)'): kotak kontrol dalam pixel
+    relatif area isi form + titik tengah, dari Left/Top/Width/Height di .frm (container & ScaleMode dihitung).
+    Untuk membandingkan dengan rect inspect_window atau menghitung x/y click (mis. sel MSFlexGrid)."""
+    return koordinat.twips_to_pixel(twips, pixels, path, control, dpi)
 
 
 def main():
