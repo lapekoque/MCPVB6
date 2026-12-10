@@ -9,7 +9,22 @@
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
-- **Langkah berikutnya:** pengguna memilih: P3, kotak izin broker C5, atau mulai kerja nyata di SystemAdministration. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+- **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → 2 broker mode pakai (C9) → 3 kotak izin broker C5 (ringkas dulu untuk pengguna) → 4 P3 `learned_rules` → 5 README + rilis. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21).
+- **Langkah berikutnya:** no 2 broker mode pakai.
+
+---
+
+## 10-12-2026 (lanjutan 28): tool `vb6_open_designer` + `vb6_procedures`; muat ulang membuka kembali jendela desain
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:** "kita kembali ke mcp, sementara sdh memenuhi harapan, apa lagi yg harus dilakukna?" → AI mengusulkan 5 sisa pekerjaan (1 navigasi, 2 broker mode pakai, 3 kotak izin C5, 4 P3, 5 README/rilis); pengguna: "jalankan saranmu" (ditafsirkan: urutan 1→5 disetujui; rancangan kotak izin diringkas dulu saat gilirannya).
+- **Dikerjakan:**
+  - `tools/navigasi.py` (baru): `vb6_open_designer(path, view='desain'|'kode')` (keys ke pohon Project Explorer: `{HOME}{VK_MULTIPLY}` → nama komponen dari `Attribute VB_Name` → `Shift+F7`/`F7`; Project Explorer tertutup → `Ctrl+R`; hanya IDE design, tidak diminimize, tanpa dialog, satu IDE) dan `vb6_procedures(path, name)` (daftar Sub/Function/Property + baris; dengan name → isi bernomor baris, dicatat sebagai "sudah dibaca" lewat `berkas.catat_baca`, jadi `vb6_edit_file` langsung boleh).
+  - `muat_ulang.py`: sebelum Ctrl+O mencatat jendela desain/kode yang terbuka; sesudah berhasil membuka kembali (desain dulu) selama waktu terpakai < 6 dtk (C8); sisanya dilaporkan di `jendela_belum_dibuka`. `_ide_project`/`_dialog_milik` → publik (`ide_project`/`dialog_milik`).
+  - `tes\skrip\buka_desainer.py` dihapus (digantikan tool).
+- **Temuan:** jendela anak IDE yang dimaksimalkan berjudul tanpa `"<Project> - "` (mis. `frmKonfigurasiPaket (Code)`); pola judul kini menerima keduanya. Membuka kembali 2 jendela = 14,4 dtk (terlalu mepet) → batas mulai 6 dtk, kini 7,6 dtk dengan desain terbuka kembali.
+- **Uji:** `uji_navigasi.py` A 12/12 (tanpa VB6) + `--nyata` 17/17 di IDE SystemAdministration; regresi `uji_p2no1/3/4/7` semua lulus. Pertama kali IDE sedang `run` (pengguna mencoba aplikasi) → uji tidak menyentuh IDE, menunggu pengguna.
+- **Langkah berikutnya:** no 2 broker mode pakai (C9).
 
 ---
 

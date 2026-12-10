@@ -172,7 +172,7 @@ def _rollback_otomatis(akar, vbp, daftar_file):
 def _tangani_dialog(pid):
     """Dialog milik proses compile: SourceSafe dikenal -> ditangani; lainnya dilaporkan."""
     ditangani, lain = [], []
-    for d in muat_ulang._dialog_milik(pid):
+    for d in muat_ulang.dialog_milik(pid):
         if muat_ulang.tangani_sourcesafe(d):
             ditangani.append(muat_ulang._ringkas(d))
         else:

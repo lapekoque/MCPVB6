@@ -15,7 +15,7 @@ from PIL import Image as PILImage
 from pydantic import BaseModel, Field
 
 from vb6_mcp.core.pipa import FOLDER_DATA_PENGGUNA
-from vb6_mcp.tools import berkas, inspeksi, kompilasi, koordinat
+from vb6_mcp.tools import berkas, inspeksi, kompilasi, koordinat, navigasi
 from vb6_mcp.tools.health import health_check as jalankan_health_check
 
 server = FastMCP("vb6-mcp")
@@ -234,6 +234,23 @@ def twips_to_pixel(twips: list[float] | None = None, pixels: list[float] | None 
     relatif area isi form + titik tengah, dari Left/Top/Width/Height di .frm (container & ScaleMode dihitung).
     Untuk membandingkan dengan rect inspect_window atau menghitung x/y click (mis. sel MSFlexGrid)."""
     return koordinat.twips_to_pixel(twips, pixels, path, control, dpi)
+
+
+@server.tool()
+def vb6_open_designer(path: str, view: str = "desain") -> dict:
+    """Buka jendela DESAIN (view='desain', untuk .frm/.ctl/.pag/.dob) atau KODE (view='kode') file VB6 di IDE
+    yang memuat project-nya, lewat Project Explorer (keyboard; IDE harus design, tidak diminimize, tanpa
+    dialog). Pakai setiap kali mengubah desain form agar pengguna bisa melihat hasilnya; lalu capture_window.
+    vb6_reload_project/vb6_edit_file sudah membuka kembali jendela yang tadi terbuka bila waktunya cukup."""
+    return navigasi.vb6_open_designer(path, view)
+
+
+@server.tool()
+def vb6_procedures(path: str, name: str | None = None) -> dict:
+    """Prosedur (Sub/Function/Property) di file sumber VB6. Tanpa name: daftar nama + baris_awal/baris_akhir
+    (hemat: tanpa isi). Dengan name: isi prosedur itu bernomor baris (format sama vb6_read_file); terhitung
+    'sudah dibaca', jadi vb6_edit_file boleh langsung dipakai pada file itu."""
+    return navigasi.vb6_procedures(path, name)
 
 
 def main():

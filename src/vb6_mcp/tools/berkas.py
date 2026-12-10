@@ -24,6 +24,12 @@ def _galat(galat):
     return {"ok": False, "galat": str(galat)}
 
 
+def catat_baca(berkas, hash_file):
+    """Catat bahwa AI sudah membaca file ini dengan hash tsb. (syarat vb6_edit_file).
+    Dipakai vb6_read_file dan vb6_procedures (tools/navigasi.py)."""
+    CATATAN_BACA[os.path.normcase(str(berkas))] = {"hash_sha256": hash_file, "waktu": time.time()}
+
+
 def vb6_read_file(jalur, mulai=1, batas=BARIS_BAWAAN):
     """Isi file sumber VB6 dengan nomor baris (byte-aman cp1252). Hash seluruh file dicatat."""
     try:
@@ -40,7 +46,7 @@ def vb6_read_file(jalur, mulai=1, batas=BARIS_BAWAAN):
     isi = "\n".join(f"{nomor:>{lebar}}\t{teks}" for nomor, (teks, _ujung) in enumerate(dipilih, start=mulai))
 
     hash_file = io_vb6.hash_byte(data)
-    CATATAN_BACA[os.path.normcase(str(berkas))] = {"hash_sha256": hash_file, "waktu": time.time()}
+    catat_baca(berkas, hash_file)
 
     laporan = io_vb6.laporan_encoding(data)
     berikutnya = mulai + len(dipilih)
