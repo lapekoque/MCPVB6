@@ -15,6 +15,7 @@ Yang dicoba (hanya ProyekTes; tidak ada file yang disimpan):
 Setiap langkah mencatat: jendela depan (foreground) & posisi kursor sebelum/sesudah = bukti "tidak merebut".
 Hasil: C:\\MCPVB6\\tes\\spike\\hasil_spike.json (dibaca AI). Isi teks kontrol tidak dicatat selain nama menu.
 """
+import faulthandler
 import json
 import sys
 import time
@@ -27,6 +28,13 @@ import win32gui
 import win32process
 
 HASIL = Path(__file__).with_name("hasil_spike.json")
+MACET = Path(__file__).with_name("macet_spike.txt")
+BATAS_LANGKAH = 25  # detik; lewat -> letak macet ditulis ke macet_spike.txt dan skrip berhenti
+_berkas_macet = open(MACET, "w", encoding="utf-8")
+
+
+def tulis_hasil():
+    HASIL.write_text(json.dumps(laporan, ensure_ascii=False, indent=1), encoding="utf-8")
 TVM_SELECTITEM, TVGN_CARET = 0x110B, 0x0009
 laporan = {"mulai": time.strftime("%Y-%m-%d %H:%M:%S"), "langkah": []}
 
@@ -40,6 +48,10 @@ def langkah(nama):
     def bungkus(fungsi):
         sebelum = keadaan()
         catatan = {"nama": nama, "sebelum": sebelum}
+        print(f"{nama}: mulai ...", flush=True)
+        _berkas_macet.write(f"\n=== {nama}\n")
+        _berkas_macet.flush()
+        faulthandler.dump_traceback_later(BATAS_LANGKAH, exit=True, file=_berkas_macet)
         mulai = time.monotonic()
         try:
             catatan["hasil"] = fungsi()
@@ -48,11 +60,13 @@ def langkah(nama):
             catatan["ok"] = False
             catatan["galat"] = f"{type(galat).__name__}: {galat}"
             catatan["jejak"] = traceback.format_exc()[-1500:]
+        faulthandler.cancel_dump_traceback_later()
         catatan["detik"] = round(time.monotonic() - mulai, 2)
         catatan["sesudah"] = keadaan()
         catatan["fokus_tetap"] = catatan["sesudah"]["foreground"] == sebelum["foreground"]
         catatan["kursor_tetap"] = catatan["sesudah"]["kursor"] == sebelum["kursor"]
         laporan["langkah"].append(catatan)
+        tulis_hasil()
         print(f"{nama}: ok={catatan['ok']} fokus_tetap={catatan['fokus_tetap']} kursor_tetap={catatan['kursor_tetap']}"
               + (f"  GALAT {catatan['galat']}" if not catatan["ok"] else ""))
         return catatan
@@ -97,6 +111,7 @@ def tunggu(syarat, batas=5.0):
 def main():
     from pywinauto import Application
 
+    print("mulai spike ...", flush=True)
     ide = cari_ide()
     pid = win32process.GetWindowThreadProcessId(ide)[1]
     laporan["ide"] = {"hwnd": ide, "pid": pid, "judul": win32gui.GetWindowText(ide)}
@@ -104,8 +119,16 @@ def main():
     utama = app.window(handle=ide)
 
     def menu_bar():
-        bar = [m for m in utama.descendants(control_type="MenuBar")]
-        return bar
+        """Cari MenuBar secara melebar & dangkal (maks kedalaman 4), tidak menelusuri seluruh IDE."""
+        antre = [(utama, 0)]
+        while antre:
+            el, dalam = antre.pop(0)
+            for c in el.children():
+                if c.element_info.control_type == "MenuBar":
+                    return [c]
+                if dalam < 3 and c.element_info.control_type in ("Pane", "ToolBar", "Window", "Group", "Custom"):
+                    antre.append((c, dalam + 1))
+        return []
 
     def item_menu(jalur):
         """Cari item menu jalur ['File', 'Open Project...'] dengan Expand UIA (bukan klik)."""
@@ -170,12 +193,13 @@ def main():
             for anak in akar.children():
                 anak.expand()
                 for cucu in anak.children():
-                    if cucu.text().startswith("FormTes"):
+                    if "(FormTes.frm)" in cucu.text():
                         # TANPA cucu.select(): pywinauto memanggil set_focus() dulu (merebut fokus)
                         pohon.send_message(TVM_SELECTITEM, TVGN_CARET, cucu.elem)
                         dipilih = cucu.text()
         cara = jalankan(item_menu(["View", "Object"]))
-        ada = tunggu(lambda: any("FormTes (Form)" in c.window_text() for c in utama.descendants()), 4)
+        nama_form = (dipilih or "").split(" (")[0]
+        ada = tunggu(lambda: f"{nama_form} (Form)" in win32gui.GetWindowText(ide), 4)
         return {"dipilih": dipilih, "cara": cara, "desainer_terbuka": bool(ada)}
 
     @langkah("E4 Run > Start lewat UIA, lalu Run > End lewat UIA")
@@ -220,6 +244,7 @@ if __name__ == "__main__":
     except Exception:
         laporan["galat_utama"] = traceback.format_exc()[-2000:]
         print(laporan["galat_utama"])
-    HASIL.write_text(json.dumps(laporan, ensure_ascii=False, indent=1), encoding="utf-8")
+    laporan["selesai"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    tulis_hasil()
     print(f"\nHasil ditulis ke {HASIL}")
     sys.exit(0)
