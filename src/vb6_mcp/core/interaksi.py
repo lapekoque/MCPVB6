@@ -35,6 +35,7 @@ class LASTINPUTINFO(ctypes.Structure):
 DIAM_MIN_DETIK = 1.5
 PANJANG_TOMBOL_MAKS = 200
 JEDA_PENGUBAH = 0.3       # detik: beri VB6 waktu memproses tombol berpengubah sebelum status Shift/Ctrl dipulihkan
+SINKRON_PENGUBAH = True   # tunggu VB6 benar-benar memproses tombol berpengubah (WM_NULL bolak-balik) sebelum dipulihkan
 VK_PENGUBAH = {win32con.VK_SHIFT: (win32con.VK_SHIFT, win32con.VK_LSHIFT),
                win32con.VK_CONTROL: (win32con.VK_CONTROL, win32con.VK_LCONTROL),
                win32con.VK_MENU: (win32con.VK_MENU, win32con.VK_LMENU)}
@@ -296,6 +297,16 @@ def rencana_pesan(tombol):
     return rencana
 
 
+def _tunggu_diproses(hwnd, kali=3):
+    """Tunggu thread VB6 sampai ke antrean pesannya lagi (WM_NULL dikirim & dijawab beberapa kali), agar
+    tombol yang baru di-post sudah diproses sebelum status Shift/Ctrl dipulihkan. Batas 1 dtk per kali."""
+    hasil = ctypes.c_size_t()
+    for _ in range(kali):
+        jendela.user32.SendMessageTimeoutW(hwnd, win32con.WM_NULL, 0, 0, win32con.SMTO_ABORTIFHUNG, 1000,
+                                           ctypes.byref(hasil))
+        time.sleep(0.03)
+
+
 def _kirim_rencana(hwnd, rencana):
     """Kirim rencana sebagai PESAN ke `hwnd`. Status pengubah dipasang di antrean input thread VB6
     (AttachThreadInput), lalu dipulihkan. Tidak menyentuh fokus, jendela depan, atau kursor."""
@@ -339,6 +350,8 @@ def _kirim_rencana(hwnd, rencana):
             dasar = 1 | ((p["scan"] & 0xFF) << 16) | ((1 << 24) if p["ext"] else 0) | ((1 << 29) if alt else 0)
             win32gui.PostMessage(hwnd, turun, p["vk"], dasar)
             win32gui.PostMessage(hwnd, naik, p["vk"], dasar | 0xC0000000)
+            if pengubah and SINKRON_PENGUBAH:
+                _tunggu_diproses(hwnd)
             time.sleep(JEDA_PENGUBAH if pengubah else 0.02)
         if pengubah_kini:
             time.sleep(JEDA_PENGUBAH)
