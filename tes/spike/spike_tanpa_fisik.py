@@ -130,45 +130,90 @@ def main():
                     antre.append((c, dalam + 1))
         return []
 
-    def item_menu(jalur):
-        """Cari item menu jalur ['File', 'Open Project...'] dengan Expand UIA (bukan klik)."""
-        bar = menu_bar()[0]
-        kini = bar
-        for i, nama in enumerate(jalur):
-            anak = [c for c in kini.children() if c.window_text().replace("&", "").lower().startswith(nama.lower())]
-            if not anak:
-                raise LookupError(f"menu '{nama}' tidak ada; pilihan: {[c.window_text() for c in kini.children()][:30]}")
-            kini = anak[0]
-            if i < len(jalur) - 1:
-                try:
-                    kini.expand()
-                except Exception:
-                    kini.iface_legacy_iaccessible.DoDefaultAction()
-                time.sleep(0.4)
-                # submenu bisa muncul sebagai jendela popup terpisah: cari Menu milik proses
-                popup = [w for w in Application(backend="uia").connect(process=pid).windows()
-                         if w.element_info.control_type == "Menu"]
-                if popup:
-                    kini = popup[-1]
-        return kini
+    from pywinauto.uia_defines import get_elem_interface
+    jejak_menu = []
+    laporan["jejak_menu"] = jejak_menu
 
-    def jalankan(item):
+    def pola(item):
+        """Pola UIA yang didukung sebuah item (untuk laporan)."""
+        ada = []
+        for nama in ("Invoke", "ExpandCollapse", "LegacyIAccessible"):
+            try:
+                get_elem_interface(item.element_info.element, nama)
+                ada.append(nama)
+            except Exception:
+                pass
+        return ada
+
+    def aksi(item, urutan):
+        """Coba pola satu per satu (tanpa input fisik); kembalikan nama cara yang berhasil."""
+        galat = []
+        for cara in urutan:
+            try:
+                if cara == "expand":
+                    get_elem_interface(item.element_info.element, "ExpandCollapse").Expand()
+                elif cara == "invoke":
+                    get_elem_interface(item.element_info.element, "Invoke").Invoke()
+                elif cara == "legacy":
+                    get_elem_interface(item.element_info.element, "LegacyIAccessible").DoDefaultAction()
+                jejak_menu.append({"item": item.window_text(), "cara": cara, "ok": True})
+                return cara
+            except Exception as g:
+                galat.append(f"{cara}: {type(g).__name__}")
+        jejak_menu.append({"item": item.window_text(), "pola": pola(item), "gagal": galat})
+        raise RuntimeError(f"semua cara gagal untuk '{item.window_text()}': {galat}")
+
+    def cari_anak(induk, nama):
+        return [c for c in induk.children()
+                if c.window_text().replace("&", "").lower().startswith(nama.lower())]
+
+    def submenu(item, nama_berikut):
+        """Setelah item dibuka: cari item berikutnya di anak item itu sendiri atau di popup milik proses."""
+        akhir = time.monotonic() + 2.0
+        while time.monotonic() < akhir:
+            ketemu = cari_anak(item, nama_berikut)
+            if ketemu:
+                return ketemu[0], "anak_item"
+            for w in Application(backend="uia").connect(process=pid).windows():
+                for m in [w] + [d for d in w.children() if d.element_info.control_type == "Menu"]:
+                    if m.element_info.control_type == "Menu":
+                        ketemu = cari_anak(m, nama_berikut)
+                        if ketemu:
+                            return ketemu[0], f"popup {m.element_info.class_name}"
+            time.sleep(0.2)
+        raise LookupError(f"'{nama_berikut}' tidak ditemukan setelah '{item.window_text()}' dibuka")
+
+    def tutup_menu(item):
         try:
-            item.invoke()
-            return "invoke"
+            get_elem_interface(item.element_info.element, "ExpandCollapse").Collapse()
         except Exception:
-            item.iface_legacy_iaccessible.DoDefaultAction()
-            return "DoDefaultAction"
+            pass
 
+    def jalankan_menu(jalur):
+        """Buka menu jalur ['File', 'Open Project'] lalu jalankan item terakhir, semuanya lewat pola UIA."""
+        atas = cari_anak(menu_bar()[0], jalur[0])
+        if not atas:
+            raise LookupError(f"menu '{jalur[0]}' tidak ada")
+        kini = atas[0]
+        try:
+            for nama in jalur[1:]:
+                aksi(kini, ["expand", "invoke", "legacy"])
+                kini, letak = submenu(kini, nama)
+                jejak_menu.append({"ditemukan": kini.window_text(), "letak": letak})
+            return aksi(kini, ["invoke", "legacy"])
+        except Exception:
+            tutup_menu(atas[0])
+            raise
     @langkah("E1 daftar menu IDE (UIA)")
     def _():
         bar = menu_bar()
-        return {"jumlah_menubar": len(bar),
-                "menu": [c.window_text() for c in bar[0].children()] if bar else []}
+        anak = bar[0].children() if bar else []
+        return {"jumlah_menubar": len(bar), "menu": [c.window_text() for c in anak],
+                "pola_menu_atas": {c.window_text(): pola(c) for c in anak[:7]}}
 
     @langkah("E2 File > Open Project lewat UIA, lalu Cancel lewat BM_CLICK")
     def _():
-        cara = jalankan(item_menu(["File", "Open Project"]))
+        cara = jalankan_menu(["File", "Open Project"])
         dlg = tunggu(lambda: jendela_proses(pid, "Open Project"))
         if not dlg:
             return {"cara": cara, "dialog_muncul": False}
@@ -197,17 +242,17 @@ def main():
                         # TANPA cucu.select(): pywinauto memanggil set_focus() dulu (merebut fokus)
                         pohon.send_message(TVM_SELECTITEM, TVGN_CARET, cucu.elem)
                         dipilih = cucu.text()
-        cara = jalankan(item_menu(["View", "Object"]))
+        cara = jalankan_menu(["View", "Object"])
         nama_form = (dipilih or "").split(" (")[0]
         ada = tunggu(lambda: f"{nama_form} (Form)" in win32gui.GetWindowText(ide), 4)
         return {"dipilih": dipilih, "cara": cara, "desainer_terbuka": bool(ada)}
 
     @langkah("E4 Run > Start lewat UIA, lalu Run > End lewat UIA")
     def _():
-        cara = jalankan(item_menu(["Run", "Start"]))
+        cara = jalankan_menu(["Run", "Start"])
         jalan = tunggu(lambda: "[run]" in win32gui.GetWindowText(ide), 6)
         time.sleep(1.0)
-        cara2 = jalankan(item_menu(["Run", "End"]))
+        cara2 = jalankan_menu(["Run", "End"])
         design = tunggu(lambda: "[design]" in win32gui.GetWindowText(ide), 6)
         return {"cara_start": cara, "jadi_run": bool(jalan), "cara_end": cara2, "kembali_design": bool(design)}
 
