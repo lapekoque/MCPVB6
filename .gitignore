@@ -14,3 +14,7 @@ uji/
 # Berkas lokal IDE VB6 (posisi jendela, penanda SourceSafe)
 *.vbw
 MSSCCPRJ.SCC
+
+# hasil spike (dicatat di riwayat)
+tes/spike/hasil_*.json
+tes/spike/macet_*.txt
