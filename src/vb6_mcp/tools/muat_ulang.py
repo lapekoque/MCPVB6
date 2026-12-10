@@ -126,13 +126,31 @@ def ide_project(nama_project):
     return [i for i in jawaban["hasil"]["ide"] if (i.get("project") or "").lower() == nama_project.lower()]
 
 
-def _tekan_ctrl_o(hwnd):
-    """keys ^o ke IDE; bila pengguna sedang aktif (C7) dicoba ulang beberapa kali."""
-    galat = None
+def _tekan_ctrl_o(ide):
+    """Minta IDE membuka dialog Open Project. Urutan cara: Ctrl+O sebagai pesan (keyboard sendiri MCP, fokus
+    pengguna tidak diambil) -> menu File > Open Project lewat UI Automation (fokus dikembalikan) -> Ctrl+O
+    fisik (C7, dicoba ulang saat pengguna aktif). Selesai begitu dialog apa pun milik IDE muncul."""
+    hwnd, pid = ide["hwnd"], ide["pid"]
+
+    def muncul(batas_detik):
+        batas = time.monotonic() + batas_detik
+        while time.monotonic() < batas:
+            time.sleep(0.2)
+            if dialog_milik(pid):
+                return True
+        return False
+
+    jawaban = inspeksi.keys(hwnd, "^o", "pesan")
+    if jawaban["ok"] and muncul(2.0):
+        return "pesan"
+    jawaban = inspeksi.menu_ide(hwnd, ["File", "Open Project"])
+    if jawaban["ok"] and muncul(2.0):
+        return "menu"
+    galat = jawaban.get("galat")
     for _ in range(COBA_KEYS):
-        jawaban = inspeksi.keys(hwnd, "^o")
+        jawaban = inspeksi.keys(hwnd, "^o", "fisik")
         if jawaban["ok"]:
-            return
+            return "fisik"
         galat = jawaban["galat"]
         if "Pengguna sedang memakai" not in galat:
             break
@@ -194,7 +212,7 @@ def muat_ulang(jalur_vbp, nama_project):
             jendela_tadi = navigasi.jendela_terbuka(ide["hwnd"], nama_project)
         except navigasi.NavigasiGagal:
             jendela_tadi = []
-        _tekan_ctrl_o(ide["hwnd"])
+        laporan["cara_buka"] = _tekan_ctrl_o(ide)
         batas = time.monotonic() + TUNGGU_DIALOG
         buka = None
         while time.monotonic() < batas and buka is None:

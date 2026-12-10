@@ -14,6 +14,21 @@
 
 ---
 
+## 10-12-2026 (lanjutan 35): keyboard sendiri MCP + menu cadangan + kursor bayangan
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:** "1 ya 2 hanya saat mengetik/mengklik" (rancangan lanjutan 34 disetujui; kursor bayangan hanya saat mengetik/mengklik).
+- **Dikerjakan:**
+  - `core/interaksi.py`: `rencana_pesan` (sintaks pywinauto → pesan; Shift/Ctrl/Alt jadi status), `_kirim_rencana` (WM_KEYDOWN/WM_SYSKEYDOWN/WM_CHAR + `AttachThreadInput`/`SetKeyboardState`, dipulihkan), `kirim_tombol(cara="pesan"|"fisik")` (pesan = bawaan, tanpa C7), `jalankan_menu` + `DAFTAR_MENU_IDE` (Open Project, View Code/Object/Project Explorer, Run Start/End/Break; tanpa Save/Make; IDE design saja; fokus dikembalikan lewat AttachThreadInput + SetForegroundWindow).
+  - `core/kursor_bayangan.py` (baru): jendela popup layered + tembus klik + noactivate + topmost, panah oranye + label "AI: …", hilang 2 dtk; dipanggil di klik/keys/menu.
+  - Broker: op `menu_ide`; `kirim_tombol` meneruskan `cara`; keduanya ditolak selama kotak izin terbuka.
+  - Tool: `keys` (+`physical`, bawaan pesan), `vb6_ide_menu` (baru, 23 tool). `navigasi.buka_jendela` & `muat_ulang._tekan_ctrl_o`: pesan → menu → fisik; laporan muat ulang memuat `cara_buka`. F7/Shift+F7 kini dikirim ke jendela utama IDE.
+  - Spesifikasi C7 + README diperbarui.
+- **Uji:** `uji_keyboard_pesan.py` A 14/14 (penguraian tombol, daftar menu, kursor bayangan tembus klik & fokus/kursor tetap & hilang sendiri); regresi `uji_navigasi` 12/12, `uji_p3` 21/21, `uji_kotak_izin` 16/16, `uji_mode_pakai` 7/7. Bagian `--nyata` menunggu broker dipasang ulang.
+- **Catatan:** broker yang menyala sejak 15:07 ternyata mode KEMBANGKAN (dari repo); broker mode pakai sudah tidak berjalan. Diselesaikan dengan pasang ulang + Start Menu.
+- **Langkah berikutnya:** pengguna memasang ulang broker → `uji_keyboard_pesan.py --nyata` (ProyekTes design).
+
+---
 ## 10-12-2026 (lanjutan 34): spike fokus — tombol sebagai pesan TIDAK merebut fokus
 
 - **Oleh:** Claude Code (terminal) / Claude Opus 5.5

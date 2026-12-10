@@ -109,11 +109,17 @@ def operasi_isi_teks(argumen, keadaan):
 
 
 def operasi_kirim_tombol(argumen, keadaan):
-    """Mengirim tombol keyboard ke jendela VB6 (P1 no. 3); pagar C5/C7."""
+    """Mengirim tombol keyboard ke jendela VB6 (P1 no. 3): cara "pesan" (keyboard sendiri MCP, bawaan)
+    atau "fisik" (cadangan, C7); pagar C5."""
     return interaksi.kirim_tombol(
         int(argumen["hwnd"]), keadaan["exe_vb6"], keadaan["keamanan"], argumen["tombol"],
-        bool(argumen.get("izin_pengguna")),
+        bool(argumen.get("izin_pengguna")), str(argumen.get("cara", "pesan")),
     )
+
+
+def operasi_menu_ide(argumen, keadaan):
+    """Cadangan keyboard-pesan: perintah menu IDE (daftar tetap) lewat UI Automation, fokus dikembalikan."""
+    return interaksi.jalankan_menu(int(argumen["hwnd"]), keadaan["exe_vb6"], list(argumen["menu"]))
 
 
 def operasi_daftar_dialog(_argumen, keadaan):
@@ -168,6 +174,7 @@ DAFTAR_OPERASI = {
     "klik": operasi_klik,
     "isi_teks": operasi_isi_teks,
     "kirim_tombol": operasi_kirim_tombol,
+    "menu_ide": operasi_menu_ide,
     "daftar_dialog": operasi_daftar_dialog,
     "jawab_dialog": operasi_jawab_dialog,
     "tangkap_jendela": operasi_tangkap_jendela,
@@ -177,9 +184,10 @@ DAFTAR_OPERASI = {
 }
 
 
-# Operasi yang mengirim input fisik: ditolak selama kotak izin terbuka (agar tidak ada tombol nyasar).
+# Operasi keyboard/fisik/menu: ditolak selama kotak izin terbuka (agar tidak ada tombol nyasar atau fokus
+# berpindah dari kotak izin).
 def _input_fisik(nama, argumen):
-    return nama == "kirim_tombol" or (nama == "klik" and argumen.get("fisik"))
+    return nama in ("kirim_tombol", "menu_ide") or (nama == "klik" and argumen.get("fisik"))
 
 
 def layani_permintaan(permintaan, token_sesi, keadaan):

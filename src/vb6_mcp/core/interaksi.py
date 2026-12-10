@@ -1,7 +1,11 @@
 """Interaksi UI & keyboard ke jendela VB6 (spesifikasi §6 P1 no. 3). Dijalankan di broker (Admin).
 
-Urutan cara (spesifikasi §2): pesan HWND dulu (tidak merebut kursor/fokus pengguna);
-klik fisik / keyboard fisik hanya bila perlu, dengan pagar:
+Urutan cara (spesifikasi §2; keputusan "1 ya 2 hanya saat mengetik/mengklik" 10-12-2026):
+1. PESAN ke HWND: klik (BM_CLICK/WM_LBUTTON*) dan KEYBOARD SENDIRI MCP (WM_KEYDOWN/WM_CHAR; Shift/Ctrl/Alt
+   dipasang lewat AttachThreadInput + SetKeyboardState di thread VB6). Fokus & kursor pengguna tidak disentuh
+   (terbukti spike lanjutan 34), jadi tidak menunggu pengguna diam;
+2. perintah MENU IDE lewat UI Automation, lalu fokus dikembalikan ke jendela pengguna (IDE di depan ±0,3 dtk);
+3. klik fisik / keyboard fisik hanya sebagai cadangan, dengan pagar:
 - C7: hanya saat pengguna diam (tidak menyentuh mouse/keyboard ±1,5 detik), jendela sasaran
   dipastikan aktif sebelum input dikirim, posisi kursor & jendela pengguna dikembalikan;
 - C5: tombol/aksi data (Simpan/Hapus/Ubah/Posting/Save/Delete/Update, daftar bisa diatur)
@@ -19,7 +23,7 @@ import win32api
 import win32con
 import win32gui
 
-from vb6_mcp.core import jendela
+from vb6_mcp.core import jendela, kursor_bayangan
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 
@@ -30,6 +34,17 @@ class LASTINPUTINFO(ctypes.Structure):
 
 DIAM_MIN_DETIK = 1.5
 PANJANG_TOMBOL_MAKS = 200
+JEDA_PENGUBAH = 0.3       # detik: beri VB6 waktu memproses tombol berpengubah sebelum status Shift/Ctrl dipulihkan
+VK_PENGUBAH = {win32con.VK_SHIFT: (win32con.VK_SHIFT, win32con.VK_LSHIFT),
+               win32con.VK_CONTROL: (win32con.VK_CONTROL, win32con.VK_LCONTROL),
+               win32con.VK_MENU: (win32con.VK_MENU, win32con.VK_LMENU)}
+PENGUBAH_UTAMA = {  # tombol pengubah apa pun -> VK_SHIFT / VK_CONTROL / VK_MENU
+    win32con.VK_SHIFT: win32con.VK_SHIFT, win32con.VK_LSHIFT: win32con.VK_SHIFT, win32con.VK_RSHIFT: win32con.VK_SHIFT,
+    win32con.VK_CONTROL: win32con.VK_CONTROL, win32con.VK_LCONTROL: win32con.VK_CONTROL,
+    win32con.VK_RCONTROL: win32con.VK_CONTROL,
+    win32con.VK_MENU: win32con.VK_MENU, win32con.VK_LMENU: win32con.VK_MENU, win32con.VK_RMENU: win32con.VK_MENU,
+}
+SEMUA_VK_PENGUBAH = set(PENGUBAH_UTAMA)
 BATAS_SETTEXT_MILIDETIK = 2000
 
 # Kelas kontrol yang menerima teks (VB6 desain/IDE: Thunder*, hasil compile: ThunderRT6*)
@@ -199,6 +214,7 @@ def klik(hwnd, exe_vb6, keamanan, x=None, y=None, fisik=False, izin_pengguna=Fal
     if not (0 <= rel_x < lebar and 0 <= rel_y < tinggi):
         raise AksiDitolak(f"Titik ({rel_x},{rel_y}) di luar kontrol ({lebar}x{tinggi}).")
 
+    kursor_bayangan.tunjuk_kontrol(hwnd, "klik fisik" if fisik else "klik", rel_x, rel_y)
     if fisik:
         pastikan_pengguna_diam()
         posisi_awal = win32api.GetCursorPos()
@@ -249,12 +265,99 @@ def isi_teks(hwnd, exe_vb6, teks):
         terbaca is not None and terbaca.endswith("…") and teks.startswith(terbaca[:-1]))}
 
 
-def kirim_tombol(hwnd, exe_vb6, keamanan, tombol, izin_pengguna=False):
+def rencana_pesan(tombol):
+    """Sintaks tombol pywinauto ({F5}, ^o, +{F7}, {HOME}, teks biasa) -> daftar pesan keyboard.
+
+    [{"jenis": "tombol", "vk", "scan", "ext", "pengubah": [VK_SHIFT/VK_CONTROL/VK_MENU]}
+     | {"jenis": "huruf", "huruf": "a"}]. Shift/Ctrl/Alt bukan pesan sendiri: dipasang sebagai status.
+    """
+    from pywinauto.keyboard import KeyAction, parse_keys
+
+    rencana, ditahan = [], []
+    for aksi in parse_keys(tombol, with_spaces=True, with_tabs=True, with_newlines=True):
+        vk, scan, bendera = aksi._get_key_info()
+        if vk in SEMUA_VK_PENGUBAH:
+            utama = PENGUBAH_UTAMA[vk]
+
+            if aksi.down and utama not in ditahan:
+                ditahan.append(utama)
+            if aksi.up and not aksi.down and utama in ditahan:
+                ditahan.remove(utama)
+            continue
+        if type(aksi) is KeyAction and vk == 0 and not ditahan:
+            rencana.append({"jenis": "huruf", "huruf": aksi.key})
+            continue
+        if vk == 0:  # huruf unicode bersama Ctrl/Alt: pakai kode tombolnya
+            vk = win32api.VkKeyScan(aksi.key) & 0xFF
+            scan = win32api.MapVirtualKey(vk, 0)
+        rencana.append({"jenis": "tombol", "vk": vk, "scan": scan, "ext": bool(bendera & 1),
+                        "pengubah": list(ditahan)})
+    return rencana
+
+
+def _kirim_rencana(hwnd, rencana):
+    """Kirim rencana sebagai PESAN ke `hwnd`. Status pengubah dipasang di antrean input thread VB6
+    (AttachThreadInput), lalu dipulihkan. Tidak menyentuh fokus, jendela depan, atau kursor."""
+    import win32process
+
+    thread_vb6 = win32process.GetWindowThreadProcessId(hwnd)[0]
+    thread_kita = win32api.GetCurrentThreadId()
+    tersambung = bool(user32.AttachThreadInput(thread_kita, thread_vb6, True))
+    asli = None
+    try:
+        keadaan = (ctypes.c_ubyte * 256)()
+        if tersambung and user32.GetKeyboardState(keadaan):
+            asli = bytes(keadaan)
+        pengubah_kini = None
+        for p in rencana:
+            if p["jenis"] == "huruf":
+                if pengubah_kini and asli is not None:  # lepas pengubah sebelum huruf biasa
+                    user32.SetKeyboardState((ctypes.c_ubyte * 256).from_buffer_copy(asli))
+                    pengubah_kini = None
+                    time.sleep(JEDA_PENGUBAH)
+                win32gui.PostMessage(hwnd, win32con.WM_CHAR, ord(p["huruf"]), 1)
+                time.sleep(0.01)
+                continue
+            pengubah = tuple(p["pengubah"])
+            if pengubah != (pengubah_kini or ()):
+                if not tersambung or asli is None:
+                    if pengubah:
+                        raise AksiDitolak("Status Shift/Ctrl/Alt tidak bisa dipasang ke VB6 (AttachThreadInput gagal).")
+                else:
+                    baru = (ctypes.c_ubyte * 256).from_buffer_copy(asli)
+                    for k in SEMUA_VK_PENGUBAH:
+                        baru[k] = 0
+                    for k in pengubah:
+                        for vk in VK_PENGUBAH[k]:
+                            baru[vk] = 0x80
+                    user32.SetKeyboardState(baru)
+                pengubah_kini = pengubah
+            alt = win32con.VK_MENU in pengubah
+            turun, naik = (win32con.WM_SYSKEYDOWN, win32con.WM_SYSKEYUP) if alt else (win32con.WM_KEYDOWN, win32con.WM_KEYUP)
+            dasar = 1 | ((p["scan"] & 0xFF) << 16) | ((1 << 24) if p["ext"] else 0) | ((1 << 29) if alt else 0)
+            win32gui.PostMessage(hwnd, turun, p["vk"], dasar)
+            win32gui.PostMessage(hwnd, naik, p["vk"], dasar | 0xC0000000)
+            time.sleep(JEDA_PENGUBAH if pengubah else 0.02)
+        if pengubah_kini:
+            time.sleep(JEDA_PENGUBAH)
+    finally:
+        if asli is not None:
+            user32.SetKeyboardState((ctypes.c_ubyte * 256).from_buffer_copy(asli))
+        if tersambung:
+            user32.AttachThreadInput(thread_kita, thread_vb6, False)
+
+
+def kirim_tombol(hwnd, exe_vb6, keamanan, tombol, izin_pengguna=False, cara="pesan"):
     """Mengirim tombol keyboard (sintaks pywinauto: {F5}, {F8}, ^{BREAK}, {TAB}, {ENTER}, {ESC}, teks biasa).
 
-    Butuh fokus, jadi termasuk input fisik: pagar C7 berlaku. Bila sasaran tombol data dan
-    tombolnya Enter/Spasi saat aplikasi berjalan, C5 berlaku.
+    cara="pesan" (bawaan): KEYBOARD SENDIRI MCP, tombol dikirim sebagai pesan ke `hwnd`; fokus pengguna tidak
+    diambil, jadi tidak menunggu pengguna diam. Pesan tidak membawa jendela ke depan: perintah yang butuh
+    jendela aktif mungkin tidak terjadi -> pemanggil memeriksa hasilnya, lalu boleh mencoba cara="fisik".
+    cara="fisik": keyboard sungguhan (cadangan, C7: hanya saat pengguna diam; jendela pengguna dikembalikan).
+    C5 berlaku untuk keduanya (Enter/Alt+huruf/Spasi pada tombol data saat aplikasi berjalan).
     """
+    if cara not in ("pesan", "fisik"):
+        raise AksiDitolak("cara harus 'pesan' atau 'fisik'.")
     jendela.pastikan_sasaran(hwnd, exe_vb6)
     pastikan_bisa_dipakai(hwnd)
     tombol = str(tombol)
@@ -268,7 +371,17 @@ def kirim_tombol(hwnd, exe_vb6, keamanan, tombol, izin_pengguna=False):
         # Spasi pada tombol data yang sedang fokus = menekan tombol itu
         pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna)
 
+    if cara == "pesan":
+        try:
+            rencana = rencana_pesan(tombol)
+        except Exception as galat:
+            raise AksiDitolak(f"Sintaks tombol tidak dikenal: {galat}")
+        kursor_bayangan.tunjuk_kontrol(hwnd, tombol)
+        _kirim_rencana(hwnd, rencana)
+        return {"cara": "pesan", "tombol": tombol, "jumlah_pesan": len(rencana)}
+
     pastikan_pengguna_diam()
+    kursor_bayangan.tunjuk_kontrol(hwnd, f"keyboard fisik {tombol}")
     sebelumnya = win32gui.GetForegroundWindow()
     jadikan_aktif(hwnd)
     if akar(hwnd) != hwnd:
@@ -282,4 +395,82 @@ def kirim_tombol(hwnd, exe_vb6, keamanan, tombol, izin_pengguna=False):
     send_keys(tombol, pause=0.02, with_spaces=True, with_tabs=True, with_newlines=True)
     time.sleep(0.1)
     kembalikan_jendela_pengguna(sebelumnya, exe_vb6)
-    return {"cara": "keyboard", "tombol": tombol}
+    return {"cara": "fisik", "tombol": tombol}
+
+
+def _kembalikan_depan(sebelumnya):
+    """Kembalikan jendela pengguna ke depan dari proses yang BUKAN jendela depan: tumpangkan antrean input
+    ke thread jendela depan sebentar (cara biasa ditolak Windows). Terbukti spike lanjutan 34 (±0,3 dtk)."""
+    import win32process
+
+    fg = win32gui.GetForegroundWindow()
+    if not sebelumnya or fg == sebelumnya or not win32gui.IsWindow(sebelumnya):
+        return True
+    t_fg = win32process.GetWindowThreadProcessId(fg)[0]
+    t_kita = win32api.GetCurrentThreadId()
+    user32.AttachThreadInput(t_kita, t_fg, True)
+    try:
+        user32.SetForegroundWindow(sebelumnya)
+    finally:
+        user32.AttachThreadInput(t_kita, t_fg, False)
+    return win32gui.GetForegroundWindow() == sebelumnya
+
+
+def jalankan_menu(hwnd_ide, exe_vb6, jalur):
+    """Cadangan keyboard-pesan: jalankan perintah menu IDE (mis. ["File", "Open Project"]) lewat UI Automation
+    langsung pada sub-item (menu tidak dibuka), lalu kembalikan jendela pengguna ke depan.
+
+    Hanya untuk IDE dalam keadaan design dan menu yang ada di DAFTAR_MENU_IDE (tidak ada Save/Make di sini)."""
+    jalur = [str(j) for j in jalur]
+    if tuple(j.lower() for j in jalur) not in DAFTAR_MENU_IDE:
+        raise AksiDitolak(f"Menu {' > '.join(jalur)} tidak diizinkan. Yang boleh: "
+                          + "; ".join(" > ".join(m) for m in sorted(DAFTAR_MENU_IDE)))
+    jendela.pastikan_sasaran(hwnd_ide, exe_vb6)
+    if win32gui.GetClassName(hwnd_ide) != jendela.KELAS_IDE_VB6:
+        raise AksiDitolak("Sasaran menu harus jendela utama IDE VB6.")
+    pastikan_bisa_dipakai(hwnd_ide)
+    if status_ide_proses(jendela.pid_jendela(hwnd_ide)) != "design":
+        raise AksiDitolak("Menu IDE hanya dijalankan saat IDE design.")
+
+    from pywinauto import Application
+    from pywinauto.uia_defines import get_elem_interface
+
+    utama = Application(backend="uia").connect(handle=hwnd_ide).window(handle=hwnd_ide)
+    antre, bar = [(utama, 0)], None
+    while antre and bar is None:
+        el, dalam = antre.pop(0)
+        for c in el.children():
+            if c.element_info.control_type == "MenuBar":
+                bar = c
+                break
+            if dalam < 3 and c.element_info.control_type in ("Pane", "ToolBar", "Window", "Group", "Custom"):
+                antre.append((c, dalam + 1))
+    if bar is None:
+        raise AksiDitolak("Menu IDE tidak terbaca lewat UI Automation.")
+    item = bar
+    for nama in jalur:
+        cocok = [c for c in item.children() if c.window_text().replace("&", "").lower() == nama.lower()]
+        if not cocok:
+            raise AksiDitolak(f"Menu '{nama}' tidak ditemukan.")
+        item = cocok[0]
+
+    sebelumnya = win32gui.GetForegroundWindow()
+    kursor_bayangan.tunjuk_kontrol(hwnd_ide, " > ".join(jalur), x=60, y=10)
+    get_elem_interface(item.element_info.element, "Invoke").Invoke()
+    dikembalikan = None
+    if not jendela.jendela_milik_vb6(sebelumnya, exe_vb6):
+        time.sleep(0.05)
+        dikembalikan = _kembalikan_depan(sebelumnya)
+    return {"cara": "menu", "menu": " > ".join(jalur), "fokus_dikembalikan": dikembalikan}
+
+
+# Menu IDE yang boleh dijalankan lewat jalankan_menu (tidak menyimpan, tidak meng-compile, tidak mengubah data)
+DAFTAR_MENU_IDE = {
+    ("file", "open project"),
+    ("view", "code"),
+    ("view", "object"),
+    ("view", "project explorer"),
+    ("run", "start"),
+    ("run", "end"),
+    ("run", "break"),
+}

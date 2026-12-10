@@ -49,9 +49,15 @@ def set_text(hwnd, teks):
     return minta_broker("isi_teks", {"hwnd": int(hwnd), "teks": str(teks)})
 
 
-def keys(hwnd, tombol):
-    """Kirim tombol keyboard ke jendela VB6 lewat broker (pagar C5/C7 di broker)."""
-    return minta_broker("kirim_tombol", {"hwnd": int(hwnd), "tombol": str(tombol)})
+def keys(hwnd, tombol, cara="pesan"):
+    """Kirim tombol keyboard ke jendela VB6 lewat broker. cara "pesan" (keyboard sendiri MCP, tanpa fokus)
+    atau "fisik" (cadangan, C7). Pagar C5 di broker."""
+    return minta_broker("kirim_tombol", {"hwnd": int(hwnd), "tombol": str(tombol), "cara": str(cara)})
+
+
+def menu_ide(hwnd_ide, menu):
+    """Perintah menu IDE (mis. ["File", "Open Project"]) lewat UI Automation; fokus pengguna dikembalikan."""
+    return minta_broker("menu_ide", {"hwnd": int(hwnd_ide), "menu": [str(m) for m in menu]})
 
 
 def dialogs():

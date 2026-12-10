@@ -109,6 +109,7 @@ Dokumen spesifikasi teknis dan operasional khusus untuk membangun, mengonfiguras
   - sebelum klik koordinat (`pyautogui`), MCP memastikan pengguna sedang tidak memakai mouse/keyboard (mis. `GetLastInputInfo`, diam ±1–2 detik) dan jendela sasaran benar;
   - bila pengguna aktif: tunda atau batalkan;
   - posisi kursor dikembalikan sesudahnya.
+  - *(10-12-2026, "1 ya 2 hanya saat mengetik/mengklik")* **Keyboard sendiri MCP**: tombol dikirim broker sebagai PESAN ke jendela VB6 (`WM_KEYDOWN`/`WM_CHAR`, Shift/Ctrl/Alt lewat `AttachThreadInput`+`SetKeyboardState`); fokus, jendela depan, dan kursor pengguna tidak disentuh, jadi C7 (menunggu pengguna diam) **tidak** berlaku untuk cara ini. Urutan: pesan → menu IDE lewat UI Automation + fokus dikembalikan (`vb6_ide_menu`, daftar menu tetap tanpa Save/Make) → fisik (C7). **Kursor bayangan AI** (tanda tembus klik, hilang 2 dtk) tampil saat MCP mengetik/mengklik di VB6.
 - **C8 Interupsi:** setiap tool pendek dan atomik (target ≤15 detik) serta menghormati pembatalan MCP. Rangkaian panjang dipecah menjadi banyak panggilan, sehingga interupsi jatuh di antara panggilan dan kondisi terakhir bisa dibaca ulang dari status IDE.
 - **C9 Hak akses** *(diperbarui 06-12-2026, rancangan `docs/RANCANGAN_C9_HELPER_ADMIN.md` disetujui)*:
   - Di komputer pengembangan, VB6 **terbukti hanya berfungsi sebagai Admin**. Harness AI tetap pengguna biasa.

@@ -1,0 +1,134 @@
+"""Uji lanjutan 35: keyboard sendiri MCP (tombol sebagai pesan) + menu cadangan + kursor bayangan.
+
+A (tanpa VB6/broker):  python uji_keyboard_pesan.py
+B (--nyata): broker TERPASANG ULANG (kode_terbaru), IDE ProyekTes design, tidak diminimize. Jendela depan saat
+   uji dimulai (mis. terminal) dianggap jendela pengguna: setiap aksi pesan TIDAK boleh memindahkan fokusnya,
+   menu cadangan harus mengembalikannya. ProyekTes sempat dijalankan (F5) lalu ditutup (Alt+F4 sebagai pesan).
+"""
+import inspect
+import sys
+import time
+
+sys.path.insert(0, r"C:\MCPVB6\src")
+import win32api  # noqa: E402
+import win32con  # noqa: E402
+import win32gui  # noqa: E402
+
+from vb6_mcp import server  # noqa: E402
+from vb6_mcp.core import interaksi, kursor_bayangan  # noqa: E402
+from vb6_mcp.tools import inspeksi, muat_ulang, navigasi  # noqa: E402
+
+TES_FRM = r"C:\MCPVB6\tes\proyek_vb6\FormTes.frm"
+TES_VBP = r"C:\MCPVB6\tes\proyek_vb6\ProyekTes.vbp"
+hasil = []
+
+
+def cek(nama, syarat, info=""):
+    hasil.append(bool(syarat))
+    print(("LULUS " if syarat else "GAGAL ") + nama + (f"  [{info}]" if info != "" else ""), flush=True)
+
+
+def ringkas(rencana):
+    return [(p.get("vk"), p.get("huruf"), p.get("pengubah")) for p in rencana]
+
+
+def bagian_a():
+    nama_tool = {t.name for t in server.server._tool_manager.list_tools()}
+    cek("A1 tool vb6_ide_menu terdaftar", "vb6_ide_menu" in nama_tool)
+    cek("A2 keys punya pilihan physical (bawaan pesan)",
+        inspect.signature(server.keys).parameters["physical"].default is False)
+    r = interaksi.rencana_pesan
+    cek("A3 ^o = O + Ctrl", ringkas(r("^o")) == [(79, None, [win32con.VK_CONTROL])], ringkas(r("^o")))
+    cek("A4 +{F7} = F7 + Shift", ringkas(r("+{F7}")) == [(118, None, [win32con.VK_SHIFT])])
+    cek("A5 %{F4} = F4 + Alt", ringkas(r("%{F4}")) == [(115, None, [win32con.VK_MENU])])
+    cek("A6 teks biasa = WM_CHAR per huruf", ringkas(r("ab C")) == [(None, "a", None), (None, "b", None),
+                                                                    (None, " ", None), (None, "C", None)])
+    cek("A7 {HOME} tombol extended", r("{HOME}")[0]["ext"] is True and r("{HOME}")[0]["pengubah"] == [])
+    cek("A8 ^+{F7}x: dua pengubah lalu huruf tanpa pengubah",
+        ringkas(r("^+{F7}x")) == [(118, None, [win32con.VK_CONTROL, win32con.VK_SHIFT]), (None, "x", None)])
+    cek("A9 menu cadangan tanpa Save/Make", not any("save" in " ".join(m) or "make" in " ".join(m)
+                                                    for m in interaksi.DAFTAR_MENU_IDE))
+    try:
+        interaksi.jalankan_menu(0, "VB6.EXE", ["File", "Save Project"])
+        cek("A10 menu di luar daftar ditolak", False)
+    except interaksi.AksiDitolak as g:
+        cek("A10 menu di luar daftar ditolak", "tidak diizinkan" in str(g))
+    try:
+        interaksi.kirim_tombol(0, "VB6.EXE", {}, "{F5}", cara="lain")
+        cek("A11 cara salah ditolak", False)
+    except interaksi.AksiDitolak:
+        cek("A11 cara salah ditolak", True)
+    fg, kur = win32gui.GetForegroundWindow(), win32api.GetCursorPos()
+    tampil = kursor_bayangan.tunjuk(600, 300, "uji")
+    time.sleep(0.4)
+    h = kursor_bayangan._hwnd
+    terlihat = bool(h and win32gui.IsWindowVisible(h))
+    ex = win32gui.GetWindowLong(h, win32con.GWL_EXSTYLE) if h else 0
+    cek("A12 kursor bayangan tampil, tembus klik, tidak aktif", tampil and terlihat
+        and ex & win32con.WS_EX_TRANSPARENT and ex & 0x08000000 and win32gui.WindowFromPoint((605, 305)) != h)
+    cek("A13 fokus & kursor pengguna tetap", win32gui.GetForegroundWindow() == fg and win32api.GetCursorPos() == kur)
+    time.sleep(2.2)
+    cek("A14 kursor bayangan hilang sendiri", not win32gui.IsWindowVisible(h))
+
+
+def bagian_b():
+    pengguna = win32gui.GetForegroundWindow()
+    print(f"jendela pengguna: {win32gui.GetWindowText(pengguna)[:50]!r}")
+    tetap = lambda: win32gui.GetForegroundWindow() == pengguna  # noqa: E731
+
+    ide = [i for i in inspeksi.vb6_windows()["hasil"]["ide"] if i.get("project") == "ProyekTes"]
+    if not ide or ide[0]["status"] != "design" or ide[0].get("diminimize"):
+        cek("B0 IDE ProyekTes design & tidak diminimize", False, ide)
+        return
+    hwnd = ide[0]["hwnd"]
+    judul = lambda: win32gui.GetWindowText(hwnd)  # noqa: E731
+
+    def tunggu(syarat, batas=3.0):
+        akhir = time.monotonic() + batas
+        while time.monotonic() < akhir:
+            if syarat():
+                return True
+            time.sleep(0.2)
+        return False
+
+    j = inspeksi.keys(hwnd, "+{F7}")
+    cek("B1 Shift+F7 (pesan) -> desain", j["ok"] and j["hasil"]["cara"] == "pesan"
+        and tunggu(lambda: judul().endswith("(Form)]")), judul()[-20:])
+    cek("B2 fokus pengguna tetap", tetap())
+    j = inspeksi.keys(hwnd, "{F7}")
+    cek("B3 F7 (pesan) -> kode", j["ok"] and tunggu(lambda: judul().endswith("(Code)]")), judul()[-20:])
+    cek("B4 fokus pengguna tetap", tetap())
+
+    r = navigasi.vb6_open_designer(TES_FRM, "desain")
+    cek("B5 vb6_open_designer lewat pesan (bukan menu/fisik)", r["ok"] and "lewat" not in str(r["hasil"]), r)
+    cek("B6 fokus pengguna tetap", tetap())
+
+    m = inspeksi.menu_ide(hwnd, ["View", "Code"])
+    cek("B7 menu cadangan View > Code", m["ok"] and tunggu(lambda: judul().endswith("(Code)]")), m)
+    time.sleep(0.3)
+    cek("B8 menu cadangan mengembalikan fokus pengguna", tetap() and m["ok"] and m["hasil"]["fokus_dikembalikan"])
+    cek("B9 menu Save ditolak", not inspeksi.menu_ide(hwnd, ["File", "Save Project"])["ok"])
+
+    j = inspeksi.keys(hwnd, "{F5}")
+    jalan = j["ok"] and tunggu(lambda: "[run]" in judul(), 5)
+    cek("B10 F5 (pesan) -> run", jalan, j)
+    time.sleep(1.0)
+    cek("B11 fokus pengguna tetap saat aplikasi berjalan", tetap())
+    form = [w["hwnd"] for w in inspeksi.vb6_windows()["hasil"]["jendela"] if w.get("teks") == "MCP Form Tes"]
+    if form:
+        inspeksi.keys(form[0], "%{F4}")
+    cek("B12 Alt+F4 (pesan) ke form -> design", bool(form) and tunggu(lambda: "[design]" in judul(), 5), judul()[-30:])
+    cek("B13 fokus pengguna tetap", tetap())
+
+    lap = muat_ulang.muat_ulang(TES_VBP, "ProyekTes")
+    cek("B14 vb6_reload_project: Open Project lewat pesan", lap.get("cara_buka") == "pesan",
+        {k: lap.get(k) for k in ("cara_buka", "dimuat_ulang", "alasan")})
+    cek("B15 fokus pengguna tetap sesudah muat ulang", tetap())
+    cek("B16 tidak ada dialog tertinggal", not muat_ulang.dialog_milik(ide[0]["pid"]))
+
+
+if __name__ == "__main__":
+    bagian_a()
+    if "--nyata" in sys.argv:
+        bagian_b()
+    print(f"\n{sum(hasil)}/{len(hasil)} lulus")

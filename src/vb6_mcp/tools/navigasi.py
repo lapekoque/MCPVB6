@@ -5,10 +5,11 @@
   file besar tidak perlu dibaca utuh). Hash dicatat sama seperti vb6_read_file, jadi vb6_edit_file
   boleh langsung dipakai sesudahnya.
 
-Cara membuka jendela (terbukti di SystemAdministration, lanjutan 27): keys ke pohon Project Explorer
-(SysTreeView32 di jendela kelas PROJECT): {HOME}{VK_MULTIPLY} (buka semua cabang), ketik nama
-komponen (pencarian ketik TreeView), lalu Shift+F7 (View Object) atau F7 (View Code).
-Hanya keyboard ke IDE design yang tidak diminimize & tanpa dialog; C7 dijaga broker.
+Cara membuka jendela: pilih komponen di pohon Project Explorer (SysTreeView32 di jendela kelas PROJECT):
+{HOME}{VK_MULTIPLY} (buka semua cabang), ketik nama komponen (pencarian ketik TreeView); lalu Shift+F7
+(View Object) / F7 (View Code) ke jendela utama IDE. Sejak lanjutan 35 semuanya KEYBOARD SENDIRI MCP
+(tombol sebagai pesan, fokus pengguna tidak diambil); bila jendela tidak muncul: menu View lewat UI
+Automation (fokus dikembalikan), lalu keyboard fisik (C7) sebagai cadangan terakhir.
 Dipanggil dari: server.py, tools/muat_ulang.py.
 """
 
@@ -39,10 +40,10 @@ class NavigasiGagal(Exception):
 
 
 # ---------------------------------------------------------------- jendela IDE
-def _keys_sabar(hwnd, tombol):
+def _keys_sabar(hwnd, tombol, cara="pesan"):
     galat = None
     for _ in range(COBA_KEYS):
-        jawaban = inspeksi.keys(hwnd, tombol)
+        jawaban = inspeksi.keys(hwnd, tombol, cara)
         if jawaban["ok"]:
             return
         galat = jawaban["galat"]
@@ -76,29 +77,53 @@ def _pohon_project(hwnd_ide):
     return pohon[0]["hwnd"] if pohon else None
 
 
+def _tunggu_jendela(ide, nama_project, komponen, jenis, batas_detik):
+    batas = time.monotonic() + batas_detik
+    while time.monotonic() < batas:
+        time.sleep(0.3)
+        if (komponen.lower(), jenis) in [(k.lower(), j) for k, j in jendela_terbuka(ide["hwnd"], nama_project)]:
+            return True
+    return False
+
+
+def _pilih_di_pohon(ide, komponen, cara):
+    pohon = _pohon_project(ide["hwnd"])
+    if pohon is None:  # Project Explorer ditutup pengguna: buka dengan Ctrl+R (atau menu View)
+        _keys_sabar(ide["hwnd"], "^r", cara)
+        time.sleep(0.5)
+        pohon = _pohon_project(ide["hwnd"])
+        if pohon is None and cara == "pesan":
+            inspeksi.menu_ide(ide["hwnd"], ["View", "Project Explorer"])
+            time.sleep(0.5)
+            pohon = _pohon_project(ide["hwnd"])
+        if pohon is None:
+            raise NavigasiGagal("Jendela Project Explorer tidak ditemukan (Ctrl+R tidak memunculkannya).")
+    _keys_sabar(pohon, "{HOME}{VK_MULTIPLY}", cara)
+    _keys_sabar(pohon, komponen, cara)
+    return pohon
+
+
 def buka_jendela(ide, nama_project, komponen, jenis):
     """Buka jendela desain (jenis Form/UserControl/...) atau kode (jenis 'Code') di IDE `ide`.
 
-    Mengembalikan judul jendela yang terbuka. Raise NavigasiGagal bila tidak bisa.
+    Urutan cara: tombol-pesan (tanpa fokus) -> menu View lewat UI Automation (fokus dikembalikan)
+    -> keyboard fisik (C7). Mengembalikan judul jendela yang terbuka. Raise NavigasiGagal bila tidak bisa.
     """
-    pohon = _pohon_project(ide["hwnd"])
-    if pohon is None:  # Project Explorer ditutup pengguna: buka dengan Ctrl+R
-        _keys_sabar(ide["hwnd"], "^r")
-        time.sleep(0.5)
-        pohon = _pohon_project(ide["hwnd"])
-        if pohon is None:
-            raise NavigasiGagal("Jendela Project Explorer tidak ditemukan (Ctrl+R tidak memunculkannya).")
-    _keys_sabar(pohon, "{HOME}{VK_MULTIPLY}")
-    _keys_sabar(pohon, komponen)
-    _keys_sabar(pohon, "{F7}" if jenis == "Code" else "+{F7}")
-    batas = time.monotonic() + TUNGGU_JENDELA
-    while time.monotonic() < batas:
-        time.sleep(0.4)
-        if (komponen.lower(), jenis) in [(k.lower(), j) for k, j in jendela_terbuka(ide["hwnd"], nama_project)]:
-            return f"{nama_project} - {komponen} ({jenis})"
+    judul = f"{nama_project} - {komponen} ({jenis})"
+    tombol = "{F7}" if jenis == "Code" else "+{F7}"
+    _pilih_di_pohon(ide, komponen, "pesan")
+    _keys_sabar(ide["hwnd"], tombol, "pesan")
+    if _tunggu_jendela(ide, nama_project, komponen, jenis, 1.5):
+        return judul
+    menu = inspeksi.menu_ide(ide["hwnd"], ["View", "Code" if jenis == "Code" else "Object"])
+    if menu["ok"] and _tunggu_jendela(ide, nama_project, komponen, jenis, 1.5):
+        return judul + " (lewat menu)"
+    pohon = _pilih_di_pohon(ide, komponen, "fisik")
+    _keys_sabar(pohon, tombol, "fisik")
+    if _tunggu_jendela(ide, nama_project, komponen, jenis, TUNGGU_JENDELA):
+        return judul + " (lewat keyboard fisik)"
     raise NavigasiGagal(f"Jendela '{komponen} ({jenis})' tidak muncul. Mungkin nama komponen tidak ditemukan "
                         "di Project Explorer; periksa dengan capture_window.")
-
 
 def _komponen_dari_file(berkas_vb6):
     cocok = POLA_VB_NAME.search(io_vb6.dekode(io_vb6.baca_byte(berkas_vb6)))

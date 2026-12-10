@@ -63,12 +63,23 @@ def set_text(hwnd: int, text: str) -> dict:
 
 
 @server.tool()
-def keys(hwnd: int, keys: str) -> dict:
-    """Kirim tombol keyboard ke jendela VB6 (sintaks pywinauto): {F5} jalankan, {F8} langkah,
-    ^{BREAK} Ctrl+Break, {TAB}, {ENTER}, {ESC}, %{F4} Alt+F4, atau teks biasa. Jendela sasaran
-    diaktifkan dulu; hanya saat pengguna diam (C7); jendela pengguna dikembalikan sesudahnya.
-    Enter/Spasi ke tombol aksi data saat aplikasi berjalan mengikuti pagar C5."""
-    return inspeksi.tunggu_izin(inspeksi.keys(hwnd, keys))
+def keys(hwnd: int, keys: str, physical: bool = False) -> dict:
+    """Kirim tombol keyboard ke jendela VB6 (sintaks pywinauto): {F5} jalankan, +{F7} desain, ^o Open
+    Project, {TAB}, {ENTER}, {ESC}, %{F4} Alt+F4, atau teks biasa.
+    Bawaan = KEYBOARD SENDIRI MCP: tombol dikirim sebagai pesan ke HWND sasaran; fokus, jendela depan, dan
+    kursor pengguna TIDAK disentuh (pengguna tetap bisa bekerja di jendela lain). Perintah IDE: kirim ke HWND
+    jendela utama IDE. Pesan tidak menjamin hasil: periksa hasilnya (vb6_windows/capture_window); bila tidak
+    terjadi, coba vb6_ide_menu atau physical=True (keyboard sungguhan, hanya saat pengguna diam, C7).
+    Enter/Spasi/Alt+huruf ke tombol aksi data saat aplikasi berjalan mengikuti pagar C5."""
+    return inspeksi.tunggu_izin(inspeksi.keys(hwnd, keys, "fisik" if physical else "pesan"))
+
+
+@server.tool()
+def vb6_ide_menu(hwnd: int, menu: list[str]) -> dict:
+    """Cadangan bila keys (pesan) tidak berhasil: jalankan perintah menu IDE lewat UI Automation, lalu jendela
+    pengguna dikembalikan ke depan (IDE sempat di depan ±0,3 dtk). hwnd = jendela utama IDE (design).
+    Hanya: File>Open Project, View>Code, View>Object, View>Project Explorer, Run>Start, Run>End, Run>Break."""
+    return inspeksi.menu_ide(hwnd, menu)
 
 
 @server.tool()

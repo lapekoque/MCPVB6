@@ -42,13 +42,13 @@ Kebutuhan: Windows, VB6 (`C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB
 2. Di harness, jalankan tool `health_check`: harus `mode = pakai`, `elevasi_dicek_mcp = admin`, `kode_terbaru = true`. Bila `kode_terbaru = false`: tutup broker, jalankan lagi `pasang_broker.ps1` (Admin), nyalakan dari Start Menu.
 3. Buka project VB6 di IDE seperti biasa. Saat AI mengerjakan sebuah form, programmer tidak mengerjakan form yang sama (C1), dan **tidak menekan Save di IDE** sebelum AI memuat ulang project.
 
-## Tool (22)
+## Tool (23)
 
 | Kelompok | Tool |
 |---|---|
 | Lingkungan | `health_check` |
 | Inspeksi IDE | `vb6_windows`, `inspect_window`, `dialogs`, `capture_window` (C6: bawaan menyamarkan isian) |
-| Kendali | `click`, `set_text`, `keys`, `dialog_respond`, `permission_status` |
+| Kendali | `click`, `set_text`, `keys` (keyboard sendiri MCP), `vb6_ide_menu` (cadangan), `dialog_respond`, `permission_status` |
 | File VB6 | `vb6_read_file`, `vb6_procedures`, `vb6_check_encoding`, `vb6_edit_file`, `vb6_write_file`, `vb6_rollback` |
 | IDE & compile | `vb6_reload_project`, `vb6_open_designer`, `vb6_make`, `vb6_make_status` |
 | Lain | `twips_to_pixel`, `learned_rules` |
@@ -63,7 +63,7 @@ Uraian lengkap setiap tool ada di docstring `src/vb6_mcp/server.py` (itulah yang
 | Rollback | `vb6_rollback` manual; compile gagal karena galat kode → tulisan MCP sesudah compile berhasil terakhir dikembalikan otomatis (hanya bila file belum diubah orang lain) |
 | Compile | Hanya `Type=Exe` di folder terdaftar; yang di-compile **salinan** project; keluaran ke `C:\MCPVB6\uji\` |
 | Aksi data (C5) | Tombol Simpan/Hapus/Ubah/Posting/… saat aplikasi berjalan: ditolak bila `db_target_declared` ≠ `uji`; bila `uji`, **kotak izin milik broker** tampil di layar pengguna (bawaan Tolak, 60 dtk, jawaban < 1,5 dtk ditolak). AI tidak bisa menjawabnya (UIPI), izin yang dikirim pemanggil dibuang broker |
-| Input fisik (C7) | Klik/keys hanya saat pengguna diam; jendela pengguna dikembalikan |
+| Keyboard & kursor | **Keyboard sendiri MCP**: tombol dikirim sebagai pesan ke jendela VB6, sehingga fokus, jendela, dan kursor pengguna tidak disentuh (pengguna tetap bekerja di jendela lain). Cadangan: menu IDE lewat UI Automation lalu fokus dikembalikan (±0,3 dtk); terakhir input fisik, hanya saat pengguna diam (C7). **Kursor bayangan AI** (tanda oranye tembus klik) menunjukkan titik yang sedang diketik/diklik MCP |
 | Waktu (C8) | Setiap tool ≤ ±15 dtk; pekerjaan lama (compile, kotak izin) dilanjutkan dengan `*_status` |
 | Privasi (C6) | Jejak broker tanpa isi teks kontrol; screenshot bisa disamarkan; MCP tidak membuka database aplikasi |
 | Belajar (P3) | `aturan\learned_rules.json`: hanya aksi non-perusak (Cancel/No/Close, OK pada dialog satu tombol, klik fisik), aktif setelah 3x lolos; Yes/Save/aksi data tidak pernah menjadi aturan |
@@ -81,4 +81,5 @@ Skrip di `tes\skrip\` (menyalakan server MCP sendiri, tanpa harness). Daftar dan
 - IDE yang diminimize tidak dikendalikan; pengguna diminta memulihkannya.
 - Satu IDE per project; bila project sama terbuka di dua IDE, MCP tidak menebak.
 - Add-in VBIDE (edit dari dalam IDE) belum dibuat (ditunda).
+- Tombol sebagai pesan tidak menjamin setiap kontrol menanggapinya (kontrol yang membaca keyboard sungguhan); untuk itu tersedia `vb6_ide_menu` dan `keys physical=true`.
 - Folder `%LOCALAPPDATA%\vb6-mcp` (token, jejak, screenshot) milik pengguna; `pasang_broker.ps1` di repo harus ditinjau (`git status` bersih) sebelum dijalankan.
