@@ -1,0 +1,84 @@
+# vb6-mcp-bundle (MCP-VB6)
+
+Server **MCP** (Model Context Protocol) agar asisten AI (Claude Code, dll.) bisa membantu coding **Visual Basic 6** seperti programmer: membaca dan mengubah file project dengan aman, membuka ulang project di IDE, membuka jendela desain, compile, mengendalikan IDE/aplikasi yang diuji, dan membuat bukti (screenshot) — dengan pagar keamanan untuk data dan hak Admin.
+
+Versi: lihat `src/vb6_mcp/__init__.py`. Spesifikasi: `docs/SPESIFIKASI_MCP.md` (§8 berlaku). Riwayat: `docs/RIWAYAT_PERKEMBANGAN.md`.
+
+## Arsitektur singkat
+
+```
+Harness AI ──stdio──► vb6-mcp (pengguna biasa)          baca/tulis file VB6, backup, jurnal, aturan
+                          │ named pipe (ACL pengguna + token sesi, allowlist operasi)
+                          ▼
+                       vb6-broker (Admin, dinyalakan PENGGUNA)  kendali jendela VB6, dialog, screenshot,
+                          │                                     VB6.EXE /make, KOTAK IZIN aksi data
+                          ▼
+                       VB6 IDE (Admin) + aplikasi yang diuji
+```
+
+- VB6 di komputer pengembangan hanya berfungsi sebagai Admin, sedangkan harness AI berjalan sebagai pengguna biasa. Broker menjembatani tanpa memberi Admin kepada AI (`docs/RANCANGAN_C9_HELPER_ADMIN.md`).
+- **Mode pakai:** broker berjalan dari `C:\Program Files\vb6-mcp-bundle\` (Python + kode + config, hanya bisa diubah Admin), memeriksa `manifest.json` saat menyala dan menolak menyala bila ada file berubah/bertambah. **Mode kembangkan** (`mulai_broker.cmd`) hanya untuk menguji perubahan broker.
+
+## Pasang
+
+Kebutuhan: Windows, VB6 (`C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB6.EXE`), Python **3.12**.
+
+1. Folder repo di `C:\MCPVB6`. Buat venv dan pasang paket:
+   ```
+   py -3.12 -m venv C:\MCPVB6\.venv
+   C:\MCPVB6\.venv\Scripts\python.exe -m pip install -r C:\MCPVB6\requirements.txt
+   ```
+2. Pasang broker mode pakai — **dijalankan pengguna** di PowerShell *Run as administrator*, setelah memastikan `git status` bersih (isi skrip = yang sudah ditinjau):
+   ```
+   powershell -ExecutionPolicy Bypass -File C:\MCPVB6\pasang_broker.ps1
+   ```
+   Hasilnya: `C:\Program Files\vb6-mcp-bundle\` dan shortcut Start Menu **Broker VB6 (MCP)**.
+3. Daftarkan server ke harness. Claude Code membaca `.mcp.json` di repo (server `vb6-mcp` → `jalankan_mcp.py`).
+4. Folder project VB6 yang boleh dibaca/ditulis/di-compile ditetapkan di **kode**: `FOLDER_TERDAFTAR` di `src/vb6_mcp/core/penjaga.py` (bukan `projects` di `config.json`). Mengubahnya = mengubah `core\` → pasang ulang broker.
+
+## Pakai sehari-hari
+
+1. Start Menu → **Broker VB6 (MCP)** → Yes di UAC. Biarkan jendelanya terbuka (mati sendiri setelah menganggur 2 jam).
+2. Di harness, jalankan tool `health_check`: harus `mode = pakai`, `elevasi_dicek_mcp = admin`, `kode_terbaru = true`. Bila `kode_terbaru = false`: tutup broker, jalankan lagi `pasang_broker.ps1` (Admin), nyalakan dari Start Menu.
+3. Buka project VB6 di IDE seperti biasa. Saat AI mengerjakan sebuah form, programmer tidak mengerjakan form yang sama (C1), dan **tidak menekan Save di IDE** sebelum AI memuat ulang project.
+
+## Tool (22)
+
+| Kelompok | Tool |
+|---|---|
+| Lingkungan | `health_check` |
+| Inspeksi IDE | `vb6_windows`, `inspect_window`, `dialogs`, `capture_window` (C6: bawaan menyamarkan isian) |
+| Kendali | `click`, `set_text`, `keys`, `dialog_respond`, `permission_status` |
+| File VB6 | `vb6_read_file`, `vb6_procedures`, `vb6_check_encoding`, `vb6_edit_file`, `vb6_write_file`, `vb6_rollback` |
+| IDE & compile | `vb6_reload_project`, `vb6_open_designer`, `vb6_make`, `vb6_make_status` |
+| Lain | `twips_to_pixel`, `learned_rules` |
+
+Uraian lengkap setiap tool ada di docstring `src/vb6_mcp/server.py` (itulah yang dibaca AI).
+
+## Pagar keamanan (ringkas)
+
+| Pagar | Isi |
+|---|---|
+| File VB6 (C1–C3) | Diedit **hanya** lewat tool MCP; harus sudah dibaca dan belum berubah; kunci project, backup `.backup_mcp\` (20/file, 30 hari), jurnal hash; cp1252 + CRLF byte-aman; `.frx/.ctx/.res` tidak disentuh |
+| Rollback | `vb6_rollback` manual; compile gagal karena galat kode → tulisan MCP sesudah compile berhasil terakhir dikembalikan otomatis (hanya bila file belum diubah orang lain) |
+| Compile | Hanya `Type=Exe` di folder terdaftar; yang di-compile **salinan** project; keluaran ke `C:\MCPVB6\uji\` |
+| Aksi data (C5) | Tombol Simpan/Hapus/Ubah/Posting/… saat aplikasi berjalan: ditolak bila `db_target_declared` ≠ `uji`; bila `uji`, **kotak izin milik broker** tampil di layar pengguna (bawaan Tolak, 60 dtk, jawaban < 1,5 dtk ditolak). AI tidak bisa menjawabnya (UIPI), izin yang dikirim pemanggil dibuang broker |
+| Input fisik (C7) | Klik/keys hanya saat pengguna diam; jendela pengguna dikembalikan |
+| Waktu (C8) | Setiap tool ≤ ±15 dtk; pekerjaan lama (compile, kotak izin) dilanjutkan dengan `*_status` |
+| Privasi (C6) | Jejak broker tanpa isi teks kontrol; screenshot bisa disamarkan; MCP tidak membuka database aplikasi |
+| Belajar (P3) | `aturan\learned_rules.json`: hanya aksi non-perusak (Cancel/No/Close, OK pada dialog satu tombol, klik fisik), aktif setelah 3x lolos; Yes/Save/aksi data tidak pernah menjadi aturan |
+
+`db_target_declared` milik broker ada di `C:\Program Files\vb6-mcp-bundle\config.json` (disunting pengguna sebagai Admin, lalu broker dinyalakan ulang). Bawaan `belum`: semua aksi data ditolak.
+
+## Uji
+
+Skrip di `tes\skrip\` (menyalakan server MCP sendiri, tanpa harness). Daftar dan syarat tiap skrip: `CLAUDE.md` › *Cara melanjutkan* no. 3. Yang tanpa VB6: `uji_p2no1.py`, `uji_p2no2.py`, `uji_p2no3.py`, `uji_p2no4.py`, `uji_p2no7.py`, `uji_navigasi.py`, `uji_kotak_izin.py`, `uji_mode_pakai.py`, `uji_p3.py`.
+
+## Batasan yang diketahui
+
+- Konversi twips/pixel baru terbukti di skala layar 100%.
+- Sesi RDP yang di-minimize membuat GUI tidak tergambar; otomasi gagal (`health_check` melaporkan sesi RDP).
+- IDE yang diminimize tidak dikendalikan; pengguna diminta memulihkannya.
+- Satu IDE per project; bila project sama terbuka di dua IDE, MCP tidak menebak.
+- Add-in VBIDE (edit dari dalam IDE) belum dibuat (ditunda).
+- Folder `%LOCALAPPDATA%\vb6-mcp` (token, jejak, screenshot) milik pengguna; `pasang_broker.ps1` di repo harus ditinjau (`git status` bersih) sebelum dijalankan.

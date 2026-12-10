@@ -9,7 +9,7 @@ Dipanggil dari: server.py (tool MCP) dan jalankan_mcp.py --cek (uji dari termina
 import os
 
 from vb6_mcp import __version__
-from vb6_mcp.core import compat
+from vb6_mcp.core import compat, penjaga
 from vb6_mcp.core.konfigurasi import NAMA_PIPE_BROKER, baca_konfigurasi, folder_khusus, sidik_kode
 from vb6_mcp.core.pipa import GagalBroker, panggil_broker
 
@@ -185,7 +185,8 @@ def health_check():
         "layar": {**compat.baca_dpi_sistem(), "dpi_awareness": mode_dpi, "sesi_rdp": compat.sesi_rdp()},
         "konfigurasi": {
             "asal_exe_path": konfigurasi["_asal_exe_path"],
-            "jumlah_project_terdaftar": len(konfigurasi["projects"]),
+            # folder yang benar-benar dibatasi kode (core/penjaga.py), bukan "projects" di config.json
+        "folder_project_terdaftar": [str(f) for f in penjaga.FOLDER_TERDAFTAR],
         },
     }
     # Kunci paket ditampilkan dengan nama paket (bukan nama modul) agar mudah dibaca

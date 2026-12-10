@@ -9,8 +9,18 @@
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
-- **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → 5 README + rilis.
-- **Langkah berikutnya:** pengguna memasang ulang broker (sidik berubah, lanjutan 31); lalu no 5 README + rilis.
+- **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32). Push GitHub menunggu pengguna menyatakan beres.
+- **Langkah berikutnya:** pengguna memasang ulang broker (sidik berubah) + `uji_mode_pakai.py --terpasang`; pengguna memutuskan "beres" → push ke GitHub (`origin`).
+
+---
+
+## 10-12-2026 (lanjutan 32): README, versi 1.0.0
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:** "jalankan saranmu" (no 5 dari urutan sisa).
+- **Dikerjakan:** `README.md` (baru: arsitektur, pasang, pakai sehari-hari, 22 tool, pagar, uji, batasan). **Temuan:** `projects` di `config.json` tidak membatasi apa pun (folder terdaftar ada di `core/penjaga.py`), tetapi `health_check` melaporkan jumlahnya → kini `folder_project_terdaftar` dari `penjaga.FOLDER_TERDAFTAR`; `config.example.json` dirapikan (tanpa `projects`/`encoding`/`line_ending` yang tidak dipakai). `__version__` 0.1.0 → 1.0.0.
+- **Uji:** `uji_p2no1`, `uji_p3` 21/21, `uji_kotak_izin` 16/16, `uji_mode_pakai` 7/7, `uji_navigasi` 12/12.
+- **Langkah berikutnya:** pasang ulang broker oleh pengguna; keputusan "beres" + push GitHub.
 
 ---
 
