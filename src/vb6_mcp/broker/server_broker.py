@@ -27,7 +27,7 @@ import win32security
 import winerror
 
 from vb6_mcp import __version__
-from vb6_mcp.core import buat_exe, compat, dialog, interaksi, jendela, manifest, tangkap
+from vb6_mcp.core import buat_exe, compat, dialog, interaksi, jendela, kotak_izin, manifest, tangkap
 from vb6_mcp.core.konfigurasi import (FILE_CONFIG, FOLDER_KODE, FOLDER_MCP, MODE, NAMA_PIPE_BROKER,
                                       baca_konfigurasi, sidik_kode)
 from vb6_mcp.core.pipa import FILE_JEJAK, FILE_TOKEN, FOLDER_DATA_PENGGUNA, GagalBroker, baca_pesan, kirim_pesan
@@ -144,6 +144,22 @@ def operasi_status_buat(argumen, _keadaan):
     return buat_exe.status(str(argumen["id"]), bool(argumen.get("hentikan")))
 
 
+def operasi_status_izin(argumen, keadaan):
+    """Keadaan kotak izin C5. Bila pengguna mengizinkan: aksi yang ditunda DIJALANKAN sekarang (sekali),
+    dengan semua pemeriksaan sasaran/C5 diulang. Izin tidak pernah datang dari argumen pemanggil."""
+    try:
+        ringkas, aksi = kotak_izin.ambil(argumen["id"])
+    except KeyError as galat:
+        raise interaksi.AksiDitolak(galat.args[0]) from None
+    if aksi is None:
+        return ringkas
+    nama, argumen_aksi = aksi
+    jawaban = _jalankan_operasi(nama, {**argumen_aksi, "izin_pengguna": True}, keadaan)
+    ringkas["status"] = "dijalankan" if jawaban["ok"] else "gagal_dijalankan"
+    ringkas["aksi"] = jawaban
+    return ringkas
+
+
 # Hanya operasi di daftar ini yang dijalankan broker. Operasi baru ditambah di sini, satu per satu.
 DAFTAR_OPERASI = {
     "ping": operasi_ping,
@@ -157,7 +173,13 @@ DAFTAR_OPERASI = {
     "tangkap_jendela": operasi_tangkap_jendela,
     "buat_exe": operasi_buat_exe,
     "status_buat": operasi_status_buat,
+    "status_izin": operasi_status_izin,
 }
+
+
+# Operasi yang mengirim input fisik: ditolak selama kotak izin terbuka (agar tidak ada tombol nyasar).
+def _input_fisik(nama, argumen):
+    return nama == "kirim_tombol" or (nama == "klik" and argumen.get("fisik"))
 
 
 def layani_permintaan(permintaan, token_sesi, keadaan):
@@ -168,13 +190,24 @@ def layani_permintaan(permintaan, token_sesi, keadaan):
         return {"ok": False, "galat": "Token sesi salah."}
 
     nama = permintaan.get("op")
-    fungsi = DAFTAR_OPERASI.get(nama)
-    if fungsi is None:
+    if nama not in DAFTAR_OPERASI:
         catat_jejak(str(nama)[:40], "DITOLAK bukan operasi yang diizinkan")
         return {"ok": False, "galat": f"Operasi '{nama}' tidak diizinkan broker."}
+    argumen = dict(permintaan.get("args") or {})
+    # C5: izin dari pemanggil DIABAIKAN. Token sesi bisa dibaca proses pengguna (termasuk AI), jadi izin
+    # hanya boleh lahir dari kotak izin broker (lanjutan 30).
+    argumen.pop("izin_pengguna", None)
+    if _input_fisik(nama, argumen) and kotak_izin.ada_yang_terbuka():
+        catat_jejak(nama, "DITOLAK kotak izin terbuka")
+        return {"ok": False, "galat": "Kotak izin aksi data sedang terbuka di layar pengguna; input "
+                                      "keyboard/mouse fisik ditunda sampai dijawab (permission_status)."}
+    return _jalankan_operasi(nama, argumen, keadaan)
 
+
+def _jalankan_operasi(nama, argumen, keadaan):
+    fungsi = DAFTAR_OPERASI[nama]
     try:
-        hasil = fungsi(permintaan.get("args") or {}, keadaan)
+        hasil = fungsi(argumen, keadaan)
     except jendela.SasaranDitolak as galat:
         catat_jejak(nama, "DITOLAK sasaran bukan VB6")
         return {"ok": False, "galat": str(galat)}
@@ -185,16 +218,22 @@ def layani_permintaan(permintaan, token_sesi, keadaan):
         catat_jejak(nama, "DITOLAK pagar")
         return {"ok": False, "galat": str(galat)}
     except interaksi.ButuhIzin as galat:
-        catat_jejak(nama, "MENUNGGU izin pengguna (C5)")
-        return {"ok": False, "butuh_izin": True, "galat": str(galat), "detail": galat.detail}
+        try:
+            id_izin = kotak_izin.minta(nama, argumen, galat.detail)
+        except RuntimeError as sibuk:
+            catat_jejak(nama, "DITOLAK kotak izin lain terbuka")
+            return {"ok": False, "galat": str(sibuk)}
+        catat_jejak(nama, "MENUNGGU kotak izin pengguna (C5)")
+        return {"ok": False, "menunggu_izin": True, "id": id_izin, "detail": galat.detail,
+                "galat": f"{galat} Kotak izin tampil di layar pengguna."}
     except (KeyError, ValueError, TypeError):
         catat_jejak(nama, "DITOLAK argumen salah")
         return {"ok": False, "galat": f"Argumen operasi '{nama}' tidak lengkap atau salah."}
     except Exception as galat:  # galat operasi dilaporkan, broker tetap hidup
         catat_jejak(nama, f"GAGAL {type(galat).__name__}")
         return {"ok": False, "galat": f"Operasi '{nama}' gagal: {type(galat).__name__}"}
-    if (permintaan.get("args") or {}).get("izin_pengguna"):
-        catat_jejak(nama, "OK dengan izin pengguna (C5)")
+    if argumen.get("izin_pengguna"):
+        catat_jejak(nama, "OK dengan izin pengguna dari kotak izin (C5)")
     else:
         catat_jejak(nama, "OK")
     return {"ok": True, "hasil": hasil}

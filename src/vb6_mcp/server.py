@@ -6,13 +6,10 @@ Dipanggil dari: jalankan_mcp.py.
 """
 
 import io
-import time
 from pathlib import Path
 
-from mcp.server.fastmcp import Context, FastMCP, Image
-from mcp.types import ClientCapabilities, ElicitationCapability
+from mcp.server.fastmcp import FastMCP, Image
 from PIL import Image as PILImage
-from pydantic import BaseModel, Field
 
 from vb6_mcp.core.pipa import FOLDER_DATA_PENGGUNA
 from vb6_mcp.tools import berkas, inspeksi, kompilasi, koordinat, navigasi
@@ -22,54 +19,8 @@ server = FastMCP("vb6-mcp")
 
 FOLDER_TANGKAPAN = FOLDER_DATA_PENGGUNA / "tangkapan"  # sama dengan core/tangkap.py (milik broker)
 GAMBAR_SISI_MAKS = 1600  # gambar untuk AI diperkecil bila lebih besar (file asli tidak diubah)
-# C5: jawaban dialog persetujuan lebih cepat dari ini dianggap dijawab harness, bukan pengguna
-BATAS_JAWAB_MANUSIA_MS = 1500
-
-
-class PersetujuanAksiData(BaseModel):
-    """Isian dialog persetujuan C5 yang dijawab PENGGUNA di harness."""
-
-    setuju: bool = Field(description="Centang untuk mengizinkan AI menekan tombol aksi data ini")
-
-
-async def dengan_izin_pengguna(ctx, kerjakan):
-    """Menjalankan aksi; bila broker menjawab 'butuh izin' (C5), minta persetujuan pengguna di harness.
-
-    `kerjakan(izin)` memanggil broker. Model tidak bisa mengisi izin: izin hanya True setelah
-    pengguna menekan setuju di dialog harness. Harness tanpa dialog -> aksi data ditolak.
-    """
-    jawaban = kerjakan(False)
-    if not jawaban.get("butuh_izin"):
-        return jawaban
-
-    bisa_dialog = ctx.session.check_client_capability(ClientCapabilities(elicitation=ElicitationCapability()))
-    if not bisa_dialog:
-        return {"ok": False, "galat": "Aksi data butuh persetujuan pengguna, tetapi harness ini tidak "
-                                       "mendukung dialog persetujuan MCP. Ditolak (C5)."}
-
-    detail = jawaban["detail"]
-    pesan = (
-        f"vb6-mcp minta izin: AI mau menekan '{detail['tombol']}' di form '{detail['form']}' "
-        f"(aplikasi sedang {detail['status_aplikasi']}). Aksi ini MENGUBAH DATA di database "
-        f"yang dinyatakan '{detail['db_target_declared']}'. Setujui?"
-    )
-    mulai = time.monotonic()
-    hasil = await ctx.elicit(pesan, PersetujuanAksiData)
-    waktu_jawab_ms = round((time.monotonic() - mulai) * 1000)
-    if hasil.action == "accept" and hasil.data is not None and hasil.data.setuju:
-        jawaban = kerjakan(True)
-        jawaban["disetujui_pengguna"] = True
-        jawaban["waktu_jawab_ms"] = waktu_jawab_ms
-        return jawaban
-    if hasil.action != "accept" and waktu_jawab_ms < BATAS_JAWAB_MANUSIA_MS:
-        # Terlalu cepat untuk manusia: harness menjawab sendiri tanpa menampilkan dialog.
-        # Bug yang dikenal di ekstensi Claude Code VS Code/Antigravity (lanjutan 10-11, issue #98978).
-        return {"ok": False, "waktu_jawab_ms": waktu_jawab_ms,
-                "galat": f"Harness menolak dialog persetujuan secara otomatis ({hasil.action} dalam "
-                         f"{waktu_jawab_ms} ms, terlalu cepat untuk manusia); pengguna tidak sempat "
-                         f"memilih. Aksi data tidak dilakukan (C5). Jalankan dari Claude Code terminal."}
-    return {"ok": False, "waktu_jawab_ms": waktu_jawab_ms,
-            "galat": f"Pengguna tidak menyetujui ({hasil.action}). Aksi data tidak dilakukan."}
+# C5 (lanjutan 30): izin aksi data TIDAK lagi lewat dialog harness (bisa ditolak otomatis / dipalsukan hook),
+# tetapi lewat kotak izin broker Admin (core/kotak_izin.py); lihat inspeksi.tunggu_izin & permission_status.
 
 
 @server.tool()
@@ -95,13 +46,14 @@ def inspect_window(hwnd: int, max_depth: int = 3) -> dict:
 
 
 @server.tool()
-async def click(ctx: Context, hwnd: int, x: int | None = None, y: int | None = None, physical: bool = False) -> dict:
+def click(hwnd: int, x: int | None = None, y: int | None = None, physical: bool = False) -> dict:
     """Klik kontrol VB6. Tanpa x/y: tombol -> BM_CLICK, kontrol lain -> klik di tengah lewat pesan HWND
     (tidak menggeser kursor pengguna). x/y = titik relatif pojok kiri-atas kontrol dalam piksel
     (mis. sel MSFlexGrid). physical=True memakai kursor sungguhan, hanya saat pengguna diam (C7).
     Tombol aksi data (Simpan/Hapus/Ubah/Posting/Save/Delete/Update) saat aplikasi berjalan: ditolak
-    bila database belum dinyatakan uji; bila sudah, pengguna ditanya lewat dialog harness (C5)."""
-    return await dengan_izin_pengguna(ctx, lambda izin: inspeksi.click(hwnd, x, y, physical, izin))
+    bila database belum dinyatakan uji; bila sudah, broker menampilkan KOTAK IZIN di layar pengguna (C5)
+    dan aksi baru dijalankan setelah pengguna mengizinkan (lihat permission_status)."""
+    return inspeksi.tunggu_izin(inspeksi.click(hwnd, x, y, physical))
 
 
 @server.tool()
@@ -111,12 +63,12 @@ def set_text(hwnd: int, text: str) -> dict:
 
 
 @server.tool()
-async def keys(ctx: Context, hwnd: int, keys: str) -> dict:
+def keys(hwnd: int, keys: str) -> dict:
     """Kirim tombol keyboard ke jendela VB6 (sintaks pywinauto): {F5} jalankan, {F8} langkah,
     ^{BREAK} Ctrl+Break, {TAB}, {ENTER}, {ESC}, %{F4} Alt+F4, atau teks biasa. Jendela sasaran
     diaktifkan dulu; hanya saat pengguna diam (C7); jendela pengguna dikembalikan sesudahnya.
     Enter/Spasi ke tombol aksi data saat aplikasi berjalan mengikuti pagar C5."""
-    return await dengan_izin_pengguna(ctx, lambda izin: inspeksi.keys(hwnd, keys, izin))
+    return inspeksi.tunggu_izin(inspeksi.keys(hwnd, keys))
 
 
 @server.tool()
@@ -148,11 +100,20 @@ def dialogs() -> dict:
 
 
 @server.tool()
-async def dialog_respond(ctx: Context, hwnd: int, button: str) -> dict:
+def dialog_respond(hwnd: int, button: str) -> dict:
     """Tekan tombol pada dialog VB6 berdasarkan tulisannya (mis. 'OK', 'Yes', 'No', 'Cancel',
     'End', 'Debug', 'Continue'). Jawaban setuju (Yes/OK/Retry) pada dialog pilihan yang pesannya
-    menyebut aksi data, saat aplikasi berjalan, mengikuti pagar C5 (ditolak / izin pengguna)."""
-    return await dengan_izin_pengguna(ctx, lambda izin: inspeksi.dialog_respond(hwnd, button, izin))
+    menyebut aksi data, saat aplikasi berjalan, mengikuti pagar C5 (ditolak / kotak izin pengguna)."""
+    return inspeksi.tunggu_izin(inspeksi.dialog_respond(hwnd, button))
+
+
+@server.tool()
+def permission_status(id: str) -> dict:
+    """Lanjut menunggu (paling lama ±9 dtk) jawaban KOTAK IZIN aksi data (C5) yang tampil di layar pengguna,
+    setelah click/keys/dialog_respond menjawab menunggu_izin + id. Diizinkan -> aksinya dijalankan broker
+    sekarang dan hasilnya dikembalikan; ditolak/tidak dijawab 60 dtk -> aksi tidak dilakukan. Jangan
+    mengulang aksi selama masih menunggu; AI tidak bisa menjawab kotak itu."""
+    return inspeksi.permission_status(id)
 
 
 @server.tool()

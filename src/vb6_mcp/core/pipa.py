@@ -33,7 +33,7 @@ kernel32.GetNamedPipeServerProcessId.argtypes = [wintypes.HANDLE, ctypes.POINTER
 class GagalBroker(Exception):
     """Broker tidak bisa dihubungi atau menolak permintaan. Pesannya bahasa sederhana.
 
-    `jawaban` berisi jawaban broker apa adanya (mis. butuh_izin + detail), bila ada.
+    `jawaban` berisi jawaban broker apa adanya (mis. menunggu_izin + id + detail), bila ada.
     """
 
     def __init__(self, pesan, jawaban=None):

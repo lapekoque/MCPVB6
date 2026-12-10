@@ -42,9 +42,9 @@ class AksiDitolak(Exception):
 
 
 class ButuhIzin(Exception):
-    """C5: aksi data boleh dilakukan hanya setelah PENGGUNA menyetujui di harness.
+    """C5: aksi data boleh dilakukan hanya setelah PENGGUNA mengizinkan di kotak izin broker.
 
-    `detail` dikirim ke vb6-mcp untuk ditampilkan di dialog persetujuan.
+    `detail` ditampilkan di kotak izin (core/kotak_izin.py) dan dikirim ke vb6-mcp.
     """
 
     def __init__(self, pesan, detail):
@@ -109,8 +109,8 @@ def pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna=False, teks=None, nam
     `teks` = teks yang diperiksa (bawaan: caption kontrol `hwnd`; untuk dialog: isi pesannya).
     `paksa` = anggap aksi data tanpa melihat teks (Enter / Alt+huruf saat aplikasi berjalan).
     1. db_target_declared bukan "uji" -> selalu ditolak (dibaca ulang dari config setiap kali).
-    2. belum ada izin pengguna -> ButuhIzin (vb6-mcp menampilkan dialog persetujuan di harness).
-    3. ada izin pengguna -> boleh.
+    2. belum ada izin pengguna -> ButuhIzin (broker menampilkan kotak izin, core/kotak_izin.py).
+    3. ada izin pengguna (hanya dari kotak izin; izin dari pemanggil dibuang broker) -> boleh.
     """
     if teks is None:
         teks = jendela.baca_teks(hwnd) or ""

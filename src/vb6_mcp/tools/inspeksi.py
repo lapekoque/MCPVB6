@@ -4,6 +4,8 @@ Pekerjaan dikerjakan broker Admin, karena IDE VB6 berjalan sebagai Admin (C9).
 Dipanggil dari: server.py.
 """
 
+import time
+
 from vb6_mcp.core.pipa import GagalBroker, panggil_broker
 
 SARAN_BROKER = "Nyalakan broker: klik kanan C:\\MCPVB6\\mulai_broker.cmd -> Run as administrator."
@@ -19,9 +21,8 @@ def minta_broker(operasi, argumen=None):
         if "belum menyala" in pesan:
             pesan += " " + SARAN_BROKER
         jawaban = {"ok": False, "galat": pesan}
-        if galat.jawaban.get("butuh_izin"):
-            jawaban["butuh_izin"] = True
-            jawaban["detail"] = galat.jawaban.get("detail", {})
+        if galat.jawaban.get("menunggu_izin"):  # C5: kotak izin broker sedang tampil
+            jawaban.update(menunggu_izin=True, id=galat.jawaban.get("id"), detail=galat.jawaban.get("detail", {}))
         return jawaban
 
 
@@ -38,15 +39,9 @@ def vb6_windows(termasuk_tersembunyi=False):
     return jawaban
 
 
-def click(hwnd, x=None, y=None, fisik=False, izin_pengguna=False):
-    """Klik kontrol VB6 lewat broker (pagar C5/C7 di broker).
-
-    izin_pengguna hanya diisi server.py setelah PENGGUNA menyetujui dialog di harness (C5);
-    tidak pernah menjadi argumen tool yang bisa diisi model.
-    """
-    return minta_broker("klik", {
-        "hwnd": int(hwnd), "x": x, "y": y, "fisik": bool(fisik), "izin_pengguna": bool(izin_pengguna),
-    })
+def click(hwnd, x=None, y=None, fisik=False):
+    """Klik kontrol VB6 lewat broker (pagar C5/C7 di broker; izin C5 hanya dari kotak izin broker)."""
+    return minta_broker("klik", {"hwnd": int(hwnd), "x": x, "y": y, "fisik": bool(fisik)})
 
 
 def set_text(hwnd, teks):
@@ -54,11 +49,9 @@ def set_text(hwnd, teks):
     return minta_broker("isi_teks", {"hwnd": int(hwnd), "teks": str(teks)})
 
 
-def keys(hwnd, tombol, izin_pengguna=False):
+def keys(hwnd, tombol):
     """Kirim tombol keyboard ke jendela VB6 lewat broker (pagar C5/C7 di broker)."""
-    return minta_broker("kirim_tombol", {
-        "hwnd": int(hwnd), "tombol": str(tombol), "izin_pengguna": bool(izin_pengguna),
-    })
+    return minta_broker("kirim_tombol", {"hwnd": int(hwnd), "tombol": str(tombol)})
 
 
 def dialogs():
@@ -66,11 +59,44 @@ def dialogs():
     return minta_broker("daftar_dialog")
 
 
-def dialog_respond(hwnd, tombol, izin_pengguna=False):
+def dialog_respond(hwnd, tombol):
     """Menekan tombol pada dialog VB6 lewat broker (pagar C5 untuk jawaban setuju)."""
-    return minta_broker("jawab_dialog", {
-        "hwnd": int(hwnd), "tombol": str(tombol), "izin_pengguna": bool(izin_pengguna),
-    })
+    return minta_broker("jawab_dialog", {"hwnd": int(hwnd), "tombol": str(tombol)})
+
+
+TUNGGU_IZIN_DETIK = 9.0   # C8 (keputusan no 4): tool tidak menunggu kotak izin lebih lama dari ini
+
+
+def tunggu_izin(jawaban, batas_detik=TUNGGU_IZIN_DETIK):
+    """Bila broker sedang menampilkan kotak izin C5 (`menunggu_izin`), tunggu jawaban pengguna paling lama
+    `batas_detik`. Hasil: jawaban aksi (bila diizinkan & dijalankan), penolakan, atau masih menunggu + id."""
+    if not jawaban.get("menunggu_izin"):
+        return jawaban
+    return permission_status(jawaban["id"], batas_detik)
+
+
+def permission_status(id_izin, batas_detik=TUNGGU_IZIN_DETIK):
+    """Tanya broker keadaan kotak izin `id_izin`, menunggu paling lama `batas_detik` selama masih terbuka."""
+    batas = time.monotonic() + batas_detik
+    while True:
+        r = minta_broker("status_izin", {"id": str(id_izin)})
+        if not r["ok"]:
+            return r
+        s = r["hasil"]
+        if s["status"] != "menunggu" or time.monotonic() >= batas:
+            break
+        time.sleep(0.5)
+    if s["status"] == "menunggu":
+        return {"ok": False, "menunggu_izin": True, "id": s["id"], "sisa_detik": s.get("sisa_detik"),
+                "galat": "Kotak izin masih terbuka di layar pengguna. Panggil permission_status(id) lagi; "
+                         "jangan mengulang aksinya."}
+    if s["status"] in ("dijalankan", "gagal_dijalankan"):
+        aksi = dict(s["aksi"])
+        aksi.update(disetujui_pengguna=True, waktu_jawab_detik=s.get("waktu_jawab_detik"))
+        return aksi
+    return {"ok": False, "disetujui_pengguna": False, "status_izin": s["status"],
+            "waktu_jawab_detik": s.get("waktu_jawab_detik"),
+            "galat": f"Aksi data TIDAK dilakukan: {s.get('alasan', s['status'])}."}
 
 
 def capture_window(hwnd, samarkan="isian"):
