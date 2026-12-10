@@ -229,6 +229,7 @@ def klik(hwnd, exe_vb6, keamanan, x=None, y=None, fisik=False, izin_pengguna=Fal
         kembalikan_jendela_pengguna(sebelumnya, exe_vb6)
         return {"cara": "fisik", "titik": [rel_x, rel_y]}
 
+    jaga_fokus(win32gui.GetForegroundWindow(), exe_vb6)
     if x is None and y is None and POLA_KELAS_TOMBOL.search(win32gui.GetClassName(hwnd)):
         win32gui.PostMessage(hwnd, win32con.BM_CLICK, 0, 0)
         return {"cara": "BM_CLICK"}
@@ -379,8 +380,10 @@ def kirim_tombol(hwnd, exe_vb6, keamanan, tombol, izin_pengguna=False, cara="pes
         except Exception as galat:
             raise AksiDitolak(f"Sintaks tombol tidak dikenal: {galat}")
         kursor_bayangan.tunjuk_kontrol(hwnd, tombol)
-        vb6_di_depan = jendela.jendela_milik_vb6(win32gui.GetForegroundWindow(), exe_vb6)
+        depan = win32gui.GetForegroundWindow()
+        vb6_di_depan = jendela.jendela_milik_vb6(depan, exe_vb6)
         info = _kirim_rencana(hwnd, rencana)
+        jaga_fokus(depan, exe_vb6)
         hasil = {"cara": "pesan", "tombol": tombol, "jumlah_pesan": len(rencana), "vb6_di_depan": vb6_di_depan}
         if any(p.get("pengubah") for p in rencana):
             hasil.update(info)
@@ -420,6 +423,36 @@ def _kembalikan_depan(sebelumnya):
     finally:
         user32.AttachThreadInput(t_kita, t_fg, False)
     return win32gui.GetForegroundWindow() == sebelumnya
+
+
+JAGA_FOKUS_DETIK = 3.0
+
+
+def jaga_fokus(sebelumnya, exe_vb6, detik=JAGA_FOKUS_DETIK):
+    """Penjaga fokus (uji lanjutan 35): sesudah aksi pesan, VB6 kadang menarik jendelanya sendiri ke depan
+    (mis. IDE kembali design setelah aplikasi ditutup). Selama `detik`, bila jendela depan berpindah ke VB6
+    padahal tadinya jendela pengguna, jendela pengguna dikembalikan. Berhenti bila pengguna menyentuh
+    mouse/keyboard (pengguna sendiri yang memilih jendela). Berjalan di thread latar; tidak pernah raise."""
+    import threading
+
+    if not sebelumnya or jendela.jendela_milik_vb6(sebelumnya, exe_vb6):
+        return
+
+    def jaga():
+        try:
+            mulai_input = detik_pengguna_diam()
+            batas = time.monotonic() + detik
+            while time.monotonic() < batas:
+                time.sleep(0.1)
+                if detik_pengguna_diam() < mulai_input - 0.05 and detik_pengguna_diam() < 0.5:
+                    return  # pengguna bergerak: jangan campuri
+                fg = win32gui.GetForegroundWindow()
+                if fg != sebelumnya and jendela.jendela_milik_vb6(fg, exe_vb6):
+                    _kembalikan_depan(sebelumnya)
+        except Exception:
+            pass
+
+    threading.Thread(target=jaga, name="jaga_fokus", daemon=True).start()
 
 
 def jalankan_menu(hwnd_ide, exe_vb6, jalur):
@@ -482,6 +515,7 @@ def jalankan_menu(hwnd_ide, exe_vb6, jalur):
     if not jendela.jendela_milik_vb6(sebelumnya, exe_vb6):
         time.sleep(0.05)
         dikembalikan = _kembalikan_depan(sebelumnya)
+        jaga_fokus(sebelumnya, exe_vb6)
     return {"cara": "menu", "menu": " > ".join(jalur), "fokus_dikembalikan": dikembalikan}
 
 
