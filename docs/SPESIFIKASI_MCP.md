@@ -132,7 +132,8 @@ Dokumen spesifikasi teknis dan operasional khusus untuk membangun, mengonfiguras
   - normalisasi `cp1252` + `CRLF` hanya pada file yang ditulis MCP; file lain cukup dilaporkan;
   - `.frx`/`.ctx`/`.res` tidak pernah diperlakukan sebagai teks.
 - **C5 Aksi data:**
-  - tombol/aksi yang bertanda Simpan/Hapus/Ubah/Posting/Save/Delete/Update (daftar dapat diatur) diblokir sampai **pengguna** menyetujui di harness; konfirmasi oleh model tidak berlaku;
+  - tombol/aksi yang bertanda Simpan/Hapus/Ubah/Posting/Save/Delete/Update (daftar dapat diatur) diblokir sampai **pengguna** menyetujui; konfirmasi oleh model tidak berlaku;
+  - *(diperbarui 10-12-2026, `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md` disetujui)* persetujuan **hanya** lewat kotak izin Windows milik broker Admin (bukan dialog harness): bawaan Tolak, ditolak otomatis setelah 60 dtk, jawaban < 1,5 dtk ditolak, satu kotak dalam satu waktu; izin yang dikirim pemanggil dibuang broker; tool menunggu ≤9 dtk lalu `permission_status`;
   - config memuat `db_target_declared`; selama belum dinyatakan `uji`, aksi data ditolak.
 - **C6 Privasi:**
   - uji runtime aplikasi hanya memakai data uji;

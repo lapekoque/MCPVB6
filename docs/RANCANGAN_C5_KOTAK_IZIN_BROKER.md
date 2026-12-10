@@ -1,6 +1,6 @@
 # Rancangan: kotak izin C5 dari broker (tidak bergantung harness)
 
-> **Status: DRAF, belum disetujui.** Disusun 07-12-2026 (lanjutan 21) atas permintaan pengguna ("3 ya": rancang jalan keluar yang tidak bergantung harness). Bila disetujui, rancangan ini mengubah keputusan "persetujuan aksi data (C5) lewat dialog MCP di harness".
+> **Status: DISETUJUI 10-12-2026 ("1 ya 2 60 3 ya 4 ya"), dikerjakan & lulus (lanjutan 30).** Disusun 07-12-2026 (lanjutan 21). Keputusan: (1) hanya kotak broker; (2) 60 dtk; (3) jawaban < 1,5 dtk ditolak; (4) **berubah dari draf**: tool TIDAK memblokir — menunggu ≤9 dtk lalu `permission_status(id)` (C8 tetap). Tambahan saat dikerjakan: broker membuang `izin_pengguna` dari pemanggil (token sesi bisa dibaca proses pengguna, jadi izin palsu lewat pipa dulu mungkin); `keys`/klik fisik ditolak selama kotak terbuka; izin yang tidak dipakai 60 dtk kedaluwarsa.
 
 ## 1. Masalah
 

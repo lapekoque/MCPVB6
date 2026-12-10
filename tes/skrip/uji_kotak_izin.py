@@ -154,9 +154,14 @@ def nyata_mulai():
     # 2. serangan dari proses biasa: BM_CLICK ke tombol Yes, lalu Enter lewat SendInput
     anak = []
     win32gui.EnumChildWindows(kotak, lambda h, _: anak.append((h, win32gui.GetWindowText(h))) or True, None)
+    import pywintypes
     for h, teks in anak:
         if teks.replace("&", "").lower() == "yes":
-            win32gui.PostMessage(h, win32con.BM_CLICK, 0, 0)
+            try:
+                win32gui.PostMessage(h, win32con.BM_CLICK, 0, 0)
+                print("PERINGATAN: BM_CLICK ke tombol Yes terkirim (periksa status di bawah)")
+            except pywintypes.error as g:
+                print("BM_CLICK ke tombol Yes ditolak Windows (UIPI):", g.args[2])  # terbukti lanjutan 30
     import win32api
     win32api.keybd_event(win32con.VK_RETURN, 0, 0, 0)
     win32api.keybd_event(win32con.VK_RETURN, 0, win32con.KEYEVENTF_KEYUP, 0)

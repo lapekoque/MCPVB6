@@ -9,8 +9,19 @@
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
-- **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → 3 kotak izin broker C5 (ringkas dulu untuk pengguna) → 4 P3 `learned_rules` → 5 README + rilis. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21).
-- **Langkah berikutnya:** no 3: ringkas `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md` untuk pengguna, tunggu persetujuan.
+- **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → 4 P3 `learned_rules` → 5 README + rilis.
+- **Langkah berikutnya:** pengguna memasang ulang broker (`pasang_broker.ps1`, kode berubah) + `uji_mode_pakai.py --terpasang`; lalu no 4 P3.
+
+---
+
+## 10-12-2026 (lanjutan 30): kotak izin C5 milik broker (pengganti dialog harness)
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:** ringkasan rancangan disetujui "1 ya 2 60 3 ya 4 ya" (hanya kotak broker; 60 dtk; < 1,5 dtk ditolak; tool tidak memblokir, ≤9 dtk lalu `permission_status`).
+- **Temuan saat mengerjakan:** broker dulu MENERIMA `izin_pengguna: true` dari pemanggil; token sesi ada di folder pengguna (bisa dibaca AI), jadi izin palsu lewat pipa mungkin tanpa dialog apa pun. Ditutup: broker membuang `izin_pengguna` dari argumen pemanggil.
+- **Dikerjakan:** `core/kotak_izin.py` (baru: `MessageBoxTimeoutW` dari thread broker, YES/NO, bawaan No, topmost/system-modal + bunyi; status menunggu/diizinkan/ditolak/dipakai/kedaluwarsa; satu kotak saja; izin berlaku 60 dtk dan dipakai sekali). `server_broker.py`: `ButuhIzin` → buka kotak, jawab `menunggu_izin` + id; operasi `status_izin` menjalankan aksi yang diizinkan (pemeriksaan diulang); `kirim_tombol`/klik fisik ditolak selama kotak terbuka. `tools/inspeksi.py`: `tunggu_izin`, `permission_status` (≤9 dtk). `server.py`: elicitation dihapus; `click`/`keys`/`dialog_respond` sinkron; tool baru `permission_status`. `uji_izin.py` (dialog harness) dihapus. Spesifikasi §8 C5, rancangan (DISETUJUI), CLAUDE.md diperbarui.
+- **Uji:** `uji_kotak_izin.py` A 16/16 (kotak palsu). **Nyata** (broker mode kembangkan, ProyekTes run, `config.json` sementara `uji` lalu dihapus): izin palsu lewat pipa → tetap kotak; serangan dari proses biasa: `PostMessage BM_CLICK` ke Yes → **Access is denied (UIPI)**, Enter → tidak berpengaruh, broker `klik`/`jawab_dialog` ke kotak → "bukan jendela VB6", `keys` selama kotak terbuka → ditolak; **Yes** (15,4 dtk) → Simpan dijalankan, MsgBox muncul; **No** (24,3 dtk) → tidak dilakukan; **tidak dijawab** → ditolak tepat 60,0 dtk, kotak hilang. Pengguna menekan Yes pada kotak yang direncanakan untuk No; urutan uji disesuaikan, ketiga jalur tetap teruji. ProyekTes ditutup Alt+F4, git bersih.
+- **Langkah berikutnya:** pasang ulang broker mode pakai oleh pengguna, lalu no 4 P3 `learned_rules`.
 
 ---
 
