@@ -95,7 +95,7 @@ async def uji():
             cek("4 compile berhasil: EXE baru di uji\\, tanpa galat, file tidak berubah",
                 r["ok"] and h["status"] == "berhasil" and h["exe"]["ada"] and h["exe"]["baru"]
                 and Path(h["exe"]["jalur"]).parent == KELUARAN and h["galat"] == []
-                and h["file_berubah_saat_compile"] == [], r)
+                and h["file_berubah_saat_compile"] == [] and h.get("salinan", {}).get("file") == 2, r)
             cek("5 titik aman dicatat", TITIK_AMAN.is_file() and "_uji_p2no6\\proyekuji.vbp"
                 in json.loads(TITIK_AMAN.read_text(encoding="utf-8")))
 

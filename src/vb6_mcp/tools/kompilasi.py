@@ -33,6 +33,7 @@ GALAT_MAKS = 50
 # Baris log VB6 /out. Bentuk yang dikenal: "Compile Error in File 'FormTes.frm', Line 12 : Variable not defined"
 POLA_GALAT = re.compile(r"(?:error|galat)\b.*?file\s+'([^']+)'.*?line\s+(\d+)\s*:\s*(.*)", re.IGNORECASE)
 POLA_BERHASIL = re.compile(r"build of\s+'([^']+)'\s+succeeded", re.IGNORECASE)
+POLA_BUILD_GAGAL = re.compile(r"build of\s+'([^']+)'\s+failed", re.IGNORECASE)
 
 # id compile -> data yang perlu disimpan antar panggilan (kunci, hash sebelum)
 _BERJALAN = {}
@@ -190,8 +191,9 @@ def _tunggu(id_pekerjaan, pid, hentikan=False):
         status = jawaban["hasil"]
         if status["selesai"]:
             return status, ditangani_semua, []
+        pid = status.get("pid") or pid  # pid baru ada setelah broker selesai menyalin project
         try:
-            ditangani, lain = _tangani_dialog(pid)
+            ditangani, lain = _tangani_dialog(pid) if pid else ([], [])
         except RuntimeError:
             ditangani, lain = [], []
         ditangani_semua += ditangani
@@ -224,6 +226,10 @@ def _selesaikan(id_pekerjaan, data, status, ditangani):
     }
     if status.get("dihentikan"):
         hasil["dihentikan"] = status["dihentikan"]
+    if status.get("galat_salin"):
+        hasil["galat_salin"] = status["galat_salin"]
+    if status.get("file_disalin"):
+        hasil["salinan"] = {"file": status["file_disalin"], "detik_salin": status.get("detik_salin")}
     if not berhasil_log and berhasil:
         hasil["catatan_log"] = "Log tidak memuat 'Build ... succeeded', tetapi EXE baru terbentuk dan kode keluar 0."
     if ditangani:
@@ -244,7 +250,10 @@ def _selesaikan(id_pekerjaan, data, status, ditangani):
         penjaga.lepas_kunci(akar, data["token"])
         _BERJALAN.pop(id_pekerjaan, None)
 
-    if hasil["status"] == "gagal" and (galat or status.get("kode_keluar") not in (0, None)):
+    # Rollback otomatis HANYA untuk gagal compile sungguhan (galat kode / "Build ... failed"), bukan
+    # gagal lingkungan (mis. "...vbp is already open", salinan gagal): temuan uji SystemAdministration 10-12.
+    gagal_compile = bool(galat) or any(POLA_BUILD_GAGAL.search(b) for b in lain)
+    if hasil["status"] == "gagal" and gagal_compile:
         rollback = _rollback_otomatis(akar, vbp, data["file"])
         hasil["rollback_otomatis"] = rollback
         if rollback["dikembalikan"]:
@@ -255,8 +264,8 @@ def _selesaikan(id_pekerjaan, data, status, ditangani):
         else:
             hasil["saran"] = "Tidak ada tulisan MCP yang bisa dikembalikan; galat berasal dari isi yang sudah ada."
     elif hasil["status"] == "gagal":
-        hasil["saran"] = ("Compile tidak menghasilkan EXE baru, tetapi tidak ada galat yang terbaca dari log; "
-                          "file tidak di-rollback. Periksa log_file.")
+        hasil["saran"] = ("Compile tidak berjalan sampai memeriksa kode (gagal lingkungan, lihat 'log_lain'/'galat_salin'); "
+                          "file TIDAK di-rollback. Perbaiki penyebabnya lalu vb6_make lagi.")
     elif hasil["status"] == "dihentikan":
         hasil["saran"] = "Compile dihentikan sebelum selesai; file tidak di-rollback. Periksa dialog/IDE lalu ulangi."
     return hasil

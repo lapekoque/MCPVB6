@@ -188,3 +188,25 @@ def laporan_encoding(data: bytes) -> dict:
         "status": "baik" if not masalah else "perlu_dicek",
         "masalah": masalah,
     }
+
+
+# ---------------------------------------------------------------- isi .vbp
+
+# Baris .vbp yang menunjuk file komponen. Module/Class: "Nama; file.bas"; lainnya: "file".
+POLA_KOMPONEN_VBP = re.compile(
+    r"^(Form|Module|Class|UserControl|PropertyPage|UserDocument|Designer|RelatedDoc)=(.*)$",
+    re.MULTILINE | re.IGNORECASE)
+
+
+def komponen_vbp(vbp, teks=None):
+    """Jalur nyata file komponen yang disebut .vbp, sesuai urutan di .vbp."""
+    vbp = Path(vbp)
+    if teks is None:
+        teks = dekode(baca_byte(vbp))
+    hasil = []
+    for cocok in POLA_KOMPONEN_VBP.finditer(teks):
+        nilai = cocok.group(2).strip().strip('"')
+        nama_file = nilai.split(";", 1)[1].strip() if ";" in nilai else nilai
+        if nama_file:
+            hasil.append(Path(os.path.realpath(vbp.parent / nama_file)))
+    return hasil

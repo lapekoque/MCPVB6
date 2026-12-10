@@ -23,9 +23,6 @@ from vb6_mcp.core import io_vb6, penjaga
 from vb6_mcp.tools import inspeksi
 
 POLA_NAMA = re.compile(r'^Name="([^"]*)"', re.MULTILINE)
-# Baris .vbp yang menunjuk file komponen. Module/Class: "Nama; file.bas"; lainnya: "file".
-POLA_KOMPONEN = re.compile(r"^(Form|Module|Class|UserControl|PropertyPage|UserDocument|Designer|RelatedDoc)=(.*)$",
-                           re.MULTILINE | re.IGNORECASE)
 COBA_KEYS = 4             # C7: keys ditolak saat pengguna aktif; dicoba ulang tiap 1 dtk
 TUNGGU_DIALOG = 4.0
 TUNGGU_SELESAI = 6.0      # total terburuk ±14 dtk (C8 ≤15 dtk)
@@ -58,16 +55,7 @@ def project_pemuat(berkas):
 
 def file_komponen(vbp, teks=None):
     """Jalur file komponen (Form/Module/Class/...) yang disebut .vbp, sesuai urutan di .vbp."""
-    vbp = Path(vbp)
-    if teks is None:
-        teks = io_vb6.dekode(io_vb6.baca_byte(vbp))
-    hasil = []
-    for cocok in POLA_KOMPONEN.finditer(teks):
-        nilai = cocok.group(2).strip().strip('"')
-        nama_file = nilai.split(";", 1)[1].strip() if ";" in nilai else nilai
-        if nama_file:
-            hasil.append(Path(os.path.realpath(vbp.parent / nama_file)))
-    return hasil
+    return io_vb6.komponen_vbp(vbp, teks)
 
 
 def nama_project(vbp):

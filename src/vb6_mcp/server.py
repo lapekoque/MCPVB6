@@ -210,9 +210,10 @@ def vb6_reload_project(path: str) -> dict:
 
 @server.tool()
 def vb6_make(path: str) -> dict:
-    """Compile project VB6 (.vbp di folder terdaftar, Type=Exe) dengan VB6.EXE /make lewat broker; EXE dan log
-    ke C:\\MCPVB6\\uji\\<project>\\ (bukan folder project). Hasil: status berhasil/gagal/berjalan, daftar galat
-    (file, baris, pesan). Bila GAGAL compile, tulisan MCP sesudah compile berhasil terakhir yang belum diubah
+    """Compile project VB6 (.vbp di folder terdaftar, Type=Exe) dengan VB6.EXE /make lewat broker. Yang di-compile
+    SALINAN project (boleh sedang terbuka di IDE); EXE dan log ke C:\\MCPVB6\\uji\\<project>\\ (bukan folder
+    project). Hasil: status berhasil/gagal/berjalan, daftar galat (file, baris_file, pesan).
+    Bila GAGAL compile (galat kode), tulisan MCP sesudah compile berhasil terakhir yang belum diubah
     orang lain DIKEMBALIKAN OTOMATIS (lihat 'rollback_otomatis') dan project dimuat ulang di IDE. Status
     'berjalan' -> panggil vb6_make_status(id). Kunci project dipegang selama compile."""
     return kompilasi.vb6_make(path)

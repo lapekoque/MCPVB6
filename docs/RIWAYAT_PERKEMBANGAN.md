@@ -8,8 +8,23 @@
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
-- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25).
-- **Langkah berikutnya:** pengguna memilih: uji tulis pertama di SystemAdministration (perubahan kecil disetujui + `vb6_make`), P3, atau kotak izin broker C5. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+- **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
+- **Langkah berikutnya:** pengguna memilih: P3, kotak izin broker C5, atau mulai kerja nyata di SystemAdministration. Catatan: dialog C5 hanya bisa dijawab di Claude Code terminal, tidak di Antigravity (bug ekstensi, lanjutan 21). **Menunggu persetujuan:** `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md`.
+
+---
+
+## 10-12-2026 (lanjutan 26): Uji tulis + compile pertama di SystemAdministration; compile kini memakai salinan project
+
+- **Oleh:** Claude Code (terminal, `C:\mcpvb6`) / claude-opus-5-5
+- **Kata pengguna:** "frmKonfigurasiPaket" (form yang boleh diubah) · "sudah" (broker dinyalakan ulang) · "1" (IDE dipulihkan dari minimize agar muat ulang bisa diuji) · "sudah" (broker dinyalakan ulang lagi)
+- **Percobaan 1:** sisip 1 baris komentar sesudah `Attribute VB_Exposed = False` (baris 629, satu-satunya; form tanpa `Option Explicit`) → backup + IDE SystemAdministration dibuka ulang otomatis 2,2 dtk, tanpa dialog SourceSafe. **`vb6_make` gagal: `The file '...PrjSysAdmin.vbp' is already open.`** Dibuktikan juga pada ProyekTes: **`VB6.EXE /make` menolak project yang sedang terbuka di IDE mana pun** (uji P2-6 tidak menemukannya karena salinan ProyekUji tidak terbuka). Rollback otomatis terpicu (kode keluar 1) dan file kembali persis — aman, tetapi itu kelemahan: gagal lingkungan bukan gagal compile.
+- **Perbaikan:**
+  - `core/buat_exe.py` (broker): compile **salinan** project di `C:\MCPVB6\uji\<nama .vbp>\sumber\` (.vbp + komponen + pasangan biner `.frx/.ctx/.pgx/.dox/.dsx/.dca` + ResFile32; komponen di luar folder .vbp ditolak); penyalinan + compile di thread latar (`status_buat.tahap` menyalin/compile), batas 5 menit tetap memotong; jalur salinan di log diganti jalur asli. File asli tidak pernah dibuka VB6; `.scc`/`.vbw` tidak ikut → tanpa dialog SourceSafe.
+  - `tools/kompilasi.py`: rollback otomatis **hanya** bila ada galat compile (`Compile Error ...`) atau `Build ... failed`; gagal lingkungan → tidak di-rollback, dilaporkan. pid proses compile dibaca dari status (baru ada setelah salin).
+  - `core/io_vb6.py` `komponen_vbp` (dipakai broker + `muat_ulang.file_komponen`).
+- **Percobaan 2 (broker baru):** `tes\skrip\uji_sysadmin_tulis.py` **10/10**: read → edit baris 629 + IDE dibuka ulang 1,6 dtk → `vb6_make` **berhasil 54,5 dtk** (618 file disalin; dipantau `vb6_make_status` tiap ±9 dtk; `Administrasi Sistem.exe` 15,4 MB di `C:\MCPVB6\uji\PrjSysAdmin\`), galat 0, file tidak berubah selama compile → `vb6_rollback` + IDE dibuka ulang → hash form = awal (`59b89da0bd9f`), `.vbp` = awal (`b93b9bc6cf97`), IDE design tanpa dialog, kunci dilepas. `uji_p2no6.py` 14/14 dengan cara salinan; `uji_p2no1/3/4` tetap lulus.
+- **Jejak di SystemAdministration:** `.backup_mcp\` (backup 2 percobaan, `jurnal.jsonl`, `make_aman.json`) dibiarkan sebagai jejak. Isi kode tidak pernah dicetak ke percakapan.
+- **Langkah berikutnya:** P3, kotak izin C5, atau kerja nyata di SystemAdministration.
 
 ---
 
