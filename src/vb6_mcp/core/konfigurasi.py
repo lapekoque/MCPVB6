@@ -59,8 +59,11 @@ def sidik_kode():
     health_check membandingkan dengan kode sekarang untuk tahu broker perlu dinyalakan ulang."""
     import hashlib
 
+    # Hanya kode yang DIJALANKAN broker (__init__, core\, broker\; broker tidak mengimpor tools\, dicek
+    # lanjutan 31), agar perubahan sisi vb6-mcp saja tidak memaksa pengguna memasang ulang broker.
     hash_kode = hashlib.sha256()
-    for berkas in sorted((FOLDER_KODE / "src" / "vb6_mcp").rglob("*.py")):
+    akar = FOLDER_KODE / "src" / "vb6_mcp"
+    for berkas in sorted([akar / "__init__.py", *(akar / "core").rglob("*.py"), *(akar / "broker").rglob("*.py")]):
         hash_kode.update(berkas.relative_to(FOLDER_KODE).as_posix().encode("utf-8"))
         hash_kode.update(berkas.read_bytes())
     return hash_kode.hexdigest()[:12]

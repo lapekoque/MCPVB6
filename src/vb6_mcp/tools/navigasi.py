@@ -134,7 +134,7 @@ def vb6_open_designer(jalur, tampilan="desain"):
             raise NavigasiGagal("IDE sedang diminimize; minta pengguna memulihkan jendelanya (C7).")
         if ide["status"] != "design":
             raise NavigasiGagal(f"IDE sedang {ide['status']}; jendela hanya dibuka saat design.")
-        if muat_ulang.dialog_milik(ide["pid"]):
+        if muat_ulang.pakai_aturan({}, ide["pid"], muat_ulang.dialog_milik(ide["pid"])):
             raise NavigasiGagal("IDE sedang menampilkan dialog; selesaikan dulu (dialogs/dialog_respond).")
         judul = buka_jendela(ide, nama, komponen, jenis)
     except (penjaga.JalurDitolak, io_vb6.BukanFileTeks, OSError, NavigasiGagal, RuntimeError) as galat:

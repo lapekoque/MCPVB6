@@ -145,7 +145,8 @@ Dokumen spesifikasi teknis dan operasional khusus untuk membangun, mengonfiguras
   - aturan baru tercatat sebagai kandidat (`enabled: false`);
   - fallback non-perusak (cara klik, navigasi keyboard) boleh aktif otomatis setelah lolos berulang;
   - aturan yang menulis file atau memicu aksi data wajib disetujui pengguna.
-- **Add-in VBIDE** (VB6 Extensibility): kandidat jalur edit form/kode dari dalam IDE, setelah spike terbukti.
+  - *(10-12-2026, `docs/RANCANGAN_P3.md` disetujui)* lebih ketat: aksi berbahaya (Yes/Save, Save changes, aksi data, tulis file) **tidak pernah** menjadi aturan; aktif otomatis setelah 3x lolos berturut-turut; file `aturan\learned_rules.json` di repo (git).
+- **Add-in VBIDE** (VB6 Extensibility): kandidat jalur edit form/kode dari dalam IDE, setelah spike terbukti. **Ditunda** (keputusan 10-12-2026).
 
 ### Lain-lain (C10)
 - `.backup_mcp/` dan `.mcp_vb6.lock` masuk `.gitignore` proyek; backup diberi batas umur/jumlah.

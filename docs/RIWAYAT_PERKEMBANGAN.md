@@ -9,8 +9,19 @@
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
-- **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → 4 P3 `learned_rules` → 5 README + rilis.
-- **Langkah berikutnya:** pengguna memasang ulang broker (`pasang_broker.ps1`, kode berubah) + `uji_mode_pakai.py --terpasang`; lalu no 4 P3.
+- **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → 5 README + rilis.
+- **Langkah berikutnya:** pengguna memasang ulang broker (sidik berubah, lanjutan 31); lalu no 5 README + rilis.
+
+---
+
+## 10-12-2026 (lanjutan 31): P3 `learned_rules`
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:** "sudah" (broker dipasang ulang sesudah kotak izin: `uji_mode_pakai.py --terpasang` 18/18); rancangan `docs/RANCANGAN_P3.md` disetujui "1 ya 2 ya 3 3 4 ya 5 ya".
+- **Dikerjakan:** `tools/aturan.py` (baru): aturan `dialog_ide` (dialog IDE saat design ditutup AI lewat `dialog_respond`; lolos = dialog tertutup ≤2 dtk) dan `cara_klik` (`click physical=true` sesudah `click` biasa pada HWND sama ≤60 dtk); kandidat → aktif setelah 3x lolos berturut-turut → sekali gagal kembali kandidat; pagar di kode (hanya Cancel/No/Close/Batal/Tidak/Tutup atau OK pada dialog satu tombol; Save changes & kata aksi data ditolak; diperiksa ulang saat dipakai sehingga file yang diubah tangan tidak bisa menyalakan aturan Yes); pesan dipotong 80 huruf. Dipakai: `muat_ulang.pakai_aturan` (dialog sebelum Ctrl+O & dialog tak dikenal saat membuka project), `vb6_open_designer`, `click`. Tool `learned_rules` (list/disable/delete, tanpa enable). File `aturan\learned_rules.json` (awal `[]`, masuk git). `konfigurasi.sidik_kode` kini hanya `__init__`/`core`/`broker` (yang dijalankan broker; broker tidak mengimpor `tools`, dicek) → perubahan `tools\` tidak memaksa pasang ulang.
+- **Temuan:** status IDE untuk dialog harus dibaca SEBELUM menekan tombol (sesudahnya bisa tidak terbaca → pencatatan terlewat; B1–B3 gagal di percobaan pertama, diperbaiki).
+- **Uji:** `uji_p3.py` A 21/21 + `--nyata` 5/5 (ProyekTes: Ctrl+O → Open Project → Cancel oleh AI 3x → aturan aktif → Ctrl+O ke-4 ditutup otomatis; file aturan sementara, file repo tidak disentuh). Regresi: `uji_p2no1/3/4/7`, `uji_kotak_izin` 16/16, `uji_mode_pakai` 7/7, `uji_navigasi --nyata` 17/17.
+- **Langkah berikutnya:** pengguna memasang ulang broker; no 5 README + rilis.
 
 ---
 

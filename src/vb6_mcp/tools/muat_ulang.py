@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from vb6_mcp.core import io_vb6, penjaga
-from vb6_mcp.tools import inspeksi, navigasi
+from vb6_mcp.tools import aturan, inspeksi, navigasi
 
 POLA_NAMA = re.compile(r'^Name="([^"]*)"', re.MULTILINE)
 COBA_KEYS = 4             # C7: keys ditolak saat pengguna aktif; dicoba ulang tiap 1 dtk
@@ -94,6 +94,17 @@ def _ringkas(dialog):
 def _dialog_simpan(dialog):
     pesan = " ".join(dialog.get("pesan", [])).lower()
     return "save changes" in pesan or "simpan perubahan" in pesan
+
+
+def pakai_aturan(laporan, pid, dialog_kini):
+    """P3: dialog yang punya aturan AKTIF (learned_rules) ditekan otomatis & dicatat di laporan. Sisa dikembalikan."""
+    if not dialog_kini:
+        return dialog_kini
+    ditangani, sisa = aturan.tangani_dengan_aturan(
+        dialog_kini, _tekan, lambda d: any(x["hwnd"] == d["hwnd"] for x in dialog_milik(pid)))
+    if ditangani:
+        laporan.setdefault("aturan_dipakai", []).extend(ditangani)
+    return sisa
 
 
 def tangani_sourcesafe(dialog):
@@ -173,7 +184,7 @@ def muat_ulang(jalur_vbp, nama_project):
             laporan["alasan"] = (f"IDE sedang {ide['status']}. Hentikan program dulu (IDE design), lalu panggil "
                                  "vb6_reload_project. Sampai itu, IDE masih memakai kode LAMA.")
             return laporan
-        ada = dialog_milik(ide["pid"])
+        ada = pakai_aturan(laporan, ide["pid"], dialog_milik(ide["pid"]))
         if ada:
             laporan["alasan"] = "IDE sedang menampilkan dialog; selesaikan dulu (dialogs/dialog_respond)."
             laporan["dialog"] = [_ringkas(d) for d in ada]
@@ -236,6 +247,7 @@ def muat_ulang(jalur_vbp, nama_project):
                 if d["judul"] != "Open Project":  # Open Project yang masih menutup: tunggu saja
                     lain.append(d)
             else:
+                lain = pakai_aturan(laporan, ide["pid"], lain)
                 if lain:
                     laporan["alasan"] = "Muncul dialog yang tidak dikenal saat membuka project; dibiarkan untuk diputuskan."
                     laporan["dialog"] = [_ringkas(d) for d in lain]

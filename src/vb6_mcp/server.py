@@ -12,7 +12,7 @@ from mcp.server.fastmcp import FastMCP, Image
 from PIL import Image as PILImage
 
 from vb6_mcp.core.pipa import FOLDER_DATA_PENGGUNA
-from vb6_mcp.tools import berkas, inspeksi, kompilasi, koordinat, navigasi
+from vb6_mcp.tools import aturan, berkas, inspeksi, kompilasi, koordinat, navigasi
 from vb6_mcp.tools.health import health_check as jalankan_health_check
 
 server = FastMCP("vb6-mcp")
@@ -53,7 +53,7 @@ def click(hwnd: int, x: int | None = None, y: int | None = None, physical: bool 
     Tombol aksi data (Simpan/Hapus/Ubah/Posting/Save/Delete/Update) saat aplikasi berjalan: ditolak
     bila database belum dinyatakan uji; bila sudah, broker menampilkan KOTAK IZIN di layar pengguna (C5)
     dan aksi baru dijalankan setelah pengguna mengizinkan (lihat permission_status)."""
-    return inspeksi.tunggu_izin(inspeksi.click(hwnd, x, y, physical))
+    return aturan.klik_dan_belajar(hwnd, x, y, physical)
 
 
 @server.tool()
@@ -104,7 +104,7 @@ def dialog_respond(hwnd: int, button: str) -> dict:
     """Tekan tombol pada dialog VB6 berdasarkan tulisannya (mis. 'OK', 'Yes', 'No', 'Cancel',
     'End', 'Debug', 'Continue'). Jawaban setuju (Yes/OK/Retry) pada dialog pilihan yang pesannya
     menyebut aksi data, saat aplikasi berjalan, mengikuti pagar C5 (ditolak / kotak izin pengguna)."""
-    return inspeksi.tunggu_izin(inspeksi.dialog_respond(hwnd, button))
+    return aturan.jawab_dialog_dan_belajar(hwnd, button)
 
 
 @server.tool()
@@ -212,6 +212,15 @@ def vb6_procedures(path: str, name: str | None = None) -> dict:
     (hemat: tanpa isi). Dengan name: isi prosedur itu bernomor baris (format sama vb6_read_file); terhitung
     'sudah dibaca', jadi vb6_edit_file boleh langsung dipakai pada file itu."""
     return navigasi.vb6_procedures(path, name)
+
+
+@server.tool()
+def learned_rules(action: str = "list", id: str | None = None) -> dict:
+    """Aturan hasil belajar MCP (P3, C4) di aturan\\learned_rules.json: dialog IDE yang ditutup dengan tombol
+    non-perusak, dan kelas kontrol yang butuh klik fisik. Aturan baru = kandidat; aktif sendiri setelah lolos 3x
+    berturut-turut; sekali gagal kembali kandidat. action: list | disable | delete (tidak ada enable).
+    Yes/Save, dialog Save changes, dan aksi data tidak pernah menjadi aturan."""
+    return aturan.learned_rules(action, id)
 
 
 def main():

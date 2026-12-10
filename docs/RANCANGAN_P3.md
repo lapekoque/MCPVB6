@@ -1,6 +1,6 @@
 # Rancangan P3: pertumbuhan adaptif (`learned_rules`, spesifikasi §8 C4)
 
-> **Status: DRAF, menunggu keputusan pengguna.** Disusun 10-12-2026 (lanjutan 31), sisa no 4 dari urutan yang disetujui ("jalankan saranmu").
+> **Status: DISETUJUI 10-12-2026 ("1 ya 2 ya 3 3 4 ya 5 ya"), dikerjakan & lulus (lanjutan 31).** Ukuran "lolos" yang dipakai kode: dialog **tertutup ≤2 dtk** sesudah tombol ditekan (dialog_ide); `click` berhasil (cara_klik, physical sesudah click biasa pada HWND sama ≤60 dtk). Pencatatan dialog dari `dialog_respond` mana pun saat IDE design (tidak hanya saat tool lain berjalan). Disusun 10-12-2026 (lanjutan 31), sisa no 4 dari urutan yang disetujui ("jalankan saranmu").
 
 ## 1. Tujuan
 MCP belajar dari kejadian berulang agar AI tidak mengulang percobaan yang sama. Contoh nyata dari project ini (sekarang ditulis tangan di kode/`CLAUDE.md` › Jebakan): dialog SourceSafe saat membuka project (Login → Cancel, "Add to SourceSafe?" → No), judul jendela dimaksimalkan tanpa nama project, kontrol yang tidak menanggapi klik lewat pesan sehingga perlu klik fisik.
