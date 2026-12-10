@@ -130,6 +130,34 @@ def main():
                     antre.append((c, dalam + 1))
         return []
 
+    def keadaan_ringkas():
+        k = keadaan()
+        return {"fg": k["judul_fg"][:40], "kursor": k["kursor"]}
+
+    def dialog_proses():
+        """Dialog standar (#32770) milik IDE ProyekTes yang terlihat."""
+        hasil = []
+
+        def periksa(h, _):
+            if win32gui.GetClassName(h) == "#32770" and win32gui.IsWindowVisible(h) \
+                    and win32process.GetWindowThreadProcessId(h)[1] == pid:
+                hasil.append(h)
+            return True
+        win32gui.EnumWindows(periksa, None)
+        return hasil
+
+    def batalkan(dlg):
+        judul = win32gui.GetWindowText(dlg)
+        batal = win32gui.FindWindowEx(dlg, 0, "Button", "Cancel")
+        if not batal:
+            return f"{judul}: tombol Cancel tidak ada (dibiarkan)"
+        win32gui.PostMessage(batal, win32con.BM_CLICK, 0, 0)
+        return f"{judul}: Cancel"
+
+    def bersihkan():
+        for d in dialog_proses():
+            laporan.setdefault("dibersihkan", []).append(batalkan(d))
+            time.sleep(0.5)
     from pywinauto.uia_defines import get_elem_interface
     jejak_menu = []
     laporan["jejak_menu"] = jejak_menu
@@ -156,7 +184,7 @@ def main():
                     get_elem_interface(item.element_info.element, "Invoke").Invoke()
                 elif cara == "legacy":
                     get_elem_interface(item.element_info.element, "LegacyIAccessible").DoDefaultAction()
-                jejak_menu.append({"item": item.window_text(), "cara": cara, "ok": True})
+                jejak_menu.append({"item": item.window_text(), "cara": cara, "ok": True, **keadaan_ringkas()})
                 return cara
             except Exception as g:
                 galat.append(f"{cara}: {type(g).__name__}")
@@ -199,7 +227,7 @@ def main():
             for nama in jalur[1:]:
                 aksi(kini, ["expand", "invoke", "legacy"])
                 kini, letak = submenu(kini, nama)
-                jejak_menu.append({"ditemukan": kini.window_text(), "letak": letak})
+                jejak_menu.append({"ditemukan": kini.window_text(), "letak": letak, **keadaan_ringkas()})
             return aksi(kini, ["invoke", "legacy"])
         except Exception:
             tutup_menu(atas[0])
@@ -214,15 +242,22 @@ def main():
     @langkah("E2 File > Open Project lewat UIA, lalu Cancel lewat BM_CLICK")
     def _():
         cara = jalankan_menu(["File", "Open Project"])
-        dlg = tunggu(lambda: jendela_proses(pid, "Open Project"))
-        if not dlg:
-            return {"cara": cara, "dialog_muncul": False}
-        batal = win32gui.FindWindowEx(dlg[0], 0, "Button", "Cancel")
-        win32gui.PostMessage(batal, win32con.BM_CLICK, 0, 0)
-        tertutup = tunggu(lambda: not jendela_proses(pid, "Open Project"))
-        return {"cara": cara, "dialog_muncul": True, "tertutup_cancel": bool(tertutup)}
+        # IDE punya perubahan belum disimpan -> "Save changes" (judul "Microsoft Visual Basic") muncul dulu.
+        # HANYA Cancel yang ditekan (aturan: Save changes tidak pernah dijawab Yes/No).
+        ditutup = []
+        for _ulang in range(3):
+            dlg = tunggu(lambda: dialog_proses(), 4)
+            if not dlg:
+                break
+            ditutup.append(batalkan(dlg[0]))
+            if not tunggu(lambda: dlg[0] not in dialog_proses(), 4):
+                ditutup.append("dialog TIDAK tertutup")
+                break
+        return {"cara": cara, "dialog_dibatalkan": ditutup}
 
-    @langkah("E3 pilih FormTes di Project Explorer (TVM_SELECTITEM) + View > Object (UIA)")
+    bersihkan()
+
+    @langkah("E3 pilih FormTes di Project Explorer (TVM_SELECTITEM) + View > Code (UIA)")
     def _():
         w32 = Application(backend="win32").connect(process=pid)
         pohon = None
@@ -242,10 +277,12 @@ def main():
                         # TANPA cucu.select(): pywinauto memanggil set_focus() dulu (merebut fokus)
                         pohon.send_message(TVM_SELECTITEM, TVGN_CARET, cucu.elem)
                         dipilih = cucu.text()
-        cara = jalankan_menu(["View", "Object"])
+        cara = jalankan_menu(["View", "Code"])
         nama_form = (dipilih or "").split(" (")[0]
-        ada = tunggu(lambda: f"{nama_form} (Form)" in win32gui.GetWindowText(ide), 4)
+        ada = tunggu(lambda: f"{nama_form} (Code)" in win32gui.GetWindowText(ide), 4)
         return {"dipilih": dipilih, "cara": cara, "desainer_terbuka": bool(ada)}
+
+    bersihkan()
 
     @langkah("E4 Run > Start lewat UIA, lalu Run > End lewat UIA")
     def _():

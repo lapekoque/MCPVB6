@@ -1,0 +1,10 @@
+
+=== E1 daftar menu IDE (UIA)
+
+=== E2 File > Open Project lewat UIA, lalu Cancel lewat BM_CLICK
+
+=== E3 pilih FormTes di Project Explorer (TVM_SELECTITEM) + View > Object (UIA)
+
+=== E4 Run > Start lewat UIA, lalu Run > End lewat UIA
+
+=== E5 WM_KEYDOWN HOME sebagai pesan ke Project Explorer
