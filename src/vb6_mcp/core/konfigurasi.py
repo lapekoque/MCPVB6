@@ -49,7 +49,7 @@ class FolderProjectDitolak(ValueError):
     """Isi folder_project di config tidak diterima (bukan jalur lengkap, akar drive, folder sistem)."""
 
 
-def _periksa_folder_project(teks):
+def periksa_folder_project(teks, tolak_repo=False):
     jalur = Path(str(teks).strip().strip('"'))
     if not jalur.is_absolute() or str(jalur).startswith(("\\\\", "//")):
         raise FolderProjectDitolak(f"bukan jalur lengkap lokal: {teks}")
@@ -60,13 +60,67 @@ def _periksa_folder_project(teks):
     for f in terlarang:
         if nyata == f or f in nyata.parents:
             raise FolderProjectDitolak(f"folder sistem tidak boleh: {teks}")
+    if tolak_repo:
+        repo = FOLDER_MCP.resolve()
+        if nyata == repo or repo in nyata.parents:
+            raise FolderProjectDitolak(f"folder repo MCP tidak boleh didaftarkan sebagai folder project: {teks}")
     return nyata
+
+
+_periksa_folder_project = periksa_folder_project
+
+
+def simpan_folder_project(daftar_folder, file_config=None):
+    """Simpan daftar `folder_project` ke config broker terpasang secara atomik (UTF-8 tanpa BOM).
+    Nilai lama (`vb6`, `folder_repo`, `safety_guardrails`) dipertahankan."""
+    target = Path(file_config) if file_config is not None else FILE_CONFIG_TERPASANG
+    data = {}
+    if target.is_file():
+        with open(target, encoding="utf-8") as berkas:
+            data = json.load(berkas)
+        if not isinstance(data, dict):
+            data = {}
+    if not isinstance(data.get("vb6"), dict):
+        data["vb6"] = {"exe_path": VB6_EXE_BAWAAN}
+    elif not data["vb6"].get("exe_path"):
+        data["vb6"]["exe_path"] = VB6_EXE_BAWAAN
+    if not data.get("folder_repo"):
+        data["folder_repo"] = str(FOLDER_MCP.resolve())
+    if not isinstance(data.get("safety_guardrails"), dict):
+        data["safety_guardrails"] = {"db_target_declared": "belum"}
+    elif "db_target_declared" not in data["safety_guardrails"]:
+        data["safety_guardrails"]["db_target_declared"] = "belum"
+
+    bersih = []
+    terlihat = set()
+    for teks in daftar_folder:
+        nyata = periksa_folder_project(teks, tolak_repo=True)
+        kunci = os.path.normcase(str(nyata))
+        if kunci not in terlihat:
+            terlihat.add(kunci)
+            bersih.append(str(nyata))
+    data["folder_project"] = bersih
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    sementara = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+    try:
+        with open(sementara, "w", encoding="utf-8", newline="\n") as tulis:
+            json.dump(data, tulis, indent=2, ensure_ascii=False)
+        os.replace(sementara, target)
+    except Exception:
+        if sementara.exists():
+            try:
+                sementara.unlink()
+            except OSError:
+                pass
+        raise
+    return tuple(Path(p) for p in bersih)
 
 
 def folder_project_terdaftar():
     """(daftar Path, asal, galat). Folder uji repo (tes\\proyek_vb6) selalu ada. Folder project lain HANYA dari
     `folder_project` di config broker terpasang (Program Files, hanya Admin bisa mengubah; diisi pasang_broker.ps1
-    -TambahFolderProject). Broker belum terpasang -> hanya folder uji. Dibaca sekali saat proses menyala."""
+    atau jendela broker). Broker belum terpasang -> hanya folder uji."""
     folder = [FOLDER_MCP / "tes" / "proyek_vb6"]
     galat = []
     if not FILE_CONFIG_TERPASANG.is_file():
@@ -78,7 +132,7 @@ def folder_project_terdaftar():
         return tuple(folder), str(FILE_CONFIG_TERPASANG), [f"config tidak terbaca: {kesalahan}"]
     for teks in daftar if isinstance(daftar, list) else []:
         try:
-            folder.append(_periksa_folder_project(teks))
+            folder.append(periksa_folder_project(teks))
         except FolderProjectDitolak as kesalahan:
             galat.append(str(kesalahan))
     return tuple(folder), str(FILE_CONFIG_TERPASANG), galat

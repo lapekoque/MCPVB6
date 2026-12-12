@@ -27,8 +27,8 @@ import win32security
 import winerror
 
 from vb6_mcp import __version__
-from vb6_mcp.core import (buat_exe, compat, dialog, interaksi, jendela, kotak_izin, kotak_konsultasi, manifest,
-                          tangkap)
+from vb6_mcp.core import (buat_exe, compat, dialog, interaksi, jendela, kotak_folder, kotak_izin,
+                          kotak_konsultasi, manifest, tangkap)
 from vb6_mcp.core.konfigurasi import (FILE_CONFIG, FOLDER_KODE, FOLDER_MCP, MODE, NAMA_PIPE_BROKER,
                                       baca_konfigurasi, sidik_kode)
 from vb6_mcp.core.pipa import FILE_JEJAK, FILE_TOKEN, FOLDER_DATA_PENGGUNA, GagalBroker, baca_pesan, kirim_pesan
@@ -191,6 +191,26 @@ def operasi_status_konsultasi(argumen, _keadaan):
         raise interaksi.AksiDitolak(galat.args[0]) from None
 
 
+def operasi_minta_daftar_folder(argumen, _keadaan):
+    """Ajukan pendaftaran folder project VB6 baru lewat jendela milik broker Admin."""
+    try:
+        return kotak_folder.minta_daftar(
+            argumen["path"],
+            argumen.get("alasan", ""),
+            argumen.get("dari", "AI"),
+        )
+    except (ValueError, KeyError, PermissionError, OSError) as galat:
+        raise interaksi.AksiDitolak(str(galat)) from None
+
+
+def operasi_status_daftar_folder(argumen, _keadaan):
+    """Keadaan permintaan pendaftaran folder project (menunggu / diizinkan / ditolak)."""
+    try:
+        return kotak_folder.ambil(argumen["id"])
+    except KeyError as galat:
+        raise interaksi.AksiDitolak(galat.args[0]) from None
+
+
 # Hanya operasi di daftar ini yang dijalankan broker. Operasi baru ditambah di sini, satu per satu.
 DAFTAR_OPERASI = {
     "ping": operasi_ping,
@@ -208,6 +228,8 @@ DAFTAR_OPERASI = {
     "status_izin": operasi_status_izin,
     "tanya_programmer": operasi_tanya_programmer,
     "status_konsultasi": operasi_status_konsultasi,
+    "minta_daftar_folder": operasi_minta_daftar_folder,
+    "status_daftar_folder": operasi_status_daftar_folder,
 }
 
 

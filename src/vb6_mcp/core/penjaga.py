@@ -21,23 +21,48 @@ import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from vb6_mcp.core import compat
+from vb6_mcp.core import compat, konfigurasi
 from vb6_mcp.core.konfigurasi import folder_project_terdaftar
 
 NAMA_KUNCI = ".mcp_vb6.lock"
 FOLDER_BACKUP = ".backup_mcp"
 NAMA_JURNAL = "jurnal.jsonl"
-KUNCI_BASI_DETIK = 10 * 60   # operasi tulis ≤15 dtk (C8); kunci lebih tua dari ini pasti tertinggal
+KUNCI_BASI_DETIK = 10 * 60   # operasi tulis <=15 dtk (C8); kunci lebih tua dari ini pasti tertinggal
 TUNGGU_KUNCI_DETIK = 3
 BACKUP_MAKS_PER_FILE = 20
 BACKUP_MAKS_HARI = 30
 
 # Keputusan pengguna 07-12-2026 (rancangan P2 no. 2): selama P2 hanya ProyekTes yang terdaftar.
 # SystemAdministration ditambahkan 10-12-2026 setelah P2 lulus, atas pernyataan pengguna ("1 ya").
-# Folder ditambah PENGGUNA (Admin): pasang_broker.ps1 -TambahFolderProject "<folder>"; AI tidak bisa menambahnya.
-# Sejak 12-12-2026 ("2 ya"): daftar folder dibaca dari config broker terpasang (Program Files, hanya Admin),
-# bukan ditulis di kode, agar tim RS bisa memakai MCP untuk project masing-masing tanpa mengubah kode.
+# Folder ditambah PENGGUNA (Admin): jendela broker / Start Menu Atur Folder Project (MCP) / pasang_broker.ps1;
+# AI tidak bisa menyetujuinya sendiri. Dibaca dari config broker terpasang (Program Files) dan dimuat ulang otomatis
+# bila config berubah, sehingga pindah proyek (mis. IGD -> Laborat) langsung aktif tanpa restart.
 FOLDER_TERDAFTAR, ASAL_FOLDER_TERDAFTAR, GALAT_FOLDER_TERDAFTAR = folder_project_terdaftar()
+_SIDIK_CONFIG_TERAKHIR = None
+
+
+def _sidik_config():
+    """Sidik file config terpasang: (path, ada, mtime_ns, size) untuk mendeteksi perubahan dari broker."""
+    jalur = konfigurasi.FILE_CONFIG_TERPASANG
+    try:
+        st = jalur.stat()
+        return (str(jalur), True, st.st_mtime_ns, st.st_size)
+    except OSError:
+        return (str(jalur), False, 0, 0)
+
+
+_SIDIK_CONFIG_TERAKHIR = _sidik_config()
+
+
+def muat_ulang_folder_terdaftar(paksa=False):
+    """Perbarui FOLDER_TERDAFTAR bila file config broker berubah (atau `paksa=True`)."""
+    global FOLDER_TERDAFTAR, ASAL_FOLDER_TERDAFTAR, GALAT_FOLDER_TERDAFTAR, _SIDIK_CONFIG_TERAKHIR
+    sidik = _sidik_config()
+    if not paksa and sidik == _SIDIK_CONFIG_TERAKHIR:
+        return FOLDER_TERDAFTAR
+    FOLDER_TERDAFTAR, ASAL_FOLDER_TERDAFTAR, GALAT_FOLDER_TERDAFTAR = konfigurasi.folder_project_terdaftar()
+    _SIDIK_CONFIG_TERAKHIR = sidik
+    return FOLDER_TERDAFTAR
 
 
 class JalurDitolak(Exception):
@@ -51,6 +76,7 @@ def _nyata(jalur):
 
 def folder_terdaftar():
     """Daftar folder project terdaftar (string) untuk dilaporkan ke AI."""
+    muat_ulang_folder_terdaftar()
     return [str(folder) for folder in FOLDER_TERDAFTAR]
 
 
@@ -60,6 +86,7 @@ def periksa_jalur(jalur):
     Ditolak: jalur relatif, jalur perangkat/UNC (\\\\?\\, \\\\server\\), aliran data NTFS (file:aliran),
     dan jalur yang sesudah dinormalisasi keluar dari folder terdaftar.
     """
+    muat_ulang_folder_terdaftar()
     teks = str(jalur).strip().strip('"')
     if not teks:
         raise JalurDitolak("Jalur kosong.")
@@ -77,12 +104,14 @@ def periksa_jalur(jalur):
             return Path(os.path.realpath(teks))
     raise JalurDitolak(
         f"Jalur di luar folder project terdaftar. Terdaftar: {folder_terdaftar()}. "
-        "Folder lain baru bisa dipakai setelah pengguna menyatakannya."
+        "AI bisa mengajukan pendaftaran folder lewat request_project_folder (muncul jendela izin broker), "
+        "atau pengguna membukanya lewat Start Menu -> Atur Folder Project (MCP)."
     )
 
 
 def akar_project(jalur):
     """Folder terdaftar (Path) yang memuat jalur ini; jalur harus sudah lolos periksa_jalur."""
+    muat_ulang_folder_terdaftar()
     nyata = _nyata(jalur)
     for folder in FOLDER_TERDAFTAR:
         akar = _nyata(folder)

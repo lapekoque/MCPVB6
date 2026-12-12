@@ -12,7 +12,7 @@ from mcp.server.fastmcp import FastMCP, Image
 from PIL import Image as PILImage
 
 from vb6_mcp.core.pipa import FOLDER_DATA_PENGGUNA
-from vb6_mcp.tools import aturan, berkas, inspeksi, kompilasi, konsultasi, koordinat, navigasi
+from vb6_mcp.tools import aturan, berkas, folder, inspeksi, kompilasi, konsultasi, koordinat, navigasi
 from vb6_mcp.tools.health import health_check as jalankan_health_check
 
 server = FastMCP("vb6-mcp")
@@ -150,6 +150,21 @@ def consult_status(id: str) -> dict:
     """Keadaan pertanyaan Kotak Konsultasi (menunggu / dijawab / nanti) + jawaban programmer; menunggu ±9 dtk
     selama masih 'menunggu'. Pertanyaan tidak kedaluwarsa."""
     return konsultasi.consult_status(id)
+
+
+@server.tool()
+def request_project_folder(path: str, reason: str = "", asked_by: str = "AI") -> dict:
+    """Ajukan pendaftaran folder project VB6 baru (mis. saat pindah dari IGD ke Laborat) lewat jendela
+    milik broker Admin di layar programmer. AI tidak bisa menyetujuinya sendiri. Bila disetujui, folder
+    langsung tersimpan dan aktif di sesi ini tanpa PowerShell, restart broker, atau Reconnect MCP.
+    Menunggu ±9 dtk; bila status masih 'menunggu', lanjutkan dengan project_folder_status(id)."""
+    return folder.request_project_folder(path, reason, asked_by)
+
+
+@server.tool()
+def project_folder_status(id: str) -> dict:
+    """Lanjut menunggu (±9 dtk) persetujuan pendaftaran folder project dari request_project_folder."""
+    return folder.project_folder_status(id)
 
 
 @server.tool()

@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 40). Ringkasnya: Kotak Konsultasi terbukti; kotak Obat menunggu programmer siap (jawaban 12-12 hanya uji); push pertama ke GitHub (repo private) setelah repo siap. Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 41). Ringkasnya: pemasang 1-klik `pasang.cmd`, jendela daftar folder project broker + reload dinamis, dan video panduan `docs/PANDUAN_PASANG_MCP_VB6.mp4` selesai; menunggu pengguna menjalankan `pasang.cmd` sebagai Admin untuk memperbarui broker terpasang, push pertama ke GitHub (repo private) setelah repo siap, dan diskusi kotak Obat `frmKonfigurasiPaket` (jawaban 12-12 hanya uji).
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -20,6 +20,37 @@
 3. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 4. Uji yang sudah ada di `tes/skrip/` (daftar dan syaratnya ada di `CLAUDE.md`), dan spike di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 5. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 12-12-2026 (lanjutan 41): pemasang 1-klik, jendela daftar folder broker (tanpa PowerShell), & video panduan
+
+- **Oleh:** Antigravity / Gemini 4 Neon (High)
+- **Kata pengguna:** "kalo ada pket diluar mcp, sekalin kaitkan aatu downloadkan sediakan paket2nya, biar pasangnya semudah mungkin", "daftarinnya ga usah lwwat powershel, buatin aja tampilan komunikasi tadi itu", "bisa bikinkan video pasangnya ya biar lebih mudah dipahami", lalu "oke lakukan".
+- **Dikerjakan:**
+  - **Reload config dinamis & simpan atomik:**
+    - `src/vb6_mcp/core/konfigurasi.py`: tambah `periksa_folder_project(teks, tolak_repo=False)` (tolak juga repo `C:\MCPVB6`) dan `simpan_folder_project(daftar_folder)` (tulis atomik UTF-8 tanpa BOM ke `FILE_CONFIG_TERPASANG` sambil mempertahankan `vb6`, `folder_repo`, `safety_guardrails`).
+    - `src/vb6_mcp/core/penjaga.py`: tambah `_sidik_config()` + `muat_ulang_folder_terdaftar()`, dipanggil di `folder_terdaftar()`, `periksa_jalur()`, dan `akar_project()` sehingga perubahan folder (mis. IGD -> Laborat) langsung aktif tanpa restart broker/Reconnect MCP.
+  - **Jendela Daftar Folder Project milik broker Admin:**
+    - `src/vb6_mcp/core/kotak_folder.py` (baru): jendela permintaan AI (`minta_daftar`, `ambil`, `_putuskan`, batas ≥1,5 dtk, `SWP_NOACTIVATE`, kedip taskbar, daftar `.vbp`, tombol *Izinkan & Daftarkan* / *Pilih Folder Lain...* / *Tolak* bawaan) + mode mandiri (`buka_pengelola_mandiri()` dari Start Menu).
+    - `src/vb6_mcp/broker/server_broker.py`: tambah operasi `minta_daftar_folder` & `status_daftar_folder`.
+    - `jalankan_broker.py`: tambah flag `--atur-folder` (cek manifest & Admin di mode pakai).
+    - `src/vb6_mcp/tools/folder.py` (baru) + `src/vb6_mcp/server.py`: tool `request_project_folder` & `project_folder_status` (total 27 tool).
+    - `src/vb6_mcp/tools/health.py`: muat ulang daftar folder di awal `health_check()` dan perbarui teks peringatan.
+    - `pasang_broker.ps1`: buat shortcut kedua di Start Menu **Atur Folder Project (MCP)** (`pythonw.exe -I -B jalankan_broker.py --atur-folder`, `SLDF_RUNAS_USER`), plus perbaiki `.TrimEnd('\')`.
+  - **Pemasang otomatis 1-klik (mode hybrid online/offline):**
+    - `pasang.cmd` + `pasang.ps1`: auto-elevasi UAC, cek/pasang Python 3.12 (64-bit) dari `paket_offline\` atau `winget`/python.org, buat `.venv` & pasang `requirements.txt`, pasang broker, dan daftarkan `vb6-mcp` ke Claude Code (`--scope user`) & Antigravity (`tools/daftar_harness.py` ke `~/.gemini/config/mcp_config.json`), lalu verifikasi `--cek`.
+    - `buat_paket_offline.ps1` + `.gitignore` (`paket_offline/`).
+  - **Video panduan & dokumen:**
+    - `tes/skrip/buat_video_pasang.py` + `docs/PANDUAN_PASANG_MCP_VB6.mp4` (66,0 dtk, 670,4 KB, 1280x720 H.264, 6 keyframe diperiksa visual).
+    - `docs/CARA_PASANG.md` & `README.md` diperbarui.
+- **Uji:**
+  - `uji_kotak_folder.py` **18/18 LULUS** (termasuk tool 27, scan `.vbp`, tolak UNC/akar/sistem/repo, batas 1,5 dtk, reload dinamis `penjaga` tanpa restart, `daftar_harness` Antigravity, parse PS 5.1 & ASCII 0 galat, `pasang.ps1 -CekSaja -TanpaJeda`).
+  - Regresi non-Admin: `uji_folder_config.py` 7/7, `uji_konsultasi.py` 19/19 (A1 disesuaikan `>=25 tool`), `uji_mode_pakai.py` 7/7, `uji_kotak_izin.py` 16/16, `uji_p2no1.py`–`p2no4.py` semua lulus, `uji_p3.py` 21/21, `uji_keyboard_pesan.py` 17/17, `uji_mcp.py` 27 tool lulus; `ffmpeg -v error` MP4 exit 0.
+- **Langkah berikutnya:**
+  1. Pengguna menjalankan `pasang.cmd` (setelah menutup broker lama bila menyala) untuk memasang broker terbaru + shortcut **Atur Folder Project (MCP)** dan menguji daftar folder secara nyata.
+  2. Push GitHub (`origin` private) setelah repo dibuat pengguna.
+  3. Lanjut diskusi kotak Obat `frmKonfigurasiPaket` (lewat percakapan harness).
 
 ---
 

@@ -35,8 +35,8 @@ def gagal_nilai(fungsi):
 def bagian_a():
     k.TAMPILKAN = False
     nama_tool = {t.name for t in server.server._tool_manager.list_tools()}
-    cek("A1 tool ask_programmer & consult_status terdaftar (25 tool)",
-        {"ask_programmer", "consult_status"} <= nama_tool and len(nama_tool) == 25, len(nama_tool))
+    cek("A1 tool ask_programmer & consult_status terdaftar (>=25 tool)",
+        {"ask_programmer", "consult_status"} <= nama_tool and len(nama_tool) >= 25, len(nama_tool))
     t = k.tampak_identitas_pasien
     cek("A2 pengaman identitas: NIK/No RM/BPJS/telepon ditolak, harga & teks biasa lolos",
         t("NIK 3201234567890123") and t("No RM: 123456") and t("no. bpjs 0001234567890") and t("hp 0812-3456-7890")

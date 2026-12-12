@@ -35,6 +35,7 @@ $python  = Join-Path $tujuan 'python'
 $app     = Join-Path $tujuan 'app'
 $config  = Join-Path $tujuan 'config.json'
 $pintas  = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'Broker VB6 (MCP).lnk'
+$pintasFolder = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'Atur Folder Project (MCP).lnk'
 
 function Tulis-Langkah($teks) { Write-Host "`n== $teks" -ForegroundColor Cyan }
 function Salin-Folder($dari, $ke) {
@@ -67,12 +68,12 @@ if (Test-Path $config) {
 if (-not (Test-Path $exeVb6)) { throw "VB6.EXE tidak ditemukan: $exeVb6" }
 foreach ($f in $TambahFolderProject) {
     if (-not (Test-Path $f -PathType Container)) { throw "Folder project tidak ada: $f" }
-    $penuh = (Resolve-Path $f).Path.TrimEnd('')
+    $penuh = (Resolve-Path $f).Path.TrimEnd('\')
     if ($penuh.Length -le 3) { throw "Akar drive tidak boleh dijadikan folder project: $f" }
     if (-not ($folderProject | Where-Object { $_ -ieq $penuh })) { [void]$folderProject.Add($penuh) }
 }
 foreach ($f in $HapusFolderProject) {
-    $hapus = @($folderProject | Where-Object { $_ -ieq $f.TrimEnd('') })
+    $hapus = @($folderProject | Where-Object { $_ -ieq $f.TrimEnd('\') })
     foreach ($h in $hapus) { $folderProject.Remove($h) }
 }
 if ($HanyaFolder -and -not (Test-Path $config)) { throw "Broker belum terpasang; jalankan tanpa -HanyaFolder dulu." }
@@ -135,17 +136,26 @@ Write-Host "Pengguna biasa tidak bisa menulis ke $tujuan : OK"
 
 # ---- 5. shortcut Start Menu (selalu Run as administrator)
 Tulis-Langkah "5. Shortcut Start Menu"
-$wsh = New-Object -ComObject WScript.Shell
-$lnk = $wsh.CreateShortcut($pintas)
-$lnk.TargetPath = $pyExe
-$lnk.Arguments = "-I -B `"$app\jalankan_broker.py`""
-$lnk.WorkingDirectory = $app
-$lnk.Description = 'Broker VB6 (MCP) mode pakai - bagian Admin MCP-VB6'
-$lnk.Save()
-$bita = [IO.File]::ReadAllBytes($pintas)
-$bita[0x15] = $bita[0x15] -bor 0x20   # SLDF_RUNAS_USER: selalu minta Admin
-[IO.File]::WriteAllBytes($pintas, $bita)
+function Buat-ShortcutAdmin($jalurShortcut, $target, $argumen, $deskripsi) {
+    $wsh = New-Object -ComObject WScript.Shell
+    $lnk = $wsh.CreateShortcut($jalurShortcut)
+    $lnk.TargetPath = $target
+    $lnk.Arguments = $argumen
+    $lnk.WorkingDirectory = $app
+    $lnk.Description = $deskripsi
+    $lnk.Save()
+    $bita = [IO.File]::ReadAllBytes($jalurShortcut)
+    $bita[0x15] = $bita[0x15] -bor 0x20   # SLDF_RUNAS_USER: selalu minta Admin
+    [IO.File]::WriteAllBytes($jalurShortcut, $bita)
+}
+
+Buat-ShortcutAdmin $pintas $pyExe "-I -B `"$app\jalankan_broker.py`"" 'Broker VB6 (MCP) mode pakai - bagian Admin MCP-VB6'
 Write-Host "Shortcut: $pintas"
+
+$pywExe = Join-Path $python 'pythonw.exe'
+if (-not (Test-Path $pywExe)) { $pywExe = $pyExe }
+Buat-ShortcutAdmin $pintasFolder $pywExe "-I -B `"$app\jalankan_broker.py`" --atur-folder" 'Atur daftar folder project VB6 yang boleh diakses MCP'
+Write-Host "Shortcut: $pintasFolder"
 
 Write-Host "`nSELESAI. Nyalakan broker: Start Menu -> Broker VB6 (MCP) -> Yes di UAC." -ForegroundColor Green
 Write-Host "Sidik kode terpasang: $($hasilImpor -replace '^pakai ', '')"

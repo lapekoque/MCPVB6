@@ -101,9 +101,9 @@ def susun_peringatan(hasil):
     peringatan = []
     k = hasil.get("konfigurasi", {})
     if len(k.get("folder_project_terdaftar", [])) <= 1:
-        peringatan.append("Belum ada folder project VB6 terdaftar (hanya folder uji). Pengguna menambahkannya di "
-                          "PowerShell Admin: powershell -ExecutionPolicy Bypass -File C:\\MCPVB6\\pasang_broker.ps1 "
-                          "-TambahFolderProject \"<folder project>\", lalu /mcp Reconnect.")
+        peringatan.append("Belum ada folder project VB6 terdaftar (hanya folder uji). Klik Start Menu -> "
+                          "Atur Folder Project (MCP), atau minta AI mengajukan pendaftaran lewat request_project_folder "
+                          "(tanpa PowerShell).")
     for g in k.get("folder_project_ditolak", []):
         peringatan.append(f"Folder project di config broker ditolak: {g}")
     python = hasil["python"]
@@ -179,6 +179,7 @@ def susun_peringatan(hasil):
 
 def health_check():
     """Menjalankan semua pemeriksaan dan mengembalikan hasil dalam bentuk dict (siap jadi JSON)."""
+    penjaga.muat_ulang_folder_terdaftar()
     konfigurasi = baca_konfigurasi()
     mode_dpi = compat.aktifkan_dpi_awareness()
 
