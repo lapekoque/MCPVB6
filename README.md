@@ -4,7 +4,7 @@ Server **MCP** (Model Context Protocol) agar asisten AI (Claude Code, dll.) bisa
 
 **Pengguna baru (tim RS): baca [`docs/CARA_PASANG.md`](docs/CARA_PASANG.md)** dan lihat video panduan [`docs/PANDUAN_PASANG_MCP_VB6.mp4`](docs/PANDUAN_PASANG_MCP_VB6.mp4) — pemasangan 1-klik (`pasang.cmd`), pakai sehari-hari, aturan kerja bersama AI, masalah umum.
 
-Versi: lihat `src/vb6_mcp/__init__.py`. Spesifikasi: `docs/SPESIFIKASI_MCP.md` (§8 berlaku). Riwayat: `docs/RIWAYAT_PERKEMBANGAN.md`.
+Versi: lihat `src/vb6_mcp/__init__.py`. Spesifikasi: `docs/SPESIFIKASI_MCP.md` (§8 berlaku). Umpan balik & perbaikan MCP tim (`gap-mcp`): [`docs/ALUR_UMPAN_BALIK_TIM.md`](docs/ALUR_UMPAN_BALIK_TIM.md). Rancangan Fase 2 (status: **DITUNDA**): [`docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md`](docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md). Riwayat: `docs/RIWAYAT_PERKEMBANGAN.md`.
 
 ## Arsitektur singkat
 
@@ -64,14 +64,14 @@ Uraian lengkap setiap tool ada di docstring `src/vb6_mcp/server.py` (itulah yang
 | Keyboard & kursor | **Keyboard sendiri MCP**: tombol dikirim sebagai pesan ke jendela VB6, sehingga fokus, jendela, dan kursor pengguna tidak disentuh (pengguna tetap bekerja di jendela lain). Cadangan: menu IDE lewat UI Automation lalu fokus dikembalikan (±0,3 dtk); terakhir input fisik, hanya saat pengguna diam (C7). **Kursor bayangan AI** (tanda oranye tembus klik) menunjukkan titik yang sedang diketik/diklik MCP |
 | Konsultasi | AI bertanya ke programmer lewat **Kotak Konsultasi** milik broker (pertanyaan, pilihan bernomor + saran AI, catatan bebas). Jendela tampil di atas tanpa merebut fokus, kedip taskbar, tidak kedaluwarsa, ada antrean, "Nanti" = ditunda. AI tidak bisa menjawabnya (UIPI). Jawaban dicatat broker ke `<folder project>\.mcp_vb6\KONSULTASI.md` (tidak masuk git), atau `docs\KONSULTASI.md` untuk konsultasi tentang MCP. Teks yang tampak berisi identitas pasien ditolak. Centang "hanya uji" = jawaban dicatat sebagai uji, bukan keputusan. Kotak ini **hanya** untuk hal yang perlu dikerjakan/dipastikan programmer; obrolan biasa tetap lewat percakapan harness |
 | Waktu (C8) | Setiap tool ≤ ±15 dtk; pekerjaan lama (compile, kotak izin) dilanjutkan dengan `*_status` |
-| Privasi (C6) | Jejak broker tanpa isi teks kontrol; screenshot bisa disamarkan; MCP tidak membuka database aplikasi |
+| Privasi (C6) | Jejak broker tanpa isi teks kontrol; log terstruktur tool di `%LOCALAPPDATA%\vb6-mcp\tool_log.jsonl` otomatis menyamarkan pola identitas pasien (§14); screenshot bisa disamarkan; MCP tidak membuka database aplikasi |
 | Belajar (P3) | `aturan\learned_rules.json`: hanya aksi non-perusak (Cancel/No/Close, OK pada dialog satu tombol, klik fisik), aktif setelah 3x lolos; Yes/Save/aksi data tidak pernah menjadi aturan |
 
 `db_target_declared` milik broker ada di `C:\Program Files\vb6-mcp-bundle\config.json` (disunting pengguna sebagai Admin, lalu broker dinyalakan ulang). Bawaan `belum`: semua aksi data ditolak.
 
 ## Uji
 
-Skrip di `tes\skrip\` (menyalakan server MCP sendiri, tanpa harness). Daftar dan syarat tiap skrip: `CLAUDE.md` › *Cara melanjutkan* no. 3. Yang tanpa VB6: `uji_p2no1.py`, `uji_p2no2.py`, `uji_p2no3.py`, `uji_p2no4.py`, `uji_p2no7.py`, `uji_navigasi.py`, `uji_kotak_izin.py`, `uji_mode_pakai.py`, `uji_p3.py`, `uji_kotak_folder.py`.
+Skrip di `tes\skrip\` (menyalakan server MCP sendiri, tanpa harness). Daftar dan syarat tiap skrip: `CLAUDE.md` › *Cara melanjutkan* no. 3. Yang tanpa VB6: `uji_p2no1.py`, `uji_p2no2.py`, `uji_p2no3.py`, `uji_p2no4.py`, `uji_p2no7.py`, `uji_navigasi.py`, `uji_kotak_izin.py`, `uji_mode_pakai.py`, `uji_p3.py`, `uji_kotak_folder.py`, `uji_log_tool.py`.
 
 ## Batasan yang diketahui
 

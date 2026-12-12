@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 41). Ringkasnya: pemasang 1-klik `pasang.cmd`, **Atur Folder Project (MCP)**, dan video panduan `docs/PANDUAN_PASANG_MCP_VB6.mp4` terbukti nyata (`uji_mode_pakai` 18/18, `uji_folder_config` 9/9) serta sudah push pertama ke GitHub private (`origin/main`); berikutnya undang collaborator tim RS & lanjut diskusi kotak Obat `frmKonfigurasiPaket` (jawaban 12-12 hanya uji).
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 42). Ringkasnya: log terstruktur tool MCP (`tool_log.jsonl`), `.gitattributes`, alur PR umpan balik tim (`gap-mcp`), dan dokumen Fase 2 (`DITUNDA`) selesai; berikutnya undang collaborator tim RS di GitHub & lanjut diskusi kotak Obat `frmKonfigurasiPaket` (jawaban 12-12 hanya uji).
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -20,6 +20,26 @@
 3. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 4. Uji yang sudah ada di `tes/skrip/` (daftar dan syaratnya ada di `CLAUDE.md`), dan spike di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 5. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 12-12-2026 (lanjutan 42): log terstruktur §14, .gitattributes, alur PR umpan balik tim, & dokumen Fase 2
+
+- **Oleh:** Antigravity / Gemini 4 Neon (High)
+- **Kata pengguna:** menelaah dokumen "MCP VB6 — Siklus Belajar & Perbaikan Otomatis", lalu "fokus pda pembelajaran pengalamanpada tim saat mcp dipake , pastik an ada bbrp masalh yg akan muncul, itu dicaatat dan di fixing lalu jadi usulan untuk memeprbarui repo ... oke kerjakan 4 itu".
+- **Dikerjakan:**
+  - `src/vb6_mcp/tools/log_tool.py` (baru) + `src/vb6_mcp/server.py`: dekorator `@log_tool.catat` di seluruh 27 tool (di `tools/`, bukan `core/`/`broker/`, sehingga `sidik_kode()` broker terpasang tidak berubah). Mencatat JSONL (`waktu`, `tool`, `hasil`, `durasi_ms`, `konteks`, `pesan_error`) ke `%LOCALAPPDATA%\vb6-mcp\tool_log.jsonl` (rotasi 2 MB ke `tool_log.1.jsonl`), menyamarkan pola identitas pasien (NIK/No RM/NoCM/No BPJS/angka ≥10 digit), hanya mencatat basename file, dan tidak mencatat isi `text`/`old_string`/`new_string`/`content`/`keys`/`question`/`options`/`reason`.
+  - `.gitattributes` (baru): `text eol=crlf` untuk file sumber VB6 dan skrip Windows; `binary` untuk `.frx/.ctx/.res/.ocx/.dll/.exe/.mp4/.png`.
+  - `.github/PULL_REQUEST_TEMPLATE.md` & `docs/ALUR_UMPAN_BALIK_TIM.md` (baru): panduan & template PR untuk mengubah kendala pemakaian tim (`gap-mcp`) menjadi perbaikan di branch + uji regresi → PR → merge `main`.
+  - `docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md` (baru): menyimpan rancangan Fase 2 (`DITUNDA`) beserta catatan penyelarasan (`gap-mcp` aktif sekarang vs `bug-aplikasi` Fase 2 ditunda; catatan SIMRS masih memakai SourceSafe).
+  - `docs/CARA_PASANG.md`, `README.md`, `CLAUDE.md`: ditautkan dan diperbarui.
+  - `tes/skrip/uji_log_tool.py` (baru): uji masking identitas pasien, keluaran `ok`/`gagal`/`menunggu`/exception, argumen sensitif tidak tercatat, rotasi file, 27 schema FastMCP, keberadaan berkas, dan `kode_terbaru=True` broker terpasang.
+- **Uji:**
+  - `uji_log_tool.py` **10/10 LULUS** (termasuk broker terpasang `kode_terbaru=True`).
+  - Regresi lulus penuh: `uji_mcp.py` (27 tool), `uji_kotak_folder.py` **18/18**, `uji_konsultasi.py` **19/19**, `uji_folder_config.py` **7/7**, `uji_mode_pakai.py` **7/7**, `uji_p2no1.py`–`uji_p2no4.py` semuanya lulus; `git diff tes/proyek_vb6` kosong.
+- **Langkah berikutnya:**
+  1. Undang anggota tim RS sebagai *collaborator* di repo private GitHub `lapekoque/MCPVB6` (dan aktifkan *Branch Protection* pada `main` bila diinginkan).
+  2. Lanjut diskusi kotak Obat `frmKonfigurasiPaket` (lewat percakapan harness).
 
 ---
 

@@ -97,4 +97,4 @@
 | "IDE punya perubahan belum disimpan" | Simpan atau batalkan perubahan Anda di IDE dulu, lalu minta AI melanjutkan. |
 | Dialog SourceSafe muncul saat project dibuka | Normal. AI menjawab Cancel/No; Anda juga boleh menutupnya. |
 
-Rincian teknis: [`README.md`](../README.md). Pagar keamanan lengkap: [`docs/SPESIFIKASI_MCP.md`](SPESIFIKASI_MCP.md) §8. Riwayat: [`docs/RIWAYAT_PERKEMBANGAN.md`](RIWAYAT_PERKEMBANGAN.md).
+Rincian teknis: [`README.md`](../README.md). Pagar keamanan lengkap: [`docs/SPESIFIKASI_MCP.md`](SPESIFIKASI_MCP.md) §8. Umpan balik & perbaikan bug MCP tim: [`docs/ALUR_UMPAN_BALIK_TIM.md`](ALUR_UMPAN_BALIK_TIM.md) (log terstruktur ada di `%LOCALAPPDATA%\vb6-mcp\tool_log.jsonl`). Riwayat: [`docs/RIWAYAT_PERKEMBANGAN.md`](RIWAYAT_PERKEMBANGAN.md).

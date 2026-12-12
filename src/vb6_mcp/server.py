@@ -12,7 +12,7 @@ from mcp.server.fastmcp import FastMCP, Image
 from PIL import Image as PILImage
 
 from vb6_mcp.core.pipa import FOLDER_DATA_PENGGUNA
-from vb6_mcp.tools import aturan, berkas, folder, inspeksi, kompilasi, konsultasi, koordinat, navigasi
+from vb6_mcp.tools import aturan, berkas, folder, inspeksi, kompilasi, konsultasi, koordinat, log_tool, navigasi
 from vb6_mcp.tools.health import health_check as jalankan_health_check
 
 server = FastMCP("vb6-mcp")
@@ -24,6 +24,7 @@ GAMBAR_SISI_MAKS = 1600  # gambar untuk AI diperkecil bila lebih besar (file asl
 
 
 @server.tool()
+@log_tool.catat
 def health_check() -> dict:
     """Memeriksa kesiapan lingkungan VB6: Python & paket, VB6.EXE, hak akses (token elevasi)
     MCP dan proses VB6, setelan AppCompatFlags & UAC, status broker Admin, DPI, dan sesi RDP.
@@ -32,6 +33,7 @@ def health_check() -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def vb6_windows(include_hidden: bool = False) -> dict:
     """Daftar jendela milik VB6.EXE beserta HWND, kelas, judul, dan posisi. Bagian 'ide' berisi
     status IDE (design/run/break/tanpa_project) dan nama project. Butuh broker Admin menyala."""
@@ -39,6 +41,7 @@ def vb6_windows(include_hidden: bool = False) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def inspect_window(hwnd: int, max_depth: int = 3) -> dict:
     """Daftar kontrol di bawah satu jendela VB6 (HWND dari vb6_windows): kelas, id, teks (dipotong
     200 huruf), rect layar dalam piksel, terlihat, aktif, induk, kedalaman. Maks 500 kontrol."""
@@ -46,6 +49,7 @@ def inspect_window(hwnd: int, max_depth: int = 3) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def click(hwnd: int, x: int | None = None, y: int | None = None, physical: bool = False) -> dict:
     """Klik kontrol VB6. Tanpa x/y: tombol -> BM_CLICK, kontrol lain -> klik di tengah lewat pesan HWND
     (tidak menggeser kursor pengguna). x/y = titik relatif pojok kiri-atas kontrol dalam piksel
@@ -57,12 +61,14 @@ def click(hwnd: int, x: int | None = None, y: int | None = None, physical: bool 
 
 
 @server.tool()
+@log_tool.catat
 def set_text(hwnd: int, text: str) -> dict:
     """Ganti isi TextBox/Edit/ComboBox VB6 lewat WM_SETTEXT, lalu dibaca ulang ('terverifikasi')."""
     return inspeksi.set_text(hwnd, text)
 
 
 @server.tool()
+@log_tool.catat
 def keys(hwnd: int, keys: str, physical: bool = False) -> dict:
     """Kirim tombol keyboard ke jendela VB6 (sintaks pywinauto): {F5} jalankan, +{F7} desain, ^o Open
     Project, {TAB}, {ENTER}, {ESC}, %{F4} Alt+F4, atau teks biasa.
@@ -75,6 +81,7 @@ def keys(hwnd: int, keys: str, physical: bool = False) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def vb6_ide_menu(hwnd: int, menu: list[str]) -> dict:
     """Cadangan bila keys (pesan) tidak berhasil: jalankan perintah menu IDE lewat UI Automation, lalu jendela
     pengguna dikembalikan ke depan (IDE sempat di depan ±0,3 dtk). hwnd = jendela utama IDE (design).
@@ -83,6 +90,7 @@ def vb6_ide_menu(hwnd: int, menu: list[str]) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def capture_window(hwnd: int, samarkan: str = "isian"):
     """Screenshot satu jendela/form VB6 (HWND dari vb6_windows/dialogs), tetap utuh walau tertutup
     jendela lain. samarkan (C6): 'isian' (bawaan: TextBox/ComboBox/List/Grid dipikselasi),
@@ -103,6 +111,7 @@ def capture_window(hwnd: int, samarkan: str = "isian"):
 
 
 @server.tool()
+@log_tool.catat
 def dialogs() -> dict:
     """Dialog VB6 yang sedang terbuka (MsgBox, error runtime/compile, login SourceSafe, dll.):
     hwnd, judul, jenis (pesan/error_runtime/error_compile/sourcesafe), pesan, tombol, isian
@@ -111,6 +120,7 @@ def dialogs() -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def dialog_respond(hwnd: int, button: str) -> dict:
     """Tekan tombol pada dialog VB6 berdasarkan tulisannya (mis. 'OK', 'Yes', 'No', 'Cancel',
     'End', 'Debug', 'Continue'). Jawaban setuju (Yes/OK/Retry) pada dialog pilihan yang pesannya
@@ -119,6 +129,7 @@ def dialog_respond(hwnd: int, button: str) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def permission_status(id: str) -> dict:
     """Lanjut menunggu (paling lama ±9 dtk) jawaban KOTAK IZIN aksi data (C5) yang tampil di layar pengguna,
     setelah click/keys/dialog_respond menjawab menunggu_izin + id. Diizinkan -> aksinya dijalankan broker
@@ -128,6 +139,7 @@ def permission_status(id: str) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def ask_programmer(path: str, question: str, options: list[str] | None = None, suggestion: int | None = None,
                    asked_by: str = "AI") -> dict:
     """Tanya programmer lewat KOTAK KONSULTASI (jendela milik broker Admin di layar programmer; AI tidak bisa
@@ -146,6 +158,7 @@ def ask_programmer(path: str, question: str, options: list[str] | None = None, s
 
 
 @server.tool()
+@log_tool.catat
 def consult_status(id: str) -> dict:
     """Keadaan pertanyaan Kotak Konsultasi (menunggu / dijawab / nanti) + jawaban programmer; menunggu ±9 dtk
     selama masih 'menunggu'. Pertanyaan tidak kedaluwarsa."""
@@ -153,6 +166,7 @@ def consult_status(id: str) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def request_project_folder(path: str, reason: str = "", asked_by: str = "AI") -> dict:
     """Ajukan pendaftaran folder project VB6 baru (mis. saat pindah dari IGD ke Laborat) lewat jendela
     milik broker Admin di layar programmer. AI tidak bisa menyetujuinya sendiri. Bila disetujui, folder
@@ -162,12 +176,14 @@ def request_project_folder(path: str, reason: str = "", asked_by: str = "AI") ->
 
 
 @server.tool()
+@log_tool.catat
 def project_folder_status(id: str) -> dict:
     """Lanjut menunggu (±9 dtk) persetujuan pendaftaran folder project dari request_project_folder."""
     return folder.project_folder_status(id)
 
 
 @server.tool()
+@log_tool.catat
 def vb6_read_file(path: str, offset: int = 1, limit: int = 2000) -> dict:
     """Baca file sumber VB6 (.frm/.bas/.cls/.vbp/.ctl/...) byte-aman cp1252, dengan nomor baris
     (nomor<TAB>isi). Pakai tool ini, BUKAN Read harness, untuk file VB6. offset = baris awal (mulai 1),
@@ -177,6 +193,7 @@ def vb6_read_file(path: str, offset: int = 1, limit: int = 2000) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def vb6_check_encoding(path: str) -> dict:
     """Laporan encoding cp1252 + akhir baris CRLF untuk satu file sumber VB6 atau semua file di satu
     folder (rekursif): BOM/dugaan UTF-8, baris bukan CRLF, byte cp1252 tak terdefinisi. Tidak mengubah
@@ -185,6 +202,7 @@ def vb6_check_encoding(path: str) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def vb6_edit_file(path: str, old_string: str, new_string: str, replace_all: bool = False,
                   reload_ide: bool = True) -> dict:
     """Ubah file sumber VB6 dengan mengganti teks persis (seperti Edit). WAJIB dipakai untuk file VB6,
@@ -198,6 +216,7 @@ def vb6_edit_file(path: str, old_string: str, new_string: str, replace_all: bool
 
 
 @server.tool()
+@log_tool.catat
 def vb6_write_file(path: str, content: str) -> dict:
     """Buat file sumber VB6 BARU (.bas/.cls/.frm/...) dalam cp1252 + CRLF di folder project terdaftar.
     File yang sudah ada ditolak (pakai vb6_edit_file). Tidak menambahkannya ke .vbp."""
@@ -205,6 +224,7 @@ def vb6_write_file(path: str, content: str) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def vb6_rollback(path: str, reload_ide: bool = True) -> dict:
     """Batalkan tulisan MCP terakhir (vb6_edit_file/vb6_write_file) pada satu file VB6: isi dikembalikan
     dari backup, atau file baru buatan MCP dihapus. Hanya bila isi file sekarang PERSIS hasil tulisan MCP
@@ -213,6 +233,7 @@ def vb6_rollback(path: str, reload_ide: bool = True) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def vb6_reload_project(path: str) -> dict:
     """Buka ulang di IDE VB6 project (.vbp di folder terdaftar) yang memuat file ini, agar IDE memakai
     isi file terbaru (IDE tidak memuat ulang sendiri). Hanya saat IDE design. Bila IDE punya perubahan
@@ -221,6 +242,7 @@ def vb6_reload_project(path: str) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def vb6_make(path: str) -> dict:
     """Compile project VB6 (.vbp di folder terdaftar, Type=Exe) dengan VB6.EXE /make lewat broker. Yang di-compile
     SALINAN project (boleh sedang terbuka di IDE); EXE dan log ke C:\\MCPVB6\\uji\\<project>\\ (bukan folder
@@ -232,6 +254,7 @@ def vb6_make(path: str) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def vb6_make_status(id: str, stop: bool = False) -> dict:
     """Lanjut menunggu compile dari vb6_make yang masih 'berjalan'/'menunggu_dialog' (paling lama ±9 dtk per
     panggilan); stop=true menghentikan proses compile (tanpa rollback). Hasil akhir sama dengan vb6_make."""
@@ -239,6 +262,7 @@ def vb6_make_status(id: str, stop: bool = False) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def twips_to_pixel(twips: list[float] | None = None, pixels: list[float] | None = None, path: str | None = None,
                    control: str | None = None, dpi: int | None = None) -> dict:
     """Konversi Twips <-> Pixel sadar DPI (pixel = twips x DPI / 1440; DPI bawaan = DPI layar aktif).
@@ -249,6 +273,7 @@ def twips_to_pixel(twips: list[float] | None = None, pixels: list[float] | None 
 
 
 @server.tool()
+@log_tool.catat
 def vb6_open_designer(path: str, view: str = "desain") -> dict:
     """Buka jendela DESAIN (view='desain', untuk .frm/.ctl/.pag/.dob) atau KODE (view='kode') file VB6 di IDE
     yang memuat project-nya, lewat Project Explorer (keyboard; IDE harus design, tidak diminimize, tanpa
@@ -258,6 +283,7 @@ def vb6_open_designer(path: str, view: str = "desain") -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def vb6_procedures(path: str, name: str | None = None) -> dict:
     """Prosedur (Sub/Function/Property) di file sumber VB6. Tanpa name: daftar nama + baris_awal/baris_akhir
     (hemat: tanpa isi). Dengan name: isi prosedur itu bernomor baris (format sama vb6_read_file); terhitung
@@ -266,6 +292,7 @@ def vb6_procedures(path: str, name: str | None = None) -> dict:
 
 
 @server.tool()
+@log_tool.catat
 def learned_rules(action: str = "list", id: str | None = None) -> dict:
     """Aturan hasil belajar MCP (P3, C4) di aturan\\learned_rules.json: dialog IDE yang ditutup dengan tombol
     non-perusak, dan kelas kontrol yang butuh klik fisik. Aturan baru = kandidat; aktif sendiri setelah lolos 3x

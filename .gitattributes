@@ -1,13 +1,29 @@
-# File VB6: byte dijaga apa adanya (cp1252 + CRLF), git tidak boleh mengubah
-*.frm -text
-*.bas -text
-*.cls -text
-*.ctl -text
-*.vbp -text
-*.vbg -text
-*.dsr -text
+# Aturan akhir baris & biner untuk repo MCP-VB6 dan proyek uji VB6 (§13)
+
+# Sumber teks VB6 wajib CRLF (cp1252)
+*.vbp text eol=crlf
+*.vbg text eol=crlf
+*.frm text eol=crlf
+*.bas text eol=crlf
+*.cls text eol=crlf
+*.ctl text eol=crlf
+*.pag text eol=crlf
+*.dob text eol=crlf
+*.dsr text eol=crlf
+
+# Biner VB6
 *.frx binary
 *.ctx binary
+*.pgx binary
+*.dox binary
 *.res binary
 *.ocx binary
 *.dll binary
+*.exe binary
+
+# Skrip Windows & media
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.mp4 binary
+*.png binary
