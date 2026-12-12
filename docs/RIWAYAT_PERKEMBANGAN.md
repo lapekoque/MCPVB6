@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 41). Ringkasnya: pemasang 1-klik `pasang.cmd`, jendela daftar folder project broker + reload dinamis, dan video panduan `docs/PANDUAN_PASANG_MCP_VB6.mp4` selesai; menunggu pengguna menjalankan `pasang.cmd` sebagai Admin untuk memperbarui broker terpasang, push pertama ke GitHub (repo private) setelah repo siap, dan diskusi kotak Obat `frmKonfigurasiPaket` (jawaban 12-12 hanya uji).
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 41). Ringkasnya: pemasang 1-klik `pasang.cmd`, **Atur Folder Project (MCP)**, dan video panduan `docs/PANDUAN_PASANG_MCP_VB6.mp4` terbukti nyata (`uji_mode_pakai` 18/18, `uji_folder_config` 9/9) serta sudah push pertama ke GitHub private (`origin/main`); berikutnya undang collaborator tim RS & lanjut diskusi kotak Obat `frmKonfigurasiPaket` (jawaban 12-12 hanya uji).
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -48,10 +48,10 @@
 - **Uji:**
   - `uji_kotak_folder.py` **18/18 LULUS** (termasuk tool 27, scan `.vbp`, tolak UNC/akar/sistem/repo, batas 1,5 dtk, reload dinamis `penjaga` tanpa restart, `daftar_harness` Antigravity, parse PS 5.1 & ASCII 0 galat, `pasang.ps1 -CekSaja -TanpaJeda` mendeteksi Python 3.12 + `.venv`).
   - Regresi non-Admin: `uji_folder_config.py` 7/7, `uji_konsultasi.py` 19/19 (A1 disesuaikan `>=25 tool`), `uji_mode_pakai.py` 7/7, `uji_kotak_izin.py` 16/16, `uji_p2no1.py`–`p2no4.py` semua lulus, `uji_p3.py` 21/21, `uji_keyboard_pesan.py` 17/17, `uji_mcp.py` 27 tool lulus; `ffmpeg -v error` MP4 exit 0.
+  - **Pembuktian nyata sesudah pengguna menjalankan `pasang.cmd` (15:03):** `uji_mode_pakai.py --terpasang` **18/18**, `uji_folder_config.py --terpasang` **9/9**, `D:\RunningSource\Aplikasi Akuntansi` terdaftar lewat **Atur Folder Project (MCP)** tanpa PowerShell, Antigravity (`~/.gemini/config/mcp_config.json`) & Claude Code (`--scope user`) terdaftar, `jalankan_mcp.py --cek` melaporkan broker `mode=pakai`, `admin`, `kode_terbaru=true`, `siap_kendali_ide=true`; push pertama ke `origin` (`https://github.com/lapekoque/MCPVB6.git`).
 - **Langkah berikutnya:**
-  1. Pengguna menjalankan `pasang.cmd` (setelah menutup broker lama bila menyala) untuk memasang broker terbaru + shortcut **Atur Folder Project (MCP)** dan menguji daftar folder secara nyata.
-  2. Push GitHub (`origin` private) setelah repo dibuat pengguna.
-  3. Lanjut diskusi kotak Obat `frmKonfigurasiPaket` (lewat percakapan harness).
+  1. Undang anggota tim RS sebagai *collaborator* di repo private GitHub `lapekoque/MCPVB6`.
+  2. Lanjut diskusi kotak Obat `frmKonfigurasiPaket` (lewat percakapan harness).
 
 ---
 

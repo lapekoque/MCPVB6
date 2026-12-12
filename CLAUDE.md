@@ -13,7 +13,7 @@
   - **Pemasang otomatis 1-klik:** `pasang.cmd` + `pasang.ps1` (mode hybrid: `paket_offline\` atau unduh online Python 3.12, buat `.venv`, pasang `requirements.txt`, jalankan `pasang_broker.ps1`, dan daftarkan otomatis ke Claude Code & Antigravity lewat `tools/daftar_harness.py`) + `buat_paket_offline.ps1`.
   - **Video panduan (66 detik):** `docs/PANDUAN_PASANG_MCP_VB6.mp4` (670,4 KB, dibuat oleh `tes/skrip/buat_video_pasang.py`) + `docs/CARA_PASANG.md` & `README.md` diperbarui.
   - Uji non-Admin (`uji_kotak_folder.py` 18/18 + seluruh regresi non-Admin termasuk `uji_konsultasi.py` 19/19 dan `uji_mcp.py` 27 tool) LULUS.
-  - **Menunggu pengguna:** jalankan `pasang.cmd` (atau `pasang_broker.ps1` sebagai Admin, setelah broker lama ditutup) untuk memperbarui broker terpasang & mengaktifkan shortcut **Atur Folder Project (MCP)** di PC ini.
+  - **TERBUKTI NYATA sesudah pengguna menjalankan `pasang.cmd` (15:03):** `uji_mode_pakai.py --terpasang` **18/18**, `uji_folder_config.py --terpasang` **9/9**, `D:\RunningSource\Aplikasi Akuntansi` terdaftar lewat **Atur Folder Project (MCP)** tanpa PowerShell, Antigravity (`~/.gemini/config/mcp_config.json`) & Claude Code (`--scope user`) terdaftar, broker `mode = pakai`, `admin`, `kode_terbaru = true`, `siap_kendali_ide = true`.
 - **Keyboard sendiri MCP SELESAI & TERBUKTI** (broker 13:16, commit `6462b11`): `uji_keyboard_pesan.py --nyata` **36/36 tiga putaran berturut-turut**; kilasan IDE di depan terlama 0,016–0,062 dtk (B19 ≤0,08).
 - Isinya:
   - tombol sebagai pesan + **pemanasan pengubah** (pesan Shift/Ctrl diproses VB6 sebelum status dipasang; tanpa ini Shift+F7 gagal terus sesudah F5/Alt+F4/muat ulang);
@@ -23,15 +23,14 @@
   - **jendela pengguna diingat** (VB6 yang merebut depan saat pengguna diam dikembalikan; pilihan pengguna dihormati);
   - `jaga_fokus` sesudah `jawab_dialog`.
 - Diagnosis: `%LOCALAPPDATA%\vb6-mcp\jaga_fokus.log` (dipangkas >200 KB). Rincian perjalanan + angka: riwayat lanjutan 36.
-- **MCP BERES (12-12-2026, "mcp sudah beres")** → push GitHub. Push pertama: repo `lapekoque/MCPVB6` belum ada atau belum bisa diakses ("Repository not found"); menunggu pengguna membuat repo **private** atau login.
+- **MCP BERES (12-12-2026, "mcp sudah beres")** → push pertama ke repo **private** GitHub (`https://github.com/lapekoque/MCPVB6.git`, cabang `main`) selesai setelah repo dibuat pengguna.
 - **Kotak Konsultasi TERBUKTI di broker (12-12, lanjutan 38):** `uji_konsultasi.py --nyata` 21/21 (broker 13:39, programmer menjawab di jendela, tercatat `docs\KONSULTASI.md`). 5 pertanyaan kotak Obat diajukan lewat `ask_programmer` (id `4c1b82bbf4`, `9895502866`, `04fea8c8aa`, `8080af2f1a`, `bdd26c0159`); semua sudah dijawab, TETAPI programmer menyatakan "semua jawaban untuk tes saja" → **bukan keputusan**, pertanyaan kotak Obat masih terbuka (catatan AI ditambahkan di `D:\RunningSource\Aplikasi System Administration\.mcp_vb6\KONSULTASI.md`).
   - `core/kotak_konsultasi.py`, op broker `tanya_programmer`/`status_konsultasi`, tool `ask_programmer`/`consult_status` (25 tool).
   - Uji `uji_konsultasi.py` A 18/18. Tampilan dicoba di proses biasa: tidak merebut fokus, antrean jalan.
 - **Langkah berikutnya:**
-  1. Pengguna menjalankan `pasang.cmd` (tutup broker lama dulu) untuk memperbarui broker terpasang + shortcut **Atur Folder Project (MCP)** dan menguji jendela daftar folder secara nyata.
+  1. Undang anggota tim RS sebagai *collaborator* di repo private GitHub `lapekoque/MCPVB6`.
   2. Kotak Obat menunggu programmer siap; pertanyaan rancangan diajukan lewat PERCAKAPAN (bukan Kotak Konsultasi, keputusan 12-12); jawaban 12-12 hanya uji.
-  3. Push pertama ke `origin` sesudah repo private siap (pengguna: "belum").
-  4. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).
+  3. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).
 > Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.
 
 **Sudah jadi & TERBUKTI di VB6 sungguhan (jangan diuji ulang dari nol):**
