@@ -7,8 +7,11 @@
 ## STATUS TERAKHIR — baca dulu bila obrolan hilang/reset (diperbarui 12-12-2026)
 > **Berlaku untuk AI/model/harness/agen mana pun** (pengguna 12-12-2026: "agar pekerjaan bisa dilanjutkan oleh ai lain model lain harness lain dan agen lain"). Semua keputusan, jebakan, dan hasil uji tercatat di sini dan di `docs/RIWAYAT_PERKEMBANGAN.md` (entri teratas + bagian *Cara melanjutkan*). Ingatan pribadi satu AI bukan sumber. Yang ditemukan harus dicatat di kedua file sebelum pekerjaan dianggap selesai.
 
-**SEKARANG (12-12-2026, lanjutan 42):**
-- **Persiapan Pembelajaran & Umpan Balik Tim (`gap-mcp`) SELESAI** (tanpa mengubah kode broker; `kode_terbaru = true` tetap terjaga):
+**SEKARANG (12-12-2026, lanjutan 43):**
+- **Bukti Uji & Cakupan Terverifikasi diringkas (`docs/BUKTI_UJI_DAN_CAKUPAN.md`):**
+  - Menjawab telaah `GAP_ANALYSIS_MCPVB6.md` agar peninjau/AI berikutnya langsung melihat status nyata: matriks bukti keamanan & infrastruktur (C9 broker, manifest, anti-bypass C5, folder Admin dinamis, C6 capture, log §14, pemasang 1-klik, repo private + `.gitattributes`), matriks bukti fungsional VB6 (27 tool, keyboard pesan 36/36 x3, manajemen file & compile salinan + rollback, desain `.frm` + `twips_to_pixel`, P3 `learned_rules`, Kotak Konsultasi), daftar hal yang memang keputusan pengguna/ditunda (bukan gap), serta batasan teknis terbuka yang diakui.
+  - `README.md` ditambah tabel ringkas hasil uji & tautan ke `docs/BUKTI_UJI_DAN_CAKUPAN.md`; `docs/SPESIFIKASI_MCP.md` diberi catatan penunjuk di puncak (§8 menang atas §1–§7 + tautan bukti uji).
+- **Persiapan Pembelajaran & Umpan Balik Tim (`gap-mcp`) SELESAI (lanjutan 42)** (tanpa mengubah kode broker; `kode_terbaru = true` tetap terjaga):
   - **Log terstruktur tool MCP (§14):** `tools/log_tool.py` + dekorator `@log_tool.catat` di seluruh 27 tool `server.py`, mencatat JSONL ke `%LOCALAPPDATA%\vb6-mcp\tool_log.jsonl` (rotasi 2 MB ke `.1.jsonl`) dengan penyamaran otomatis pola identitas pasien (NIK/No RM/NoCM/No BPJS/angka ≥10 digit) dan tanpa isi teks/kode/pertanyaan.
   - **`.gitattributes` (§13):** mengunci CRLF untuk file sumber VB6/skrip Windows dan binary untuk `.frx/.ctx/.res/.ocx/.dll/.exe/.mp4/.png`.
   - **Alur perbaikan repo MCP oleh tim:** `.github/PULL_REQUEST_TEMPLATE.md` + `docs/ALUR_UMPAN_BALIK_TIM.md` (catat masalah dari log → perbaiki di branch + uji regresi → buka PR → review & merge ke `main` → tim lain `git pull`).
@@ -153,6 +156,7 @@ Yang perlu ditanyakan hanya hal yang **belum** ada di tabel ini.
 
 ## Patokan
 - **Spesifikasi:** `docs/SPESIFIKASI_MCP.md`; **§8 menang** atas §1–§7. Aturan inti MCP tidak diubah tanpa persetujuan pengguna.
+- **Bukti uji & cakupan terverifikasi:** `docs/BUKTI_UJI_DAN_CAKUPAN.md` (rujukan utama saat audit kemampuan & status fitur).
 - **Hak akses (C9):** `docs/RANCANGAN_C9_HELPER_ADMIN.md` (disetujui).
 - **Riwayat:** `docs/RIWAYAT_PERKEMBANGAN.md` (entri terbaru di atas).
 - Pengerjaan berurutan P1 → P2 → P3; tiap tahap diuji sungguhan. Setiap tool pendek dan atomik, target ≤15 detik (C8).

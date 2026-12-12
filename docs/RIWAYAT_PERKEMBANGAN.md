@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 42). Ringkasnya: log terstruktur tool MCP (`tool_log.jsonl`), `.gitattributes`, alur PR umpan balik tim (`gap-mcp`), dan dokumen Fase 2 (`DITUNDA`) selesai; berikutnya undang collaborator tim RS di GitHub & lanjut diskusi kotak Obat `frmKonfigurasiPaket` (jawaban 12-12 hanya uji).
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 43). Ringkasnya: `docs/BUKTI_UJI_DAN_CAKUPAN.md` + tabel uji `README.md` + catatan penunjuk `docs/SPESIFIKASI_MCP.md` selesai; berikutnya undang collaborator tim RS di GitHub & lanjut diskusi kotak Obat `frmKonfigurasiPaket` (jawaban 12-12 hanya uji).
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -20,6 +20,22 @@
 3. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 4. Uji yang sudah ada di `tes/skrip/` (daftar dan syaratnya ada di `CLAUDE.md`), dan spike di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 5. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 12-12-2026 (lanjutan 43): dokumentasi bukti uji & cakupan terverifikasi (`docs/BUKTI_UJI_DAN_CAKUPAN.md`)
+
+- **Oleh:** Antigravity / Gemini 4 Neon (High)
+- **Kata pengguna:** menelaah `GAP_ANALYSIS_MCPVB6.md`, lalu "informasi bahwa itu sdh banyak yg terjawab itu sertakan di informasi hasil uji, jadi penilaian itu ticak akan muncullagai".
+- **Dikerjakan:**
+  - `docs/BUKTI_UJI_DAN_CAKUPAN.md` (baru): matriks bukti keamanan & infrastruktur (C9 broker, manifest, kotak izin C5 + uji serangan UIPI, daftar folder Admin dinamis, capture C6, log §14 + masking, pemasang 1-klik `pasang.cmd`, repo private + `.gitattributes`), matriks bukti kemampuan fungsional VB6 (27 tool, keyboard pesan 36/36 x3, manajemen file cp1252/CRLF + compile salinan + rollback, desain `.frm` + `twips_to_pixel` + `vb6_open_designer`, P3 `learned_rules`, Kotak Konsultasi), daftar hal yang merupakan keputusan pengguna / ditunda (bukan gap), dan batasan teknis terbuka yang diakui.
+  - `README.md`: ditambah tautan dan tabel ringkas hasil uji terverifikasi.
+  - `docs/SPESIFIKASI_MCP.md`: ditambah catatan penunjuk di puncak dokumen (§8 menang atas §1–§7 dan tautan ke `docs/BUKTI_UJI_DAN_CAKUPAN.md`), tanpa mengubah isi aturan §1–§8.
+  - `CLAUDE.md`: diperbarui STATUS TERAKHIR (`lanjutan 43`) dan bagian Patokan.
+- **Uji:** perubahan dokumen saja (verifikasi kecocokan seluruh nama file `src/` & `tes/skrip/` yang dirujuk sudah diperiksa langsung di direktori kerja; kode broker tidak berubah).
+- **Langkah berikutnya:**
+  1. Undang anggota tim RS sebagai *collaborator* di repo private GitHub `lapekoque/MCPVB6`.
+  2. Lanjut diskusi kotak Obat `frmKonfigurasiPaket` (lewat percakapan harness).
 
 ---
 

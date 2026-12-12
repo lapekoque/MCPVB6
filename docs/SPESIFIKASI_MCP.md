@@ -2,6 +2,8 @@
 
 Dokumen spesifikasi teknis dan operasional khusus untuk membangun, mengonfigurasi, memelihara, dan menjalankan server **Model Context Protocol (MCP)** **`vb6-mcp-bundle`** di berbagai AI coding harness dan model LLM.
 
+> **Catatan acuan:** **§8 menang atas §1–§7** (mis. pengaturan hak akses di §3 sudah digantikan oleh arsitektur broker Admin C9 di `docs/RANCANGAN_C9_HELPER_ADMIN.md`). Untuk status implementasi aktual, daftar bukti uji nyata, dan keputusan cakupan terbaru, baca [`docs/BUKTI_UJI_DAN_CAKUPAN.md`](BUKTI_UJI_DAN_CAKUPAN.md).
+
 ---
 
 ## 1. Peran & Cakupan MCP

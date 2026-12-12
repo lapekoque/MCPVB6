@@ -4,7 +4,7 @@ Server **MCP** (Model Context Protocol) agar asisten AI (Claude Code, dll.) bisa
 
 **Pengguna baru (tim RS): baca [`docs/CARA_PASANG.md`](docs/CARA_PASANG.md)** dan lihat video panduan [`docs/PANDUAN_PASANG_MCP_VB6.mp4`](docs/PANDUAN_PASANG_MCP_VB6.mp4) — pemasangan 1-klik (`pasang.cmd`), pakai sehari-hari, aturan kerja bersama AI, masalah umum.
 
-Versi: lihat `src/vb6_mcp/__init__.py`. Spesifikasi: `docs/SPESIFIKASI_MCP.md` (§8 berlaku). Umpan balik & perbaikan MCP tim (`gap-mcp`): [`docs/ALUR_UMPAN_BALIK_TIM.md`](docs/ALUR_UMPAN_BALIK_TIM.md). Rancangan Fase 2 (status: **DITUNDA**): [`docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md`](docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md). Riwayat: `docs/RIWAYAT_PERKEMBANGAN.md`.
+Versi: lihat `src/vb6_mcp/__init__.py`. Spesifikasi: `docs/SPESIFIKASI_MCP.md` (§8 berlaku). Bukti uji & cakupan terverifikasi: [`docs/BUKTI_UJI_DAN_CAKUPAN.md`](docs/BUKTI_UJI_DAN_CAKUPAN.md). Umpan balik & perbaikan MCP tim (`gap-mcp`): [`docs/ALUR_UMPAN_BALIK_TIM.md`](docs/ALUR_UMPAN_BALIK_TIM.md). Rancangan Fase 2 (status: **DITUNDA**): [`docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md`](docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md). Riwayat: `docs/RIWAYAT_PERKEMBANGAN.md`.
 
 ## Arsitektur singkat
 
@@ -71,7 +71,19 @@ Uraian lengkap setiap tool ada di docstring `src/vb6_mcp/server.py` (itulah yang
 
 ## Uji
 
-Skrip di `tes\skrip\` (menyalakan server MCP sendiri, tanpa harness). Daftar dan syarat tiap skrip: `CLAUDE.md` › *Cara melanjutkan* no. 3. Yang tanpa VB6: `uji_p2no1.py`, `uji_p2no2.py`, `uji_p2no3.py`, `uji_p2no4.py`, `uji_p2no7.py`, `uji_navigasi.py`, `uji_kotak_izin.py`, `uji_mode_pakai.py`, `uji_p3.py`, `uji_kotak_folder.py`, `uji_log_tool.py`.
+Ringkasan uji yang sudah dijalankan dan lulus (rincian lengkap + berkas sumber ada di [`docs/BUKTI_UJI_DAN_CAKUPAN.md`](docs/BUKTI_UJI_DAN_CAKUPAN.md)):
+
+| Kelompok Uji | Skrip & Hasil Terakhir |
+|---|---|
+| MCP dasar & broker C9 | `uji_mcp.py` (27 tool + `health_check`), `uji_broker.py` (ACL & token), `uji_mode_pakai.py` (**7/7** A, **18/18** `--terpasang`) |
+| Kotak izin C5 & anti-bypass | `uji_kotak_izin.py` (**16/16** A + uji serangan nyata lintas UIPI) |
+| Folder project Admin & log §14 | `uji_folder_config.py` (**7/7** A, **9/9** `--terpasang`), `uji_kotak_folder.py` (**18/18**), `uji_log_tool.py` (**10/10**) |
+| Kendali VB6, keyboard pesan & capture | `uji_p1no3.py`, `uji_p1no4.py`, `uji_p1no5.py`, `uji_keyboard_pesan.py` (**17/17** A + **36/36** 3 putaran `--nyata`) |
+| File VB6, compile & navigasi | `uji_p2no1.py` (**28/28**), `uji_p2no2.py` (**19/19**), `uji_p2no3.py` (**27/27**), `uji_p2no4.py` (**16/16**), `uji_p2no5.py` (**12/12** + `--kotor` **3/3**), `uji_p2no6.py` (**14/14**), `uji_p2no7.py` (**17/17** + `--nyata` **4/4**), `uji_navigasi.py` (**12/12**) |
+| Project nyata SIMRS (`PrjSysAdmin.vbp`) | `uji_sysadmin_baca.py` (**298 file** lulus), `uji_sysadmin_tulis.py` (**10/10**, compile 54,5 dtk + rollback) |
+| Belajar mikro P3 & Kotak Konsultasi | `uji_p3.py` (**21/21** A, **5/5** `--nyata`), `uji_konsultasi.py` (**19/19** A, **21/21** `--nyata`) |
+
+Daftar dan syarat tiap skrip di `tes\skrip\` (menyalakan server MCP sendiri, tanpa harness): lihat `CLAUDE.md` › *Cara melanjutkan* no. 3.
 
 ## Batasan yang diketahui
 
