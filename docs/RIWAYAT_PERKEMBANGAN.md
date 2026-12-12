@@ -161,6 +161,11 @@
     - B19: kilasan terlama 0,062 / 0,016 / 0,031 dtk (4–7 kilasan per putaran, termasuk menu cadangan).
     - `jaga_fokus.log`: 13 penjaga dimulai (dulu bertumpuk), 0 galat, 1 usaha `ok=False` yang pulih sendiri.
     - (Percobaan sebelumnya pada 13:12 tidak dihitung: broker belum dinyalakan sesudah pemasangan.)
+  - **Persiapan kotak Obat (12-12, "2 ya", hanya membaca kode lewat MCP/pencarian teks; DB tidak disentuh):**
+    - Simpan paket `simpandata` → SP `AUD_PaketPelayanan`, `AUD_TarifPaketPelayananTM` (KdPaket, kdkelas, KdJenisTarif "01", Total, Status A/D) → per baris grid pelayanan: `sp_KonversiPaketPelayananToPelayanan` / `...ToRuang` / `sp_SetPaketPelayananHargaRuang`.
+    - Saat Update, tabel `SetPaketPelayananHargaRuang`, `ConvertPaketPelayananTMToLPRSRuangan`, dan `ConvertPaketPelayananTMToLPRS` dihapus per KdPaket lalu diisi ulang.
+    - Belum ada tabel/SP paket obat untuk paket pelayanan. Pola obat yang mirip: `frmKonversiPaketOAAsuransiToBarang` (tabel `ConvertPaketOAAsuransiToBarang`, SP `AUD_ConvertPaketOAAsuransiToBarang`).
+    - Pertanyaan konsultasi diajukan ke pengguna: sumber daftar obat, tempat simpan, harga, harga manual.
   - **Keyboard sendiri MCP SELESAI.** Ringkasan: tombol sebagai pesan + pemanasan pengubah, menu cadangan, kursor bayangan, satu penjaga fokus, dan jendela pengguna diingat.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
