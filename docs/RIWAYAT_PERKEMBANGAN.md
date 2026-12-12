@@ -57,10 +57,20 @@
   - Alat ukur baru `tes/skrip/ukur_shift_f7.py`: Shift+F7 lewat broker **12/12**, F7 12/12, fokus pindah 0. Probe sebelumnya 4/6.
   - `uji_keyboard_pesan.py --nyata` empat putaran: **30/30, 30/30, 29/30, 30/30**. Kegagalan putaran 3 ada di B4: fokus pengguna pindah sesudah F7. Saat itu sudah lewat ±60 dtk sejak pengguna diminta tidak menyentuh mouse, jadi penyebabnya belum pasti; mungkin input pengguna. Tidak muncul lagi di putaran 4.
   - Dugaan: kode sinkron (`WM_NULL` sebelum status keyboard dipulihkan) yang membuat Shift+F7 stabil di broker. Tanpa sinkron, status dipulihkan sebelum VB6 sempat membaca pesannya.
+- **Uji ulang (12-12, "1 ulangi uji 2 ya") → PENYEBAB DITEMUKAN: lama jeda.**
+  - `--nyata` saat pengguna benar-benar diam: 29/30, B1 gagal lagi.
+  - B1 adalah Shift+F7 pertama sesudah IDE lama diam. `ukur_shift_f7.py 4 5` (jeda 5 dtk sebelum Shift+F7) → **0/4**; dengan jeda 0,5 dtk → 12/12.
+  - Jadi masalahnya bukan broker. `spike_shift` (ke-7) dulu memakai jeda 0,3 dtk, sehingga keadaan "IDE sudah diam" tidak pernah teruji.
+  - Spike ke-8 `tes/spike/spike_jeda.py` (jeda 5 dtk, 4x per cara):
+    - V1 kode repo;
+    - V2 tanpa kursor bayangan;
+    - V3 `WM_KEYDOWN VK_SHIFT` dulu, seperti keyboard asli;
+    - V4 pemanasan: status Shift dipasang, tunggu WM_NULL + 0,3 dtk, baru kirim F7.
+  - Menunggu dijalankan pengguna di PowerShell Admin. Hasilnya menentukan perbaikan di `_kirim_rencana`; perbaikan itu butuh pasang ulang broker.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
   1. (selesai 12-12) Pasang ulang broker, ukur Shift+F7 12/12, uji nyata 3 dari 4 putaran 30/30.
-  2. Bila B4 (fokus sesudah F7) gagal lagi saat pengguna benar-benar diam: selidiki `jaga_fokus` untuk F7. Jangan ulangi spike_shift.
+  2. Pengguna menjalankan `spike_jeda.py` (PowerShell Admin). Cara yang 4/4 dipasang di `_kirim_rencana` dan diberi uji jeda panjang di `uji_keyboard_pesan.py`. Lalu pasang ulang broker, `ukur_shift_f7.py 4 5` + `--nyata`. Jangan ulangi spike_shift (jedanya terlalu pendek). B4 (fokus sesudah F7) diamati lagi saat pengguna diam.
   3. Pengguna memutuskan "beres" → push GitHub (`origin`). Lain-lain: kotak Obat `frmKonfigurasiPaket` menunggu konsultasi.
 
 ---
