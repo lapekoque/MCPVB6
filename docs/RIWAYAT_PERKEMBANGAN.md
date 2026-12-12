@@ -4,14 +4,14 @@
 
 ## Ringkasan status
 
-- **Tahap (12-12-2026):** P1, P2, P3, dan sisa 1–5 selesai (versi 1.0.0). Sedang dikerjakan: **keyboard sendiri MCP** (lanjutan 33–36), yaitu MCP bekerja tanpa merebut mouse/keyboard/fokus pengguna. Uji nyata terakhir 29/30: hanya Shift+F7 lewat broker yang kadang tidak berpengaruh, dan cadangan menu menutupinya. MCP **belum "beres"** (belum push GitHub).
+- **Tahap (12-12-2026):** P1, P2, P3, dan sisa 1–5 selesai (versi 1.0.0). **Keyboard sendiri MCP selesai** (lanjutan 33–36): MCP bekerja tanpa merebut mouse/keyboard/fokus pengguna; uji nyata 36/36 tiga putaran. MCP **belum "beres"** (belum push GitHub), menunggu pernyataan pengguna.
 - **Riwayat tahap P1:** Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 lulus di Claude Code terminal, lanjutan 12), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Capture `capture_window` (no. 5, lulus di VB6, lanjutan 13). **P1 selesai.**
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32). Push GitHub menunggu pengguna menyatakan beres.
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 36). Ringkasnya: pengguna memasang ulang broker (kode sinkron `b5799dc` belum terpasang) → AI mengukur Shift+F7 lewat broker 12x + `uji_keyboard_pesan.py --nyata` → catat hasil. Sesudah itu pengguna memutuskan "beres" → push ke GitHub (`origin`). Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 36). Ringkasnya: pengguna memutuskan "beres" → push ke GitHub (`origin`). Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -157,11 +157,16 @@
     - Bila fg 0: `SetForegroundWindow` langsung (Windows mengizinkannya saat tidak ada jendela depan), dan penjaga ikut memulihkan.
     - Catatan dikurangi (gagal beruntun dicatat ke-1/10/50).
   - **Uji:** A17 (satu penjaga, diperpanjang) lulus; A 17/17; `uji_p3` 21/21, `uji_kotak_izin` 16/16, `uji_navigasi` 12/12. Butuh pasang ulang.
+  - **Sesudah pasang ulang (broker 13:16, `6462b11`): LULUS. `--nyata` 3 putaran: 36/36, 36/36, 36/36.**
+    - B19: kilasan terlama 0,062 / 0,016 / 0,031 dtk (4–7 kilasan per putaran, termasuk menu cadangan).
+    - `jaga_fokus.log`: 13 penjaga dimulai (dulu bertumpuk), 0 galat, 1 usaha `ok=False` yang pulih sendiri.
+    - (Percobaan sebelumnya pada 13:12 tidak dihitung: broker belum dinyalakan sesudah pemasangan.)
+  - **Keyboard sendiri MCP SELESAI.** Ringkasan: tombol sebagai pesan + pemanasan pengubah, menu cadangan, kursor bayangan, satu penjaga fokus, dan jendela pengguna diingat.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
   1. (selesai 12-12) Pasang ulang broker, ukur Shift+F7 12/12, uji nyata 3 dari 4 putaran 30/30.
   2. (selesai 12-12) Spike ke-8/8b/9 dijalankan; penyebab ditemukan lewat pengukuran langsung di broker; `_panaskan_pengubah` dipasang di repo.
-  3. (selesai 12-12) Pasang ulang: B17 2/2, Shift+F7 selesai. Lalu: pasang ulang lagi untuk `JAGA_FOKUS_SELANG` 0,02 dtk, `--nyata` 2–3x, B4 + B19 (≤0,08 dtk) harus lulus.
+  3. (selesai 12-12) Shift+F7 selesai (B17 2/2); penjaga fokus selesai (36/36 tiga putaran, broker 13:16).
      - Bila B4 gagal lagi, selidiki `jaga_fokus` sesudah F7: uji memeriksa fokus seketika, sedangkan pemulihan butuh ±0,1–0,3 dtk.
      - Spike di luar broker tidak dipakai lagi untuk masalah ini, karena tidak pernah memunculkannya.
   4. Pengguna memutuskan "beres" → push GitHub (`origin`). Lain-lain: kotak Obat `frmKonfigurasiPaket` menunggu konsultasi.

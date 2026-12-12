@@ -8,25 +8,18 @@
 > **Berlaku untuk AI/model/harness/agen mana pun** (pengguna 12-12-2026: "agar pekerjaan bisa dilanjutkan oleh ai lain model lain harness lain dan agen lain"). Semua keputusan, jebakan, dan hasil uji tercatat di sini dan di `docs/RIWAYAT_PERKEMBANGAN.md` (entri teratas + bagian *Cara melanjutkan*). Ingatan pribadi satu AI bukan sumber. Yang ditemukan harus dicatat di kedua file sebelum pekerjaan dianggap selesai.
 
 **SEKARANG (12-12-2026, lanjutan 36):**
-- Keyboard sendiri MCP sudah dibangun. Uji nyata `uji_keyboard_pesan.py --nyata`: **22 → 28 → 29 dari 30** (perbaikan `bd97c19`, `a7c835b`).
-- Kode sinkron `b5799dc` TERPASANG (12-12, broker mode pakai). Shift+F7 lewat broker **12/12** (`tes/skrip/ukur_shift_f7.py`). Uji nyata 4 putaran: 30/30, 30/30, 29/30, 30/30. Kegagalan di B4 (fokus pindah) terjadi saat sudah lewat 60 dtk sejak pengguna diminta diam; penyebabnya belum pasti.
-- **PENYEBAB B1 (12-12, terbukti lewat broker):** sesudah IDE menjalankan F5/Alt+F4/muat ulang, Shift+F7 sebagai pesan gagal terus (0/3). Berhasil bila VB6 lebih dulu MEMPROSES pesan tombol Shift selagi status Shift masih lepas (6/6).
-  - Spike di luar broker (ke-7, 8, 8b, 9) tidak pernah memunculkan masalah ini; jangan diulang.
-  - Perbaikan `_panaskan_pengubah` TERPASANG (broker 12:44): uji nyata 33/33, B17 2/2, `ukur_shift_f7.py 4 5` sesudah uji 4/4. **Shift+F7 selesai.**
-- **PENYEBAB B4 (12-12, terbukti):** sesudah F7 (jendela kode dibuka), VB6 sesekali menarik IDE ke depan sendiri, walau pengguna diam 130–206 dtk. Penjaga fokus memulihkan dalam ≤0,11 dtk; B4 gagal karena pemeriksaan tepat jatuh di jeda itu.
-  - Pengukur B19 (seluruh uji, cek tiap 5 ms), broker lama: 7x, terlama 0,110 dtk.
-  - `JAGA_FOKUS_SELANG` 0,02 dtk terpasang (broker 12:50): kilasan 0,016–0,062 dtk. Tetapi IDE bertahan di depan 12 dtk sesudah muat ulang.
-    - Penyebab terbukti: `jawab_dialog` (Cancel) tidak dijaga, lalu aksi berikutnya mengira pengguna memilih VB6.
-    - Perbaikan di repo, BELUM terpasang: `interaksi.jendela_pengguna` (jendela pengguna diingat) + `jaga_fokus` di `jawab_dialog`. A16 lulus.
-  - Uji `--nyata` kini menolak bila VB6 di depan saat mulai (B0) dan mencatat setiap kejadian hilang-dari-depan.
-  - Terpasang 13:04: putaran 35/35, 34/35 (IDE 5 dtk di depan; `jaga_fokus` tidak memulihkan, sebabnya belum diketahui), lalu B4 gagal.
-    - Diagnosis `%LOCALAPPDATA%\vb6-mcp\jaga_fokus.log` (terpasang 13:08): sampai 6 penjaga bersamaan saling menggagalkan (`ok=False`), lalu jendela depan 0 dilewati.
-    - Perbaikan di repo, BELUM terpasang: satu penjaga yang diperpanjang, kunci, dan fg 0 → `SetForegroundWindow` langsung. A17 lulus.
+- **Keyboard sendiri MCP SELESAI & TERBUKTI** (broker 13:16, commit `6462b11`): `uji_keyboard_pesan.py --nyata` **36/36 tiga putaran berturut-turut**; kilasan IDE di depan terlama 0,016–0,062 dtk (B19 ≤0,08).
+- Isinya:
+  - tombol sebagai pesan + **pemanasan pengubah** (pesan Shift/Ctrl diproses VB6 sebelum status dipasang; tanpa ini Shift+F7 gagal terus sesudah F5/Alt+F4/muat ulang);
+  - menu cadangan;
+  - kursor bayangan;
+  - **satu penjaga fokus** (diperpanjang per aksi, ada kunci, jendela depan 0 dipulihkan langsung; dulu sampai 6 penjaga bersamaan saling menggagalkan);
+  - **jendela pengguna diingat** (VB6 yang merebut depan saat pengguna diam dikembalikan; pilihan pengguna dihormati);
+  - `jaga_fokus` sesudah `jawab_dialog`.
+- Diagnosis: `%LOCALAPPDATA%\vb6-mcp\jaga_fokus.log` (dipangkas >200 KB). Rincian perjalanan + angka: riwayat lanjutan 36.
 - **Langkah berikutnya:**
-  1. Pengguna memasang ulang broker + mengklik terminal → `--nyata` 3x → bila ada kejadian > 0,08 dtk, baca `jaga_fokus.log` di sekitarnya.
-  2. Bila masih ada kilasan, pertimbangkan `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` (reaksi seketika) di thread kursor bayangan.
-  3. Keputusan "beres".
-  4. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12).
+  1. Keputusan pengguna "beres" → push GitHub (`origin`).
+  2. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).
 > Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.
 
 **Sudah jadi & TERBUKTI di VB6 sungguhan (jangan diuji ulang dari nol):**
