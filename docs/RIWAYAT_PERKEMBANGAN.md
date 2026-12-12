@@ -50,6 +50,8 @@
 - **Uji:**
   - `uji_konsultasi.py` A 18/18.
   - Tampilan dicoba di proses biasa (hanya untuk tata letak): sesuai sketsa, jendela pengguna tetap di depan, antrean 2 pertanyaan bergantian, KONSULTASI.md tertulis.
+  - **Nyata lewat broker (13:39, kode_terbaru):** `uji_konsultasi.py --nyata` 21/21; programmer memilih "Ya, tampil dan fokus saya tidak pindah" + catatan; tercatat di `docs\KONSULTASI.md`.
+  - Pemakaian nyata pertama: 5 pertanyaan kotak Obat `frmKonfigurasiPaket` diajukan lewat `ask_programmer` (antrean 1–5; sumber daftar obat, tempat simpan, harga, ikut Total paket, muat saat Cari). Jawaban di `<SystemAdministration>\.mcp_vb6\KONSULTASI.md`.
   - Regresi lulus: `uji_keyboard_pesan` 17/17, `uji_p3` 21/21, `uji_kotak_izin` 16/16, `uji_navigasi` 12/12, `uji_mode_pakai` 7/7, `uji_p2no1`/`p2no3`.
 - **Langkah berikutnya:**
   1. Pengguna memasang ulang broker + `/mcp` Reconnect.

@@ -18,11 +18,11 @@
   - `jaga_fokus` sesudah `jawab_dialog`.
 - Diagnosis: `%LOCALAPPDATA%\vb6-mcp\jaga_fokus.log` (dipangkas >200 KB). Rincian perjalanan + angka: riwayat lanjutan 36.
 - **MCP BERES (12-12-2026, "mcp sudah beres")** → push GitHub. Push pertama: repo `lapekoque/MCPVB6` belum ada atau belum bisa diakses ("Repository not found"); menunggu pengguna membuat repo **private** atau login.
-- **Kotak Konsultasi DIBANGUN (12-12, lanjutan 38), belum terbukti di broker:**
+- **Kotak Konsultasi TERBUKTI di broker (12-12, lanjutan 38):** `uji_konsultasi.py --nyata` 21/21 (broker 13:39, programmer menjawab di jendela, tercatat `docs\KONSULTASI.md`). 5 pertanyaan kotak Obat diajukan lewat `ask_programmer` (id `4c1b82bbf4`, `9895502866`, `04fea8c8aa`, `8080af2f1a`, `bdd26c0159`); jawaban dicatat broker di `D:\RunningSource\Aplikasi System Administration\.mcp_vb6\KONSULTASI.md` — baca file itu dulu, jangan bertanya ulang.
   - `core/kotak_konsultasi.py`, op broker `tanya_programmer`/`status_konsultasi`, tool `ask_programmer`/`consult_status` (25 tool).
   - Uji `uji_konsultasi.py` A 18/18. Tampilan dicoba di proses biasa: tidak merebut fokus, antrean jalan.
 - **Langkah berikutnya:**
-  1. Pengguna memasang ulang broker + `/mcp` Reconnect → `uji_konsultasi.py --nyata` → pertanyaan kotak Obat diajukan lewat `ask_programmer`.
+  1. Ambil jawaban 5 pertanyaan kotak Obat (`consult_status` per id, atau baca KONSULTASI.md project) → kerjakan kotak Obat sesuai jawaban.
   2. Push pertama ke `origin` sesudah repo private siap.
   3. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).
 > Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.
