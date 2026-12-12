@@ -4,14 +4,14 @@
 
 ## Ringkasan status
 
-- **Tahap (12-12-2026):** P1, P2, P3, dan sisa 1–5 selesai (versi 1.0.0). **Keyboard sendiri MCP selesai** (lanjutan 33–36): MCP bekerja tanpa merebut mouse/keyboard/fokus pengguna; uji nyata 36/36 tiga putaran. MCP **belum "beres"** (belum push GitHub), menunggu pernyataan pengguna.
+- **Tahap (12-12-2026):** P1, P2, P3, dan sisa 1–5 selesai (versi 1.0.0). **Keyboard sendiri MCP selesai** (lanjutan 33–36): MCP bekerja tanpa merebut mouse/keyboard/fokus pengguna; uji nyata 36/36 tiga putaran. **MCP dinyatakan BERES 12-12-2026** (lanjutan 37) → push GitHub.
 - **Riwayat tahap P1:** Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 lulus di Claude Code terminal, lanjutan 12), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Capture `capture_window` (no. 5, lulus di VB6, lanjutan 13). **P1 selesai.**
-- **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
+- **Ditunda:** kotak Obat `frmKonfigurasiPaket` (menunggu konsultasi); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
-- **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32). Push GitHub menunggu pengguna menyatakan beres.
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 36). Ringkasnya: pengguna memutuskan "beres" → push ke GitHub (`origin`). Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
+- **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 37). Ringkasnya: push pertama ke GitHub (repo private) setelah repo siap. Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -19,7 +19,26 @@
 2. Baca entri teratas riwayat ini, lalu lanjutkan dari **Langkah berikutnya** di entri tersebut.
 3. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 4. Uji yang sudah ada di `tes/skrip/` (daftar dan syaratnya ada di `CLAUDE.md`), dan spike di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
-5. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, dan `git push cadangan main`. **Jangan push ke `origin` (GitHub).**
+5. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 12-12-2026 (lanjutan 37): MCP dinyatakan BERES → GitHub
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:** "mcp sudah beres, simpan semua riwayat pasetikan semua bisa terbaca oleh agen baik riwayat dan keputusan"
+- **Dikerjakan:**
+  - Keputusan "beres" dicatat di `CLAUDE.md` (tabel keputusan + Git & cadangan + STATUS), ringkasan status riwayat, dan entri ini. Larangan push GitHub dicabut.
+  - Pemeriksaan sebelum push:
+    - berkas terlacak tidak memuat `config.json`/token/kunci;
+    - `git grep` kata sandi/connection string → hanya konstanta `ES_PASSWORD` (gaya kotak teks Windows), bukan rahasia.
+  - Penunjuk untuk agen lain sudah ada sejak lanjutan 36 (`AGENTS.md`, `GEMINI.md`, `.clinerules` → `CLAUDE.md` + riwayat).
+  - Ingatan pribadi AI (memori Claude) diperbarui agar tidak lagi melarang push. Isinya hanya pengingat, sumber tetap `CLAUDE.md`.
+- **Push pertama ke `origin`:** `git ls-remote` → "Repository not found". Artinya repo `lapekoque/MCPVB6` belum ada atau belum bisa diakses; menunggu pengguna membuat repo **private** atau login.
+- **Status akhir MCP 1.0.0:** 23 tool; P1, P2, P3, sisa 1–5, dan keyboard sendiri MCP (36/36 tiga putaran) semuanya terbukti di VB6 sungguhan.
+- **Langkah berikutnya:**
+  1. Push pertama ke GitHub (private) setelah repo siap.
+  2. Kotak Obat `frmKonfigurasiPaket`: menunggu jawaban 5 pertanyaan konsultasi (lanjutan 36 › Persiapan kotak Obat).
 
 ---
 

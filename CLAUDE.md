@@ -17,8 +17,9 @@
   - **jendela pengguna diingat** (VB6 yang merebut depan saat pengguna diam dikembalikan; pilihan pengguna dihormati);
   - `jaga_fokus` sesudah `jawab_dialog`.
 - Diagnosis: `%LOCALAPPDATA%\vb6-mcp\jaga_fokus.log` (dipangkas >200 KB). Rincian perjalanan + angka: riwayat lanjutan 36.
+- **MCP BERES (12-12-2026, "mcp sudah beres")** → push GitHub. Push pertama: repo `lapekoque/MCPVB6` belum ada atau belum bisa diakses ("Repository not found"); menunggu pengguna membuat repo **private** atau login.
 - **Langkah berikutnya:**
-  1. Keputusan pengguna "beres" → push GitHub (`origin`).
+  1. Push pertama ke `origin` sesudah repo private siap.
   2. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).
 > Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.
 
@@ -121,6 +122,8 @@
 | Status terakhir disimpan di `CLAUDE.md` (bagian atas) + skrip uji di `tes/skrip/`, agar obrolan yang hilang tidak memaksa mengulang percobaan | "simpan starus terahir ..." 07-12 |
 
 | Semua pengalaman (hasil uji/spike, kegagalan, pelajaran, keputusan) dicatat di `CLAUDE.md` + `docs/RIWAYAT_PERKEMBANGAN.md`, bukan hanya di ingatan AI, agar AI/model/harness/agen lain bisa melanjutkan | "pastikan semua pengalaman bukan cuma di ingatan kamu saja tapi sdh tercatat ... agar pekerjaan bisa dilanjutkan oleh ai lain model lain harness lain dan agen lain" 12-12 |
+| **MCP BERES** → boleh push ke GitHub (`origin`); keputusan "belum beres" & larangan push di baris atas tidak berlaku lagi | "mcp sudah beres, simpan semua riwayat pastikan semua bisa terbaca oleh agen baik riwayat dan keputusan" 12-12 |
+| Kotak Obat `frmKonfigurasiPaket`: 5 pertanyaan konsultasi diajukan (sumber daftar obat, tempat simpan, harga, harga manual) — **belum dijawab** | 12-12 |
 
 Yang perlu ditanyakan hanya hal yang **belum** ada di tabel ini.
 
@@ -139,7 +142,8 @@ Yang perlu ditanyakan hanya hal yang **belum** ada di tabel ini.
 
 ## Git & cadangan
 - Cabang `main`. Setelah commit: `git push cadangan main` (`E:\CADANGAN_GIT\MCPVB6.git`).
-- **Jangan push ke GitHub** (`origin`) sebelum pengguna menyatakan beres ("jagnan ke github klo blm beres").
+- ~~Jangan push ke GitHub sebelum beres~~ → **MCP dinyatakan BERES 12-12-2026** ("mcp sudah beres"). Kini setiap commit: `git push cadangan main` **dan** `git push origin main` (`https://github.com/lapekoque/MCPVB6.git`, harus PRIVATE).
+- Sebelum push ke `origin`: `git grep` untuk kata sandi/connection string (pindaian 12-12 bersih). `config.json`, hasil spike, dan backup tidak masuk git.
 
 ## Pelajaran teknis
 - Python/heredoc yang dijalankan dari Git Bash pernah gagal menulis file dengan benar (07-12-2026). Penulisan file dibuktikan dengan membaca ulang; untuk file berisi `\`, pakai alat tulis file atau PowerShell.
