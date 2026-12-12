@@ -20,9 +20,10 @@
     - Perbaikan di repo, BELUM terpasang: `interaksi.jendela_pengguna` (jendela pengguna diingat) + `jaga_fokus` di `jawab_dialog`. A16 lulus.
   - Uji `--nyata` kini menolak bila VB6 di depan saat mulai (B0) dan mencatat setiap kejadian hilang-dari-depan.
   - Terpasang 13:04: putaran 35/35, 34/35 (IDE 5 dtk di depan; `jaga_fokus` tidak memulihkan, sebabnya belum diketahui), lalu B4 gagal.
-    - Diagnosis: catatan `%LOCALAPPDATA%\vb6-mcp\jaga_fokus.log` (di repo, belum terpasang).
+    - Diagnosis `%LOCALAPPDATA%\vb6-mcp\jaga_fokus.log` (terpasang 13:08): sampai 6 penjaga bersamaan saling menggagalkan (`ok=False`), lalu jendela depan 0 dilewati.
+    - Perbaikan di repo, BELUM terpasang: satu penjaga yang diperpanjang, kunci, dan fg 0 → `SetForegroundWindow` langsung. A17 lulus.
 - **Langkah berikutnya:**
-  1. Pengguna memasang ulang broker + mengklik terminal → `--nyata` 2–3x → baca `jaga_fokus.log` di sekitar kejadian yang lama (> 0,08 dtk).
+  1. Pengguna memasang ulang broker + mengklik terminal → `--nyata` 3x → bila ada kejadian > 0,08 dtk, baca `jaga_fokus.log` di sekitarnya.
   2. Bila masih ada kilasan, pertimbangkan `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` (reaksi seketika) di thread kursor bayangan.
   3. Keputusan "beres".
   4. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12).

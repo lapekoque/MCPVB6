@@ -96,6 +96,19 @@ def bagian_a():
         (interaksi.win32gui.GetForegroundWindow, interaksi.win32gui.IsWindow, interaksi.win32gui.IsWindowVisible,
          interaksi.jendela.jendela_milik_vb6, interaksi.detik_pengguna_diam, interaksi._kembalikan_depan) = asli
         interaksi._PENGGUNA.update(hwnd=None, waktu=0.0)
+    # A17: satu penjaga fokus saja, aksi berikutnya memperpanjang batas waktunya (tiruan, jendela sendiri)
+    import threading
+    sendiri = win32gui.GetForegroundWindow() or 1
+    interaksi.jaga_fokus(sendiri, "tidak-ada.exe", detik=0.6)
+    time.sleep(0.3)
+    interaksi.jaga_fokus(sendiri, "tidak-ada.exe", detik=0.6)
+    jumlah = sum(t.name == "jaga_fokus" for t in threading.enumerate())
+    time.sleep(0.45)
+    masih = interaksi._JAGA["thread"] is not None  # diperpanjang: belum habis 0,75 dtk sesudah aksi pertama
+    time.sleep(0.6)
+    habis = interaksi._JAGA["thread"] is None
+    cek("A17 satu penjaga fokus; aksi berikutnya memperpanjang batasnya", jumlah == 1 and masih and habis,
+        (jumlah, masih, habis))
     cek("A16 jendela pengguna diingat; direbut VB6 saat pengguna diam -> dikembalikan; pilihan pengguna dihormati",
         a and b and c, (a, b, c))
 

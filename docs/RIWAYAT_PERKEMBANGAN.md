@@ -146,6 +146,17 @@
   - **Diagnosis berikutnya:** catatan kerja penjaga fokus ke `%LOCALAPPDATA%\vb6-mcp\jaga_fokus.log`.
     - Isi: mulai, setiap usaha kembalikan beserta `ok`, galat, dan alasan berhenti.
     - Judul jendela dipotong 40 huruf. Butuh pasang ulang broker.
+  - **Sesudah pasang ulang (broker 13:08, `5a2d9f0`):** 35/35, 33/35, 34/35. Yang gagal tetap sama: sesudah B16 IDE di depan ±5,8 dtk.
+  - **`jaga_fokus.log` menunjukkan penyebabnya (terbukti):**
+    1. Satu thread penjaga per aksi → sampai 6 penjaga berjalan bersamaan.
+    2. Pada 13:09:22.061 dan .064, dua penjaga mengembalikan fokus bersamaan, dan keduanya `ok=False` (saling melepas `AttachThreadInput`).
+    3. Sesudah itu jendela depan = **0**, dan penjaga melewatkan fg 0 (`ingat: VB6 0 di depan ... ok=False`).
+  - **Perbaikan:**
+    - SATU penjaga fokus (`_penjaga`); setiap aksi hanya memperpanjang batas waktunya dan memperbarui jendela yang dijaga.
+    - `_kembalikan_depan` diantrekan dengan kunci.
+    - Bila fg 0: `SetForegroundWindow` langsung (Windows mengizinkannya saat tidak ada jendela depan), dan penjaga ikut memulihkan.
+    - Catatan dikurangi (gagal beruntun dicatat ke-1/10/50).
+  - **Uji:** A17 (satu penjaga, diperpanjang) lulus; A 17/17; `uji_p3` 21/21, `uji_kotak_izin` 16/16, `uji_navigasi` 12/12. Butuh pasang ulang.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
   1. (selesai 12-12) Pasang ulang broker, ukur Shift+F7 12/12, uji nyata 3 dari 4 putaran 30/30.

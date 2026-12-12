@@ -450,21 +450,31 @@ def _kembalikan_depan(sebelumnya):
     ke thread jendela depan sebentar (cara biasa ditolak Windows). Terbukti spike lanjutan 34 (±0,3 dtk)."""
     import win32process
 
-    fg = win32gui.GetForegroundWindow()
-    if not sebelumnya or fg == sebelumnya or not win32gui.IsWindow(sebelumnya):
-        return True
-    if not fg or not win32gui.IsWindow(fg):
-        # Lanjutan 36: saat jendela berpindah, jendela depan sesaat 0 -> GetWindowThreadProcessId(0) galat dan
-        # (dulu) mematikan penjaga fokus diam-diam. Coba lagi di putaran berikutnya.
-        return False
-    t_fg = win32process.GetWindowThreadProcessId(fg)[0]
-    t_kita = win32api.GetCurrentThreadId()
-    user32.AttachThreadInput(t_kita, t_fg, True)
-    try:
-        user32.SetForegroundWindow(sebelumnya)
-    finally:
-        user32.AttachThreadInput(t_kita, t_fg, False)
-    return win32gui.GetForegroundWindow() == sebelumnya
+    with _KUNCI_DEPAN:  # lanjutan 36: dua penjaga bersamaan saling melepas AttachThreadInput -> keduanya gagal
+        fg = win32gui.GetForegroundWindow()
+        if not sebelumnya or fg == sebelumnya or not win32gui.IsWindow(sebelumnya):
+            return True
+        if not fg or not win32gui.IsWindow(fg):
+            # Tidak ada jendela depan (sesudah usaha yang gagal): Windows mengizinkan SetForegroundWindow langsung.
+            user32.SetForegroundWindow(sebelumnya)
+            return win32gui.GetForegroundWindow() == sebelumnya
+        t_fg = win32process.GetWindowThreadProcessId(fg)[0]
+        t_kita = win32api.GetCurrentThreadId()
+        user32.AttachThreadInput(t_kita, t_fg, True)
+        try:
+            user32.SetForegroundWindow(sebelumnya)
+        finally:
+            user32.AttachThreadInput(t_kita, t_fg, False)
+        return win32gui.GetForegroundWindow() == sebelumnya
+
+
+def _buat_kunci():
+    import threading
+
+    return threading.Lock()
+
+
+_KUNCI_DEPAN = _buat_kunci()
 
 
 JAGA_FOKUS_DETIK = 3.0
@@ -530,35 +540,54 @@ def jaga_fokus(sebelumnya, exe_vb6, detik=JAGA_FOKUS_DETIK):
 
     if not sebelumnya or jendela.jendela_milik_vb6(sebelumnya, exe_vb6):
         return
-
-    def jaga():
-        no = threading.get_ident() % 10000
+    # Lanjutan 36: dulu satu thread per aksi -> sampai 6 penjaga bersamaan, saling ganggu (ok=False). Kini SATU
+    # penjaga; setiap aksi hanya memperpanjang batas waktunya dan memperbarui jendela yang dijaga.
+    with _KUNCI_JAGA:
         try:
-            mulai_input = detik_pengguna_diam()
-        except Exception as g:
-            _catat_fokus(f"jaga#{no} gagal mulai {g!r}")
+            _JAGA["mulai_input"] = detik_pengguna_diam()
+        except Exception:
             return
-        _catat_fokus(f"jaga#{no} mulai, jaga {_judul(sebelumnya)}, pengguna diam {mulai_input:.1f}")
-        batas = time.monotonic() + detik
-        alasan = "selesai 3 dtk"
-        while time.monotonic() < batas:
-            time.sleep(JAGA_FOKUS_SELANG)
-            try:  # galat sesaat tidak boleh mematikan penjaga
-                diam = detik_pengguna_diam()
-                if diam < mulai_input - 0.05 and diam < 0.5:
-                    alasan = f"pengguna bergerak (diam {diam:.2f} < awal {mulai_input:.2f})"
-                    break
-                fg = win32gui.GetForegroundWindow()
-                if fg == sebelumnya:
-                    _PENGGUNA.update(hwnd=sebelumnya, waktu=time.monotonic())
-                elif fg and jendela.jendela_milik_vb6(fg, exe_vb6):
-                    ok = _kembalikan_depan(sebelumnya)
-                    _catat_fokus(f"jaga#{no} VB6 {_judul(fg)} di depan -> kembalikan ok={ok}")
-            except Exception as g:
-                _catat_fokus(f"jaga#{no} galat {g!r}")
-        _catat_fokus(f"jaga#{no} berhenti: {alasan}")
+        _JAGA.update(sebelumnya=sebelumnya, exe=exe_vb6,
+                     batas=max(_JAGA["batas"], time.monotonic() + detik))
+        if _JAGA["thread"] is not None and _JAGA["thread"].is_alive():
+            return
+        _JAGA["thread"] = threading.Thread(target=_penjaga, name="jaga_fokus", daemon=True)
+        _JAGA["thread"].start()
 
-    threading.Thread(target=jaga, name="jaga_fokus", daemon=True).start()
+
+_JAGA = {"thread": None, "batas": 0.0, "sebelumnya": None, "exe": None, "mulai_input": 0.0}
+_KUNCI_JAGA = _buat_kunci()
+
+
+def _penjaga():
+    _catat_fokus(f"jaga mulai, jaga {_judul(_JAGA['sebelumnya'])}, pengguna diam {_JAGA['mulai_input']:.1f}")
+    alasan, gagal_beruntun = "batas waktu habis", 0
+    while True:
+        time.sleep(JAGA_FOKUS_SELANG)
+        with _KUNCI_JAGA:
+            if time.monotonic() >= _JAGA["batas"]:
+                _JAGA["thread"] = None
+                break
+            sebelumnya, exe_vb6, mulai_input = _JAGA["sebelumnya"], _JAGA["exe"], _JAGA["mulai_input"]
+        try:  # galat sesaat tidak boleh mematikan penjaga
+            diam = detik_pengguna_diam()
+            if diam < mulai_input - 0.05 and diam < 0.5:
+                alasan = f"pengguna bergerak (diam {diam:.2f} < awal {mulai_input:.2f})"
+                with _KUNCI_JAGA:
+                    _JAGA.update(thread=None, batas=0.0)
+                break
+            fg = win32gui.GetForegroundWindow()
+            if fg == sebelumnya:
+                _PENGGUNA.update(hwnd=sebelumnya, waktu=time.monotonic())
+                gagal_beruntun = 0
+            elif not fg or jendela.jendela_milik_vb6(fg, exe_vb6):
+                ok = _kembalikan_depan(sebelumnya)
+                gagal_beruntun = 0 if ok else gagal_beruntun + 1
+                if ok or gagal_beruntun in (1, 10, 50):
+                    _catat_fokus(f"jaga: depan {_judul(fg)} -> kembalikan ok={ok} (gagal beruntun {gagal_beruntun})")
+        except Exception as g:
+            _catat_fokus(f"jaga galat {g!r}")
+    _catat_fokus(f"jaga berhenti: {alasan}")
 
 
 def jalankan_menu(hwnd_ide, exe_vb6, jalur):
