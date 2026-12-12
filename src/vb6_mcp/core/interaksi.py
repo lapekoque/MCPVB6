@@ -307,6 +307,29 @@ def _tunggu_diproses(hwnd, kali=3):
         time.sleep(0.03)
 
 
+PEMANASAN_PENGUBAH = True
+# Pengubah yang dipanaskan. Alt TIDAK: pesan Alt saja bisa membuka menu IDE, dan Alt+F4 sudah terbukti jalan.
+VK_PEMANASAN = (win32con.VK_SHIFT, win32con.VK_CONTROL)
+
+
+def _panaskan_pengubah(hwnd, pengubah):
+    """Temuan lanjutan 36 (12-12-2026, lewat broker): sesudah IDE menjalankan F5/Alt+F4/muat ulang, Shift+F7 sebagai
+    pesan sering TIDAK berpengaruh (0/3). Berhasil 6/6 bila VB6 lebih dulu MEMPROSES pesan tombol Shift selagi status
+    Shift masih lepas, seperti keyboard asli yang selalu mengirim Shift-turun sebelum F7. Status Shift dipasang
+    sebelum pesan Shift diproses -> tetap gagal (0/3). Jadi: kirim pesan pengubah, tunggu diproses, baru pasang
+    status."""
+    terkirim = False
+    for vk in pengubah:
+        if vk not in VK_PEMANASAN:
+            continue
+        scan = user32.MapVirtualKeyW(vk, 0) & 0xFF
+        win32gui.PostMessage(hwnd, win32con.WM_KEYDOWN, vk, 1 | (scan << 16))
+        win32gui.PostMessage(hwnd, win32con.WM_KEYUP, vk, 1 | (scan << 16) | 0xC0000000)
+        terkirim = True
+    if terkirim:
+        _tunggu_diproses(hwnd)
+
+
 def _kirim_rencana(hwnd, rencana):
     """Kirim rencana sebagai PESAN ke `hwnd`. Status pengubah dipasang di antrean input thread VB6
     (AttachThreadInput), lalu dipulihkan. Tidak menyentuh fokus, jendela depan, atau kursor."""
@@ -337,6 +360,8 @@ def _kirim_rencana(hwnd, rencana):
                     if pengubah:
                         raise AksiDitolak("Status Shift/Ctrl/Alt tidak bisa dipasang ke VB6 (AttachThreadInput gagal).")
                 else:
+                    if PEMANASAN_PENGUBAH:
+                        _panaskan_pengubah(hwnd, pengubah)
                     baru = (ctypes.c_ubyte * 256).from_buffer_copy(asli)
                     for k in SEMUA_VK_PENGUBAH:
                         baru[k] = 0

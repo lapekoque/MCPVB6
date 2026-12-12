@@ -69,6 +69,8 @@ def bagian_a():
     cek("A13 fokus & kursor pengguna tetap", win32gui.GetForegroundWindow() == fg and win32api.GetCursorPos() == kur)
     time.sleep(2.2)
     cek("A14 kursor bayangan hilang sendiri", not win32gui.IsWindowVisible(h))
+    cek("A15 pemanasan pengubah aktif untuk Shift/Ctrl, tidak untuk Alt", interaksi.PEMANASAN_PENGUBAH
+        and set(interaksi.VK_PEMANASAN) == {win32con.VK_SHIFT, win32con.VK_CONTROL})
 
 
 def bagian_b():
@@ -136,6 +138,17 @@ def bagian_b():
         {k: lap.get(k) for k in ("cara_buka", "dimuat_ulang", "alasan")})
     cek("B15 fokus pengguna tetap sesudah muat ulang", tetap())
     cek("B16 tidak ada dialog tertinggal", not muat_ulang.dialog_milik(ide[0]["pid"]))
+
+    # Lanjutan 36: sesudah F5/Alt+F4/muat ulang + IDE diam 5 dtk, Shift+F7 pesan dulu gagal (0/3) -> pemanasan pengubah
+    berhasil = 0
+    for _ in range(2):
+        inspeksi.keys(hwnd, "{F7}")
+        tunggu(lambda: judul().endswith("(Code)]"))
+        time.sleep(5)
+        inspeksi.keys(hwnd, "+{F7}")
+        berhasil += tunggu(lambda: judul().endswith("(Form)]"))
+    cek("B17 Shift+F7 sesudah run/muat ulang + IDE diam 5 dtk (2x)", berhasil == 2, f"{berhasil}/2")
+    cek("B18 fokus pengguna tetap", tetap())
 
 
 if __name__ == "__main__":

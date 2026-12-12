@@ -83,12 +83,37 @@
     - W2 sesudah thread memakai UIA;
     - W3 W2 + pompa pesan dulu;
     - W4 W2 + kirim di thread baru.
-    - Menunggu pengguna.
+  - **Hasil spike ke-9:** W1–W4 semuanya 4/4. Dugaan thread macet karena UIA **terbantah**. Spike di luar broker tidak pernah bisa memunculkan masalah ini, jadi spike tebakan dihentikan dan pengukuran dilakukan langsung lewat broker (tanpa Admin, `ukur_shift_f7.py`).
+  - **PENYEBAB SEBENARNYA: keadaan IDE, bukan lama jeda saja.** (Kesimpulan "lama jeda" di atas tidak lengkap.)
+    - Broker yang sama, jeda 5 dtk, sebelum uji lengkap → 3/3.
+    - Sesudah `uji_keyboard_pesan.py --nyata` (yang menjalankan F5, Alt+F4, dan muat ulang yang dibatalkan) → 1/3, lalu 0/3. Keadaan ini **bertahan**: jeda 0,5 dtk pun 0/3.
+    - Langkah persisnya belum dipisahkan; dugaan: F5/Alt+F4/Ctrl+O.
+  - **Percobaan perbaikan lewat broker, dalam keadaan gagal:**
+    - Permintaan terpisah `{VK_SHIFT}` lalu `+{F7}` → **3/3 dan 3/3**.
+    - Satu permintaan `{VK_SHIFT}+{F7}` → 1/3. Di sini status Shift dipasang sebelum VB6 sempat memproses pesan Shift.
+    - Satu permintaan `+{VK_SHIFT}+{F7}` (status Shift dipasang dulu) → 0/3.
+    - Tanpa pemanasan → 0/2.
+    - **Aturan yang terbukti:** VB6 harus lebih dulu MEMPROSES pesan tombol Shift selagi status Shift masih lepas, baru kemudian menerima F7 dengan status Shift terpasang.
+  - **Perbaikan di `core/interaksi.py`:** `_panaskan_pengubah`.
+    - Sebelum status pengubah dipasang, kirim `WM_KEYDOWN`/`WM_KEYUP` VK_SHIFT/VK_CONTROL, lalu `_tunggu_diproses`.
+    - Alt dikecualikan: pesan Alt saja bisa membuka menu IDE, dan Alt+F4 sudah lulus.
+    - `PEMANASAN_PENGUBAH = True`.
+  - **Uji baru:**
+    - A15 (pemanasan untuk Shift/Ctrl, bukan Alt).
+    - B17: sesudah run/muat ulang + IDE diam 5 dtk, Shift+F7 2x.
+    - B18: fokus tetap.
+  - **Hasil uji:**
+    - A 15/15.
+    - Pembanding dengan broker LAMA: 31/33. B17 **0/2** (masalah terulang dengan pasti); B4 gagal lagi (fokus pindah sesudah F7; ini kali kedua, jadi tidak bisa lagi dianggap ulah pengguna).
+    - Perbaikan butuh pasang ulang broker.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
   1. (selesai 12-12) Pasang ulang broker, ukur Shift+F7 12/12, uji nyata 3 dari 4 putaran 30/30.
-  2. Pengguna menjalankan `spike_broker_mirip.py` (PowerShell Admin; spike ke-8 dan ke-8b sudah 4/4 semua). Cara yang 4/4 dipasang di `_kirim_rencana` dan diberi uji jeda panjang di `uji_keyboard_pesan.py`. Lalu pasang ulang broker, `ukur_shift_f7.py 4 5` + `--nyata`. Jangan ulangi spike_shift (jedanya terlalu pendek). B4 (fokus sesudah F7) diamati lagi saat pengguna diam.
-  3. Pengguna memutuskan "beres" → push GitHub (`origin`). Lain-lain: kotak Obat `frmKonfigurasiPaket` menunggu konsultasi.
+  2. (selesai 12-12) Spike ke-8/8b/9 dijalankan; penyebab ditemukan lewat pengukuran langsung di broker; `_panaskan_pengubah` dipasang di repo.
+  3. Pengguna memasang ulang broker. Lalu jalankan `uji_keyboard_pesan.py --nyata`: B17 harus 2/2 (dengan broker lama 0/2).
+     - Bila B4 gagal lagi, selidiki `jaga_fokus` sesudah F7: uji memeriksa fokus seketika, sedangkan pemulihan butuh ±0,1–0,3 dtk.
+     - Spike di luar broker tidak dipakai lagi untuk masalah ini, karena tidak pernah memunculkannya.
+  4. Pengguna memutuskan "beres" → push GitHub (`origin`). Lain-lain: kotak Obat `frmKonfigurasiPaket` menunggu konsultasi.
 
 ---
 

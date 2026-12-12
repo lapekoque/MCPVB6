@@ -10,8 +10,14 @@
 **SEKARANG (12-12-2026, lanjutan 36):**
 - Keyboard sendiri MCP sudah dibangun. Uji nyata `uji_keyboard_pesan.py --nyata`: **22 → 28 → 29 dari 30** (perbaikan `bd97c19`, `a7c835b`).
 - Kode sinkron `b5799dc` TERPASANG (12-12, broker mode pakai). Shift+F7 lewat broker **12/12** (`tes/skrip/ukur_shift_f7.py`). Uji nyata 4 putaran: 30/30, 30/30, 29/30, 30/30. Kegagalan di B4 (fokus pindah) terjadi saat sudah lewat 60 dtk sejak pengguna diminta diam; penyebabnya belum pasti.
-- **PENYEBAB B1 (12-12):** Shift+F7 sebagai pesan GAGAL bila IDE sudah diam ±5 dtk (`ukur_shift_f7.py 4 5` → 0/4); dengan jeda 0,5 dtk berhasil. Jadi bukan soal broker.
-- **Langkah berikutnya:** spike ke-8/8b (tanpa broker, jeda 5 dtk) semuanya 4/4; dugaan: thread broker yang sudah memakai UIA dianggap macet. Pengguna menjalankan `tes/spike/spike_broker_mirip.py` di PowerShell Admin. Cara yang 4/4 dipasang di `_kirim_rencana`, lalu pasang ulang broker dan uji jeda panjang. Sesudah itu: keputusan "beres". Lalu kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12).
+- **PENYEBAB B1 (12-12, terbukti lewat broker):** sesudah IDE menjalankan F5/Alt+F4/muat ulang, Shift+F7 sebagai pesan gagal terus (0/3). Berhasil bila VB6 lebih dulu MEMPROSES pesan tombol Shift selagi status Shift masih lepas (6/6).
+  - Spike di luar broker (ke-7, 8, 8b, 9) tidak pernah memunculkan masalah ini; jangan diulang.
+  - Perbaikan `_panaskan_pengubah` (`core/interaksi.py`) sudah ada di repo tetapi belum terpasang. Uji baru B17 dengan broker lama: 0/2.
+- **Langkah berikutnya:**
+  1. Pengguna memasang ulang broker, lalu `uji_keyboard_pesan.py --nyata`: B17 harus 2/2.
+  2. B4 (fokus sesudah F7) sudah gagal 2x → selidiki `jaga_fokus` bila gagal lagi.
+  3. Keputusan "beres".
+  4. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12).
 > Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.
 
 **Sudah jadi & TERBUKTI di VB6 sungguhan (jangan diuji ulang dari nol):**
@@ -72,7 +78,7 @@
 - VB6 menarik IDE ke depan sendiri saat aplikasi yang dijalankan ditutup. Ini diatasi `jaga_fokus` (lanjutan 36).
 - Nama komponen di IDE bisa berbeda dari nama file (ProyekTes: `sd` vs `FormTes.frm`). Pencarian di pohon Project Explorer memakai nama di IDE.
 - `pywinauto.keyboard.parse_keys`: pengubah dipetakan lewat tabel `PENGUBAH_UTAMA` (`^o` pernah terbaca Shift). `win32gui` tidak punya `SetTimer` → `ctypes user32.SetTimer`.
-- Shift+F7 (tombol berpengubah sebagai pesan) gagal bila IDE sudah diam beberapa detik, dan berhasil bila ada tombol lain ≤0,5 dtk sebelumnya. Spike/uji tombol pesan harus menyertakan JEDA PANJANG (≥5 dtk); `spike_shift` (jeda 0,3 dtk) menyesatkan dan menyimpulkan "masalah di broker". Navigasi tetap aman karena memeriksa hasil lalu beralih ke menu (lanjutan 36).
+- Tombol berpengubah sebagai pesan (Shift+F7) bisa gagal TERUS sesudah IDE menjalankan F5/Alt+F4/muat ulang, kecuali VB6 lebih dulu memproses pesan tombol pengubahnya (`_panaskan_pengubah`). Masalah tidak muncul di spike luar broker, dan keadaan ini bertahan; ujilah lewat broker sesudah uji lengkap (`ukur_shift_f7.py`, B17). Kesimpulan "lama jeda" dan "masalah di broker" sama-sama tidak lengkap. Navigasi tetap aman karena memeriksa hasil lalu beralih ke menu (lanjutan 36).
 - Dialog "Save changes ...?" di IDE TIDAK PERNAH dijawab Yes/No oleh AI, hanya Cancel. Yes menyimpan dan No membuang pekerjaan pengguna. Ini juga dipagari di kode (`learned_rules`, `muat_ulang`).
 - Menulis spike/kode UIA di VB6 (lanjutan 33–34):
   - `pywinauto` `select()` pada TreeView memanggil `set_focus` dan merebut fokus → pakai `TVM_SELECTITEM` langsung.
