@@ -4,13 +4,58 @@
 
 ## Ringkasan status
 
-- **Tahap:** coding P1. Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 lulus di Claude Code terminal, lanjutan 12), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Capture `capture_window` (no. 5, lulus di VB6, lanjutan 13). **P1 selesai.**
+- **Tahap (12-12-2026):** P1, P2, P3, dan sisa 1–5 selesai (versi 1.0.0). Sedang dikerjakan: **keyboard sendiri MCP** (lanjutan 33–36), yaitu MCP bekerja tanpa merebut mouse/keyboard/fokus pengguna. Uji nyata terakhir 29/30: hanya Shift+F7 lewat broker yang kadang tidak berpengaruh, dan cadangan menu menutupinya. MCP **belum "beres"** (belum push GitHub).
+- **Riwayat tahap P1:** Sudah jadi: `health_check`, broker Admin (terbukti admin), inspeksi jendela `vb6_windows` + `inspect_window` (P1 no. 2), interaksi `click`/`set_text`/`keys` (P1 no. 3, lulus di VB6; dialog persetujuan C5 lulus di Claude Code terminal, lanjutan 12), dialog `dialogs`/`dialog_respond` (P1 no. 4, lulus di VB6). Capture `capture_window` (no. 5, lulus di VB6, lanjutan 13). **P1 selesai.**
 - **Ditunda:** push ke GitHub (cadangan sementara di `E:\CADANGAN_GIT\MCPVB6.git`); catatan aturan project aplikasi SIMRS (`CATATAN_TUNDA_ATURAN_PROJECT_SIMRS.md`); `C:\VB98` menunggu dihapus pengguna.
 - **Keputusan terbuka:** aturan per form untuk tombol "Tutup"/"Tambah" yang menulis ke DB (lanjutan 8) belum dijawab.
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32). Push GitHub menunggu pengguna menyatakan beres.
-- **Langkah berikutnya:** pengguna memasang ulang broker (sidik berubah) + `uji_mode_pakai.py --terpasang`; pengguna memutuskan "beres" → push ke GitHub (`origin`).
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 36). Ringkasnya: pengguna memasang ulang broker (kode sinkron `b5799dc` belum terpasang) → AI mengukur Shift+F7 lewat broker 12x + `uji_keyboard_pesan.py --nyata` → catat hasil. Sesudah itu pengguna memutuskan "beres" → push ke GitHub (`origin`). Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
+
+## Cara melanjutkan untuk AI/model/harness/agen mana pun
+
+1. Baca `CLAUDE.md` bagian **STATUS TERAKHIR**, **Jebakan**, dan **Keputusan pengguna** (semua keputusan final ada di sana; ingatan pribadi AI tidak dipakai sebagai sumber). Nama file `CLAUDE.md` hanya nama; isinya berlaku untuk AI apa pun.
+2. Baca entri teratas riwayat ini, lalu lanjutkan dari **Langkah berikutnya** di entri tersebut.
+3. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
+4. Uji yang sudah ada di `tes/skrip/` (daftar dan syaratnya ada di `CLAUDE.md`), dan spike di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
+5. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, dan `git push cadangan main`. **Jangan push ke `origin` (GitHub).**
+
+---
+
+## 10-12-2026 s.d. 12-12-2026 (lanjutan 36): uji nyata keyboard sendiri MCP: 22 → 28 → 29 dari 30; penyelidikan Shift+F7
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:** "sudah" (pasang ulang broker + uji nyata, tiga putaran; lalu spike_shift). 12-12: "pastikan semua pengalaman bukan cuma di ingatan kamu saja tapi sudah tercatat di riwayat perkembangan ... agar pekerjaan bisa dilanjutkan oleh ai lain model lain harness lain dan agen lain" → entri ini, pembaruan ringkasan status + bagian *Cara melanjutkan*, dan `CLAUDE.md`.
+- **Uji nyata `uji_keyboard_pesan.py --nyata`** (IDE ProyekTes design, jendela pengguna di depan, B1–B16 = 30 pemeriksaan):
+  1. **22/30.**
+     - B5 gagal: nama form di IDE `sd` ≠ file `FormTes`, sehingga jalur pesan tidak menemukan item, lalu jatuh ke jalur fisik. Jalur fisik mengambil fokus dan tidak mengembalikannya.
+     - Menu UIA sesekali `COMError`.
+     - **Perbaikan `bd97c19`:** fokus dikembalikan setelah jalur fisik (`AttachThreadInput` + `SetForegroundWindow`); menu dicoba ulang sekali saat COMError, dan pesannya memuat hresult; diagnostik pengubah ditambahkan; B5 memakai nama komponen di IDE.
+  2. **28/30.**
+     - Saat aplikasi ProyekTes ditutup, VB6 **menarik IDE ke depan sendiri**.
+     - **Perbaikan `a7c835b`:** `jaga_fokus` (thread latar 3 dtk) mengembalikan jendela pengguna setelah aksi pesan/menu, dan berhenti begitu pengguna memberi input.
+  3. **29/30.**
+     - Hanya B1 (Shift+F7 dari jendela kode → desain) yang gagal; probe lewat broker berhasil 4/6.
+     - Navigasi tetap aman karena `buka_jendela` memeriksa hasil dan, bila tidak berhasil, beralih ke menu View>Object (fokus dikembalikan).
+- **Spike ke-7 `tes/spike/spike_shift.py`** (pengguna, PowerShell Admin, kode repo langsung **tanpa broker**; 8 kali per varian):
+  - V1 bayangan tanpa sinkron 8/8, V2 tanpa bayangan tanpa sinkron 8/8, V3 tanpa bayangan dengan sinkron 8/8, V4 bayangan dengan sinkron 8/8.
+  - Fokus pindah 0 di semua varian.
+  - **Kesimpulan:** kegagalan Shift+F7 hanya muncul di dalam broker. Kursor bayangan bukan penyebab, dan sinkron tidak terbukti perlu. Penyebab belum diketahui; dugaan: konteks thread/antrean broker atau keadaan IDE pada panggilan pertama.
+  - **Commit `b5799dc`:** `_tunggu_diproses` (`SendMessageTimeout WM_NULL` 3x) sebelum status keyboard dipulihkan (`SINKRON_PENGUBAH = True`; tidak merugikan) + `spike_shift.py`. **Belum terpasang di broker.**
+- **Pelajaran (juga di `CLAUDE.md` › Jebakan):**
+  - Spike yang menyentuh VB6 harus dijalankan pengguna di **PowerShell Admin** (UIPI: proses biasa tidak bisa `PostMessage`/membaca UIA VB6). `.cmd` lewat Explorer "Run as administrator" tidak memunculkan jendela.
+  - UIA `Invoke` menu IDE **selalu** membawa IDE ke depan; `LockSetForegroundWindow` tidak menolong.
+  - Pemetaan pengubah dari `pywinauto.keyboard.parse_keys` harus lewat tabel `PENGUBAH_UTAMA`: `^o` pernah terbaca Shift.
+  - `win32gui` tidak punya `SetTimer` → `ctypes user32.SetTimer`.
+  - Sebelum uji nyata, cek `health_check` `kode_terbaru = true`. Sekali pengguna belum memasang ulang (manifest masih 14:38), dan hasil uji memakai kode lama.
+  - Nama komponen di IDE bisa berbeda dari nama file (`sd` vs `FormTes`); pesan galat navigasi menyebutkan kemungkinan ini.
+- **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); entri ini (catatan).
+- **Langkah berikutnya:**
+  1. Pengguna menutup broker, menjalankan `pasang_broker.ps1` di PowerShell Admin, lalu Start Menu → Broker VB6 (MCP).
+  2. AI memastikan `kode_terbaru = true`, mengukur Shift+F7 lewat broker 12x, lalu menjalankan `uji_keyboard_pesan.py --nyata` 2–3 kali.
+  3. Masih gagal → selidiki perbedaan konteks broker: kirim dari thread tersendiri, tunggu IDE siap (`WaitForInputIdle`/WM_NULL) sebelum tombol pertama, bandingkan dengan spike. Lulus → catat 30/30, perbarui `CLAUDE.md`/spesifikasi.
+  4. Pengguna memutuskan "beres" → push GitHub.
 
 ---
 
