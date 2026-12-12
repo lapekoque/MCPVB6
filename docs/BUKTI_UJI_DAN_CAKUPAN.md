@@ -3,7 +3,7 @@
 > **Acuan status:** 12 Desember 2026 · versi **1.0.0** · **27 tool MCP** · repo private `lapekoque/MCPVB6`.
 > Dokumen ini merangkum fitur yang **sudah diimplementasikan dan terbukti** (beserta berkas sumber dan skrip ujinya), keputusan pengguna untuk hal yang **sengaja tidak dibuat / ditunda**, serta batasan teknis yang diakui — agar peninjau atau AI berikutnya tidak menganggap bagian yang sudah terbukti sebagai *UNVERIFIED* atau *MISSING*.
 >
-> Rincian kronologis dan angka setiap putaran uji tercatat di [`docs/RIWAYAT_PERKEMBANGAN.md`](RIWAYAT_PERKEMBANGAN.md) dan [`CLAUDE.md`](../CLAUDE.md).
+> **Verifikasi cepat oleh agen/reviewer mana pun:** jalankan `.venv\Scripts\python.exe tes\skrip\uji_semua.py` (15 rangkaian uji non-Admin tanpa VB6) atau tambah `--terpasang` untuk sekaligus memverifikasi broker di Program Files. Rincian kronologis dan angka setiap putaran uji tercatat di [`docs/RIWAYAT_PERKEMBANGAN.md`](RIWAYAT_PERKEMBANGAN.md) dan [`CLAUDE.md`](../CLAUDE.md).
 
 ---
 

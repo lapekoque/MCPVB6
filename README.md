@@ -2,6 +2,14 @@
 
 Server **MCP** (Model Context Protocol) agar asisten AI (Claude Code, dll.) bisa membantu coding **Visual Basic 6** seperti programmer: membaca dan mengubah file project dengan aman, membuka ulang project di IDE, membuka jendela desain, compile, mengendalikan IDE/aplikasi yang diuji, dan membuat bukti (screenshot) — dengan pagar keamanan untuk data dan hak Admin.
 
+> **Untuk AI / Agen / Reviewer Mana Pun:** sebelum bekerja atau menilai repo ini, baca berurutan:
+> 1. [`CLAUDE.md`](CLAUDE.md) (**STATUS TERAKHIR**, **Jebakan**, dan **Keputusan pengguna** — berlaku untuk semua AI/model/harness, bukan hanya Claude),
+> 2. [`docs/BUKTI_UJI_DAN_CAKUPAN.md`](docs/BUKTI_UJI_DAN_CAKUPAN.md) (matriks fitur & keamanan yang sudah terbukti, keputusan yang sengaja tidak dibuat/ditunda, dan batasan terbuka),
+> 3. [`docs/RIWAYAT_PERKEMBANGAN.md`](docs/RIWAYAT_PERKEMBANGAN.md) (*Cara melanjutkan* + entri teratas).
+>
+> Untuk verifikasi cepat kondisi aktual repo (15 rangkaian uji non-Admin):
+> `.venv\Scripts\python.exe tes\skrip\uji_semua.py`
+
 **Pengguna baru (tim RS): baca [`docs/CARA_PASANG.md`](docs/CARA_PASANG.md)** dan lihat video panduan [`docs/PANDUAN_PASANG_MCP_VB6.mp4`](docs/PANDUAN_PASANG_MCP_VB6.mp4) — pemasangan 1-klik (`pasang.cmd`), pakai sehari-hari, aturan kerja bersama AI, masalah umum.
 
 Versi: lihat `src/vb6_mcp/__init__.py`. Spesifikasi: `docs/SPESIFIKASI_MCP.md` (§8 berlaku). Bukti uji & cakupan terverifikasi: [`docs/BUKTI_UJI_DAN_CAKUPAN.md`](docs/BUKTI_UJI_DAN_CAKUPAN.md). Umpan balik & perbaikan MCP tim (`gap-mcp`): [`docs/ALUR_UMPAN_BALIK_TIM.md`](docs/ALUR_UMPAN_BALIK_TIM.md). Rancangan Fase 2 (status: **DITUNDA**): [`docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md`](docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md). Riwayat: `docs/RIWAYAT_PERKEMBANGAN.md`.
@@ -70,6 +78,12 @@ Uraian lengkap setiap tool ada di docstring `src/vb6_mcp/server.py` (itulah yang
 `db_target_declared` milik broker ada di `C:\Program Files\vb6-mcp-bundle\config.json` (disunting pengguna sebagai Admin, lalu broker dinyalakan ulang). Bawaan `belum`: semua aksi data ditolak.
 
 ## Uji
+
+**Verifikasi cepat (1 perintah, 15 rangkaian uji non-Admin tanpa VB6):**
+```powershell
+.venv\Scripts\python.exe tes\skrip\uji_semua.py
+```
+Tambahkan `--terpasang` untuk sekaligus menguji broker & config terpasang di Program Files (`uji_mode_pakai.py --terpasang` & `uji_folder_config.py --terpasang`).
 
 Ringkasan uji yang sudah dijalankan dan lulus (rincian lengkap + berkas sumber ada di [`docs/BUKTI_UJI_DAN_CAKUPAN.md`](docs/BUKTI_UJI_DAN_CAKUPAN.md)):
 

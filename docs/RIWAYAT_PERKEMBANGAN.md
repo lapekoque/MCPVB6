@@ -11,15 +11,34 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 43). Ringkasnya: `docs/BUKTI_UJI_DAN_CAKUPAN.md` + tabel uji `README.md` + catatan penunjuk `docs/SPESIFIKASI_MCP.md` selesai; berikutnya undang collaborator tim RS di GitHub & lanjut diskusi kotak Obat `frmKonfigurasiPaket` (jawaban 12-12 hanya uji).
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 44). Ringkasnya: estafet lintas AI/harness/model (`README.md`, `AGENTS.md`, `GEMINI.md`, `.clinerules`, `.github/copilot-instructions.md`, `.cursorrules`, `uji_semua.py`) selesai & lulus 15/15; berikutnya undang collaborator tim RS di GitHub & lanjut diskusi kotak Obat `frmKonfigurasiPaket` (jawaban 12-12 hanya uji).
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
 1. Baca `CLAUDE.md` bagian **STATUS TERAKHIR**, **Jebakan**, dan **Keputusan pengguna** (semua keputusan final ada di sana; ingatan pribadi AI tidak dipakai sebagai sumber). Nama file `CLAUDE.md` hanya nama; isinya berlaku untuk AI apa pun.
-2. Baca entri teratas riwayat ini, lalu lanjutkan dari **Langkah berikutnya** di entri tersebut.
-3. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
-4. Uji yang sudah ada di `tes/skrip/` (daftar dan syaratnya ada di `CLAUDE.md`), dan spike di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
-5. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+2. Baca `docs/BUKTI_UJI_DAN_CAKUPAN.md` untuk melihat matriks fitur/keamanan yang sudah terbukti serta hal yang sengaja tidak dibuat/ditunda.
+3. Baca entri teratas riwayat ini, lalu lanjutkan dari **Langkah berikutnya** di entri tersebut.
+4. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
+5. Verifikasi cepat seluruh rangkaian non-Admin: `.venv\Scripts\python.exe tes\skrip\uji_semua.py` (tambah `--terpasang` bila broker sedang menyala), dan daftar skrip satuan/nyata ada di `CLAUDE.md`. Spike ada di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
+6. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 12-12-2026 (lanjutan 44): rapatkan estafet lintas AI/harness & runner tunggal `uji_semua.py`
+
+- **Oleh:** Antigravity / Gemini 4 Neon (High)
+- **Kata pengguna:** "tadi dicek sama ai agen lain hasilnya begitu, brati kan konsep berkelanjutannya putus,. padahal saya bilang bisa di lanjutkan oleh agen harnes dan model lain itu gimana ?" lalu "ya".
+- **Dikerjakan:**
+  - `tes/skrip/uji_semua.py` (baru): satu perintah runner regresi yang menjalankan 15 skrip uji non-Admin secara berurutan (plus `--terpasang` untuk `uji_mode_pakai.py --terpasang` dan `uji_folder_config.py --terpasang`), memeriksa kode keluar serta tidak adanya baris `GAGAL `, dan mencetak tabel durasi + ringkasan.
+  - Pintu masuk lintas harness (hanya penunjuk ke satu sumber, tanpa duplikasi aturan): `AGENTS.md`, `GEMINI.md`, dan `.clinerules` diperbarui menunjuk ke `CLAUDE.md`, `docs/BUKTI_UJI_DAN_CAKUPAN.md`, `docs/RIWAYAT_PERKEMBANGAN.md`, serta `uji_semua.py`; dibuat juga `.github/copilot-instructions.md` (GitHub Copilot) dan `.cursorrules` (Cursor).
+  - `README.md`: ditambah kotak *"Untuk AI / Agen / Reviewer Mana Pun"* di paling atas serta perintah `uji_semua.py` di bagian `## Uji`; `docs/BUKTI_UJI_DAN_CAKUPAN.md` ditambah rujukan `uji_semua.py`.
+  - `CLAUDE.md`: bagian `**SEKARANG ...**` diringkas agar langsung terbaca utuh tanpa bertumpuk, daftar pengecualian file penunjuk ditambah, dan `uji_semua.py` ditaruh di urutan pertama *Cara melanjutkan* no. 3.
+- **Uji:**
+  - `.venv\Scripts\python.exe tes\skrip\uji_semua.py`: **15/15 skrip LULUS dalam 43,8 detik** (exit code 0).
+  - `.venv\Scripts\python.exe tes\skrip\uji_semua.py --terpasang`: 16/17 skrip LULUS (`uji_folder_config.py --terpasang` 9/9 lulus; `uji_mode_pakai.py --terpasang` 14/18 karena broker yang dinyalakan 15:03 sudah mati sendiri sesudah 2 jam menganggur — cek file & manifest B1/B5/B6/B7/B9 tetap lulus).
+- **Langkah berikutnya:**
+  1. Undang anggota tim RS sebagai *collaborator* di repo private GitHub `lapekoque/MCPVB6`.
+  2. Lanjut diskusi kotak Obat `frmKonfigurasiPaket` (lewat percakapan harness).
 
 ---
 
