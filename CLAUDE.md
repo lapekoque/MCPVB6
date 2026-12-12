@@ -12,10 +12,13 @@
 - Kode sinkron `b5799dc` TERPASANG (12-12, broker mode pakai). Shift+F7 lewat broker **12/12** (`tes/skrip/ukur_shift_f7.py`). Uji nyata 4 putaran: 30/30, 30/30, 29/30, 30/30. Kegagalan di B4 (fokus pindah) terjadi saat sudah lewat 60 dtk sejak pengguna diminta diam; penyebabnya belum pasti.
 - **PENYEBAB B1 (12-12, terbukti lewat broker):** sesudah IDE menjalankan F5/Alt+F4/muat ulang, Shift+F7 sebagai pesan gagal terus (0/3). Berhasil bila VB6 lebih dulu MEMPROSES pesan tombol Shift selagi status Shift masih lepas (6/6).
   - Spike di luar broker (ke-7, 8, 8b, 9) tidak pernah memunculkan masalah ini; jangan diulang.
-  - Perbaikan `_panaskan_pengubah` (`core/interaksi.py`) sudah ada di repo tetapi belum terpasang. Uji baru B17 dengan broker lama: 0/2.
+  - Perbaikan `_panaskan_pengubah` TERPASANG (broker 12:44): uji nyata 33/33, B17 2/2, `ukur_shift_f7.py 4 5` sesudah uji 4/4. **Shift+F7 selesai.**
+- **PENYEBAB B4 (12-12, terbukti):** sesudah F7 (jendela kode dibuka), VB6 sesekali menarik IDE ke depan sendiri, walau pengguna diam 130–206 dtk. Penjaga fokus memulihkan dalam ≤0,11 dtk; B4 gagal karena pemeriksaan tepat jatuh di jeda itu.
+  - Pengukur B19 (seluruh uji, cek tiap 5 ms), broker lama: 7x, terlama 0,110 dtk.
+  - Perbaikan di repo, BELUM terpasang: `JAGA_FOKUS_SELANG` 0,1 → 0,02 dtk. B19 diperketat menjadi ≤0,08 dtk.
 - **Langkah berikutnya:**
-  1. Pengguna memasang ulang broker, lalu `uji_keyboard_pesan.py --nyata`: B17 harus 2/2.
-  2. B4 (fokus sesudah F7) sudah gagal 2x → selidiki `jaga_fokus` bila gagal lagi.
+  1. Pengguna memasang ulang broker, lalu `uji_keyboard_pesan.py --nyata` 2–3x: B4 dan B19 harus lulus.
+  2. Bila masih ada kilasan, pertimbangkan `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` (reaksi seketika) di thread kursor bayangan.
   3. Keputusan "beres".
   4. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12).
 > Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.

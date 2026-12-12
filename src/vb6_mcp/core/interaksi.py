@@ -464,6 +464,9 @@ def _kembalikan_depan(sebelumnya):
 
 
 JAGA_FOKUS_DETIK = 3.0
+# Lanjutan 36: sesudah F7 (jendela kode dibuka) VB6 sesekali menarik IDE ke depan sendiri walau pengguna diam
+# 130+ dtk; dengan selang 0,1 dtk IDE sempat di depan dan ketikan pengguna bisa masuk ke IDE -> diperkecil.
+JAGA_FOKUS_SELANG = 0.02
 
 
 def jaga_fokus(sebelumnya, exe_vb6, detik=JAGA_FOKUS_DETIK):
@@ -481,7 +484,7 @@ def jaga_fokus(sebelumnya, exe_vb6, detik=JAGA_FOKUS_DETIK):
             mulai_input = detik_pengguna_diam()
             batas = time.monotonic() + detik
             while time.monotonic() < batas:
-                time.sleep(0.1)
+                time.sleep(JAGA_FOKUS_SELANG)
                 if detik_pengguna_diam() < mulai_input - 0.05 and detik_pengguna_diam() < 0.5:
                     return  # pengguna bergerak: jangan campuri
                 fg = win32gui.GetForegroundWindow()

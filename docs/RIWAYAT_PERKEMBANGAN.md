@@ -106,11 +106,24 @@
     - A 15/15.
     - Pembanding dengan broker LAMA: 31/33. B17 **0/2** (masalah terulang dengan pasti); B4 gagal lagi (fokus pindah sesudah F7; ini kali kedua, jadi tidak bisa lagi dianggap ulah pengguna).
     - Perbaikan butuh pasang ulang broker.
+  - **Sesudah pasang ulang (broker 12:44, `c571a62`):**
+    - Putaran 1: 33/33, B17 2/2.
+    - `ukur_shift_f7.py 4 5` sesudah uji: 4/4.
+    - Putaran 2–5: 31, 33, 32, 32 dari 33. Shift+F7 tidak pernah gagal lagi; yang gagal hanya B4/B6 (fokus).
+  - **Diagnosis B4:**
+    - `tetap()` kini mencatat jendela depan dan lama pengguna diam.
+    - Hasil: IDE `sd (Code)` milik VB6 berada di depan walau pengguna diam 129,6 / 150,9 / 206,6 dtk, dan 0,5 dtk kemudian jendela pengguna sudah kembali.
+    - Jadi VB6 sendiri menarik IDE ke depan sesudah F7, dan penjaga fokus memulihkannya. Pemeriksaan uji jatuh tepat di jeda itu.
+    - Pengukur baru B19 (jendela pengguna tidak di depan, dicek tiap 5 ms sepanjang uji), broker lama: 7x, terlama **0,110 dtk** (termasuk menu cadangan).
+  - **Perbaikan:**
+    - `JAGA_FOKUS_SELANG` 0,1 → 0,02 dtk, karena dalam jeda itu ketikan pengguna bisa masuk ke IDE.
+    - B19 diperketat menjadi ≤0,08 dtk.
+    - Belum terpasang.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
   1. (selesai 12-12) Pasang ulang broker, ukur Shift+F7 12/12, uji nyata 3 dari 4 putaran 30/30.
   2. (selesai 12-12) Spike ke-8/8b/9 dijalankan; penyebab ditemukan lewat pengukuran langsung di broker; `_panaskan_pengubah` dipasang di repo.
-  3. Pengguna memasang ulang broker. Lalu jalankan `uji_keyboard_pesan.py --nyata`: B17 harus 2/2 (dengan broker lama 0/2).
+  3. (selesai 12-12) Pasang ulang: B17 2/2, Shift+F7 selesai. Lalu: pasang ulang lagi untuk `JAGA_FOKUS_SELANG` 0,02 dtk, `--nyata` 2–3x, B4 + B19 (≤0,08 dtk) harus lulus.
      - Bila B4 gagal lagi, selidiki `jaga_fokus` sesudah F7: uji memeriksa fokus seketika, sedangkan pemulihan butuh ±0,1–0,3 dtk.
      - Spike di luar broker tidak dipakai lagi untuk masalah ini, karena tidak pernah memunculkannya.
   4. Pengguna memutuskan "beres" → push GitHub (`origin`). Lain-lain: kotak Obat `frmKonfigurasiPaket` menunggu konsultasi.

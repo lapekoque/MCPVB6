@@ -20,6 +20,7 @@ from vb6_mcp.tools import inspeksi, muat_ulang, navigasi  # noqa: E402
 
 TES_FRM = r"C:\MCPVB6\tes\proyek_vb6\FormTes.frm"
 TES_VBP = r"C:\MCPVB6\tes\proyek_vb6\ProyekTes.vbp"
+VB6_EXE = r"C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB6.EXE"
 hasil = []
 
 
@@ -76,7 +77,42 @@ def bagian_a():
 def bagian_b():
     pengguna = win32gui.GetForegroundWindow()
     print(f"jendela pengguna: {win32gui.GetWindowText(pengguna)[:50]!r}")
-    tetap = lambda: win32gui.GetForegroundWindow() == pengguna  # noqa: E731
+    import threading
+    pantau = {"jalan": True, "maks": 0.0, "kali": 0}
+
+    def pemantau():  # lama terpanjang jendela pengguna TIDAK di depan (dicek tiap 5 ms)
+        mulai = None
+        while pantau["jalan"]:
+            if win32gui.GetForegroundWindow() != pengguna:
+                if mulai is None:
+                    mulai = time.monotonic()
+                    pantau["kali"] += 1
+                pantau["maks"] = max(pantau["maks"], time.monotonic() - mulai)
+            else:
+                mulai = None
+            time.sleep(0.005)
+    threading.Thread(target=pemantau, daemon=True).start()
+    try:
+        _bagian_b(pengguna)
+    finally:
+        pantau["jalan"] = False
+    cek("B19 jendela pengguna hilang dari depan paling lama 0,08 dtk", pantau["maks"] <= 0.08,
+        f"terlama {pantau['maks']:.3f} dtk, {pantau['kali']}x")
+
+
+def _bagian_b(pengguna):
+    def tetap():
+        """Fokus pengguna tetap? Bila pindah, catat jendela yang di depan dan apakah pengguna baru memberi input."""
+        fg = win32gui.GetForegroundWindow()
+        if fg == pengguna:
+            return True
+        print(f"   fokus di: {win32gui.GetWindowText(fg)[:60]!r} kelas={win32gui.GetClassName(fg)} "
+              f"milik_vb6={interaksi.jendela.jendela_milik_vb6(fg, VB6_EXE)} "
+              f"pengguna_diam={interaksi.detik_pengguna_diam():.1f} dtk", flush=True)
+        time.sleep(0.5)  # beri penjaga fokus waktu memulihkan
+        kembali = win32gui.GetForegroundWindow() == pengguna
+        print(f"   0,5 dtk kemudian kembali ke pengguna: {kembali}", flush=True)
+        return False
 
     ide = [i for i in inspeksi.vb6_windows()["hasil"]["ide"] if i.get("project") == "ProyekTes"]
     if not ide or ide[0]["status"] != "design" or ide[0].get("diminimize"):
