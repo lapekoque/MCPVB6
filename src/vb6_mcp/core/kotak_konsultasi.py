@@ -127,9 +127,10 @@ def ambil(id_k):
         return ringkas
 
 
-def _jawab(id_k, nomor_pilihan, catatan, nanti=False):
+def _jawab(id_k, nomor_pilihan, catatan, nanti=False, uji=False):
     """Mencatat jawaban programmer (dipanggil jendela; juga uji tanpa layar). Mengembalikan pesan galat
-    untuk ditampilkan di jendela, atau None bila diterima."""
+    untuk ditampilkan di jendela, atau None bila diterima. uji=True: programmer mencentang "hanya uji"
+    (keputusan "1 ya" 12-12) -> jawaban dicatat sebagai UJI, bukan keputusan project."""
     with _kunci:
         p = _semua.get(id_k)
         if p is None or p["status"] != "menunggu":
@@ -151,7 +152,7 @@ def _jawab(id_k, nomor_pilihan, catatan, nanti=False):
         p["waktu_jawab_detik"] = round(detik, 1)
         p["jawaban"] = {"pilihan": int(nomor_pilihan) if nomor_pilihan else None,
                         "pilihan_teks": p["pilihan"][int(nomor_pilihan) - 1] if nomor_pilihan else None,
-                        "catatan": catatan}
+                        "catatan": catatan, "hanya_uji": bool(uji)}
         if id_k in _antrean:
             _antrean.remove(id_k)
         salinan = dict(p)
@@ -180,6 +181,8 @@ def _catat(p):
             for n, teks in enumerate(p["pilihan"], 1):
                 baris.append(f"  {n}. {teks}" + ("  *(saran AI)*" if p["saran"] == n else ""))
         baris.append(f"- **Jawaban programmer:** {teks_jawaban}")
+        if j.get("hanya_uji"):
+            baris.append("- **HANYA UJI** (dicentang programmer): bukan keputusan project, jangan dipakai sebagai dasar kerja.")
         if j["catatan"]:
             baris.append(f"- **Catatan programmer:** {j['catatan']}")
         baris += [f"- **Dijawab:** {datetime.now().strftime('%Y-%m-%d %H:%M')} "
@@ -200,7 +203,7 @@ def _catat(p):
 # ------------------------------------------------------------------ jendela (thread UI sendiri)
 
 WM_BARU = 0x8000 + 2          # WM_APP + 2
-ID_KIRIM, ID_NANTI, ID_CATATAN, ID_PILIHAN_AWAL = 100, 101, 102, 200
+ID_KIRIM, ID_NANTI, ID_CATATAN, ID_UJI, ID_PILIHAN_AWAL = 100, 101, 102, 103, 200
 LEBAR = 560
 
 _ui = {"thread": None, "hwnd_utama": None, "hwnd": None, "id": None, "font": None, "font_tebal": None,
@@ -291,7 +294,10 @@ def _tampilkan_berikutnya():
     _kontrol("EDIT", "", win32con.WS_BORDER | win32con.ES_MULTILINE | win32con.ES_AUTOVSCROLL
              | win32con.ES_WANTRETURN | win32con.WS_VSCROLL | win32con.WS_TABSTOP | win32con.WS_GROUP,
              16, y, isi, 70, ID_CATATAN)
-    y += 78
+    y += 76
+    _kontrol("BUTTON", "Jawaban ini hanya uji (bukan keputusan project)",
+             win32con.BS_AUTOCHECKBOX | win32con.WS_TABSTOP | win32con.WS_GROUP, 16, y, isi, 22, ID_UJI)
+    y += 26
     _ui["info"] = _kontrol("STATIC", "", 0, 16, y, isi, 20)
     y += 24
     _kontrol("BUTTON", "Kirim jawaban", win32con.BS_DEFPUSHBUTTON | win32con.WS_TABSTOP | win32con.WS_GROUP,
@@ -329,8 +335,9 @@ def _tekan(id_tombol):
     id_k, hwnd = _ui["id"], _ui["hwnd"]
     if not hwnd:
         return
+    uji = win32gui.SendMessage(win32gui.GetDlgItem(hwnd, ID_UJI), win32con.BM_GETCHECK, 0, 0) == win32con.BST_CHECKED
     if id_tombol == ID_NANTI:
-        galat = _jawab(id_k, None, "", nanti=True)
+        galat = _jawab(id_k, None, "", nanti=True, uji=uji)
     else:
         with _kunci:
             jumlah = len(_semua[id_k]["pilihan"]) if id_k in _semua else 0
@@ -340,7 +347,7 @@ def _tekan(id_tombol):
             if win32gui.SendMessage(h, win32con.BM_GETCHECK, 0, 0) == win32con.BST_CHECKED:
                 nomor = n
         catatan = win32gui.GetWindowText(win32gui.GetDlgItem(hwnd, ID_CATATAN))
-        galat = _jawab(id_k, nomor, catatan)
+        galat = _jawab(id_k, nomor, catatan, uji=uji)
     if galat:
         win32gui.SetWindowText(_ui["info"], galat)
         return

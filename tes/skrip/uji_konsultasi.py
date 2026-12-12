@@ -67,7 +67,7 @@ def bagian_a():
     cek("A11 jawaban sah diterima", k._jawab(id1, 1, "pakai V_Barang") is None and k.ambil(id1)["status"] == "dijawab")
     j = k.ambil(id1)["jawaban"]
     cek("A12 jawaban berisi nomor, teks pilihan, catatan", j == {"pilihan": 1, "pilihan_teks": "Barang",
-                                                               "catatan": "pakai V_Barang"}, j)
+                                                               "catatan": "pakai V_Barang", "hanya_uji": False}, j)
     id2 = tanya("Pertanyaan kedua tanpa pilihan", [], None)
     k._semua[id2]["tampil_sejak"] = time.monotonic() - 3
     cek("A13 Nanti diterima tanpa syarat", k._jawab(id2, None, "", nanti=True) is None
@@ -78,6 +78,14 @@ def bagian_a():
         and "1. Barang" in isi and "pakai V_Barang" in isi and "**Nanti**" in isi)
     cek("A15 jawaban kedua kalinya ditolak", k._jawab(id1, 2, "ganti") is not None)
 
+    id3 = tanya("Pertanyaan uji centang", ["a", "b"], None)
+    k._semua[id3]["tampil_sejak"] = time.monotonic() - 3
+    ok3 = k._jawab(id3, 2, "", uji=True) is None
+    r3 = konsultasi._ringkas(k.ambil(id3))
+    isi = tmp.read_text(encoding="utf-8")
+    cek("A15b centang 'hanya uji': tercatat UJI di KONSULTASI.md + tool memberi tahu AI bukan keputusan",
+        ok3 and r3.get("hanya_uji") and "BUKAN keputusan" in r3["pesan"] and isi.count("**HANYA UJI**") == 1
+        and k.ambil(id1)["jawaban"]["hanya_uji"] is False, r3)
     cek("A16 broker: operasi terdaftar di allowlist",
         {"tanya_programmer", "status_konsultasi"} <= set(server_broker.DAFTAR_OPERASI))
     try:

@@ -131,8 +131,11 @@ def permission_status(id: str) -> dict:
 def ask_programmer(path: str, question: str, options: list[str] | None = None, suggestion: int | None = None,
                    asked_by: str = "AI") -> dict:
     """Tanya programmer lewat KOTAK KONSULTASI (jendela milik broker Admin di layar programmer; AI tidak bisa
-    menjawabnya sendiri). Pakai saat perlu konfirmasi yang tidak boleh ditebak: sumber data, aturan bisnis,
-    pilihan rancangan. path = file/folder project terdaftar yang dibahas (jawaban dicatat ke
+    menjawabnya sendiri). BUKAN untuk obrolan biasa: tanya-jawab, diskusi, dan konfirmasi biasa lewat percakapan
+    harness/agen. Pakai HANYA bila ada hal yang tidak bisa dikerjakan AI dan perlu programmer yang melakukan atau
+    memastikannya (mis. memeriksa database/server yang tidak boleh disentuh AI, menjalankan sesuatu sebagai Admin,
+    memastikan di layar/aplikasi) (keputusan pengguna 12-12-2026). Jawaban berisi hanya_uji=true = bukan
+    keputusan, jangan dipakai. path = file/folder project terdaftar yang dibahas (jawaban dicatat ke
     <project>\\.mcp_vb6\\KONSULTASI.md), atau C:\\MCPVB6 untuk pertanyaan tentang MCP sendiri.
     options = pilihan bernomor (maks 6, boleh kosong = jawaban bebas); suggestion = nomor pilihan yang disarankan
     AI; asked_by = nama AI/harness/model (mis. "Claude Code / Claude Opus 5.5"). Satu pertanyaan per panggilan.

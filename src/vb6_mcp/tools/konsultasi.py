@@ -23,6 +23,10 @@ def _ringkas(s):
     elif s["status"] == "dijawab":
         hasil["jawaban"] = s.get("jawaban")
         hasil["pesan"] = "Jawaban dari programmer (lewat jendela broker); sudah dicatat di berkas_catatan."
+    if (s.get("jawaban") or {}).get("hanya_uji"):
+        hasil["hanya_uji"] = True
+        hasil["pesan"] = ("Programmer mencentang 'hanya uji': jawaban ini BUKAN keputusan project. Jangan dipakai "
+                          "sebagai dasar kerja; pertanyaannya masih terbuka.")
     elif s["status"] == "nanti":
         hasil["pesan"] = ("Programmer menunda pertanyaan ini (Nanti). Jangan menebak jawabannya; tanyakan lagi "
                           "nanti atau lewat percakapan.")

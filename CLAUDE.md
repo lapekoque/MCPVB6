@@ -22,9 +22,10 @@
   - `core/kotak_konsultasi.py`, op broker `tanya_programmer`/`status_konsultasi`, tool `ask_programmer`/`consult_status` (25 tool).
   - Uji `uji_konsultasi.py` A 18/18. Tampilan dicoba di proses biasa: tidak merebut fokus, antrean jalan.
 - **Langkah berikutnya:**
-  1. Kotak Obat menunggu programmer siap: ajukan ulang pertanyaannya lewat `ask_programmer` saat diminta (jawaban 12-12 hanya uji).
-  2. Push pertama ke `origin` sesudah repo private siap.
-  3. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).
+  1. Pengguna memasang ulang broker (centang "hanya uji", lanjutan 39) + `/mcp` Reconnect.
+  2. Kotak Obat menunggu programmer siap; pertanyaan rancangan diajukan lewat PERCAKAPAN (bukan Kotak Konsultasi, keputusan 12-12); jawaban 12-12 hanya uji.
+  3. Push pertama ke `origin` sesudah repo private siap (pengguna: "belum").
+  4. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).
 > Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.
 
 **Sudah jadi & TERBUKTI di VB6 sungguhan (jangan diuji ulang dari nol):**
@@ -129,6 +130,8 @@
 | **MCP BERES** → boleh push ke GitHub (`origin`); keputusan "belum beres" & larangan push di baris atas tidak berlaku lagi | "mcp sudah beres, simpan semua riwayat pastikan semua bisa terbaca oleh agen baik riwayat dan keputusan" 12-12 |
 | **Kotak Konsultasi** (jendela tanya-jawab AI ↔ programmer; belum dibangun). (1) Pemilik jendela = **broker Admin**, agar jawaban tidak bisa dipalsukan AI. (2) Kotak izin C5 tetap terpisah. (3) Jawaban dicatat. (4) Tidak kedaluwarsa; tampil sampai dijawab atau "Nanti". (5) Kedip taskbar saat ada pertanyaan baru. Pengguna menambahkan: "pertanyaan ini adalah terkait dengan proyek yg sedang dikerjakan". AI mengusulkan: catatan per project (`<folder project>\.mcp_vb6\KONSULTASI.md`, tidak ke GitHub), repo MCP hanya untuk konsultasi tentang MCP (`docs\KONSULTASI.md`), teks berisi identitas pasien ditolak. **Disetujui "1 ya 2 ya 3 a"**: urutan Kotak Konsultasi dibangun dulu, lalu pertanyaan kotak Obat diajukan lewat kotak itu sebagai uji nyata pertama. | "1 a 2 ya 3 ya 4 a 5 ya" · "1 ya 2 ya 3 a" 12-12 |
 | Kotak Obat `frmKonfigurasiPaket`: 5 pertanyaan diajukan lewat Kotak Konsultasi dan dijawab, tetapi **hanya uji, bukan keputusan**; masih terbuka | "semua jawaban untk tes saja" 12-12 |
+
+| **Kotak Konsultasi hanya untuk hal yang perlu DIKERJAKAN/DIPASTIKAN programmer** dan tidak bisa dilakukan AI (mis. cek database/server, aksi Admin, memastikan di layar). Obrolan, diskusi, dan konfirmasi biasa tetap lewat percakapan harness/agen/model. Jendela punya centang **"hanya uji"** (jawaban dicatat UJI, bukan keputusan) | "ngobrol dengan ai nya pake agen saja, ga usah semua obrolan lewat situ, kecuali ada hal yg memang ga bisa kamu lakukan dan perlu programer yg lakukan baru muncul konsul itu" · "1 ya" 12-12 |
 
 Yang perlu ditanyakan hanya hal yang **belum** ada di tabel ini.
 

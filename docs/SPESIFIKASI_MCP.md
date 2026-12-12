@@ -140,7 +140,7 @@ Dokumen spesifikasi teknis dan operasional khusus untuk membangun, mengonfiguras
   - tombol/aksi yang bertanda Simpan/Hapus/Ubah/Posting/Save/Delete/Update (daftar dapat diatur) diblokir sampai **pengguna** menyetujui; konfirmasi oleh model tidak berlaku;
   - *(diperbarui 10-12-2026, `docs/RANCANGAN_C5_KOTAK_IZIN_BROKER.md` disetujui)* persetujuan **hanya** lewat kotak izin Windows milik broker Admin (bukan dialog harness): bawaan Tolak, ditolak otomatis setelah 60 dtk, jawaban < 1,5 dtk ditolak, satu kotak dalam satu waktu; izin yang dikirim pemanggil dibuang broker; tool menunggu ≤9 dtk lalu `permission_status`;
   - config memuat `db_target_declared`; selama belum dinyatakan `uji`, aksi data ditolak.
-  - *(12-12-2026)* **Kotak Konsultasi** (`ask_programmer`/`consult_status`) TERPISAH dari C5. Isinya tanya-jawab keputusan teknis, bukan izin aksi data. Jendela milik broker, tanpa batas waktu, jawaban < 1,5 dtk ditolak. Jawaban dicatat broker ke `<project>\.mcp_vb6\KONSULTASI.md`. Teks yang tampak berisi identitas pasien ditolak.
+  - *(12-12-2026)* **Kotak Konsultasi** (`ask_programmer`/`consult_status`) TERPISAH dari C5. Isinya tanya-jawab keputusan teknis, bukan izin aksi data. Jendela milik broker, tanpa batas waktu, jawaban < 1,5 dtk ditolak. Jawaban dicatat broker ke `<project>\.mcp_vb6\KONSULTASI.md`. Teks yang tampak berisi identitas pasien ditolak. Centang "hanya uji" (jawaban = uji, bukan keputusan). Dipakai HANYA untuk hal yang perlu dikerjakan/dipastikan programmer; obrolan biasa lewat percakapan harness/agen.
 - **C6 Privasi:**
   - uji runtime aplikasi hanya memakai data uji;
   - log dan `issue_patterns` tidak menyimpan isi teks kontrol (cukup class, nama, panjang);

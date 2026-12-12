@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 38). Ringkasnya: Kotak Konsultasi terbukti; kotak Obat menunggu programmer siap (jawaban 12-12 hanya uji); push pertama ke GitHub (repo private) setelah repo siap. Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 39). Ringkasnya: Kotak Konsultasi terbukti; kotak Obat menunggu programmer siap (jawaban 12-12 hanya uji); push pertama ke GitHub (repo private) setelah repo siap. Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -20,6 +20,17 @@
 3. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 4. Uji yang sudah ada di `tes/skrip/` (daftar dan syaratnya ada di `CLAUDE.md`), dan spike di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 5. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 12-12-2026 (lanjutan 39): centang "hanya uji" + Kotak Konsultasi hanya untuk tugas programmer
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:** "1 ya 2 belum, ngobrol dengan ai nya pake agen saja, ga usah semua obrolan lewat situ, kecuali ada hal yg memang ga bisa kamu lakukan dan perlu programer yg lakukan baru muncul konsul itu, tapi klo komunikasi ya lewat agen harness atau modelnya saja".
+- **Keputusan:** (1) centang "hanya uji" di jendela; (2) GitHub belum (repo belum dibuat); (3) Kotak Konsultasi hanya untuk hal yang perlu dikerjakan/dipastikan programmer; tanya-jawab biasa lewat percakapan harness.
+- **Dikerjakan:** `core/kotak_konsultasi.py` (kotak centang `ID_UJI`, `jawaban.hanya_uji`, baris **HANYA UJI** di KONSULTASI.md); `tools/konsultasi.py` (`hanya_uji` + pesan "bukan keputusan"); docstring `ask_programmer` memuat aturan pemakaian; README, spesifikasi, CLAUDE.md.
+- **Uji:** `uji_konsultasi.py` A 19/19 (A15b baru); tampilan dicoba di proses biasa (centang tampil di bawah kotak catatan).
+- **Langkah berikutnya:** pengguna memasang ulang broker + `/mcp` Reconnect (opsional uji `--nyata`); kotak Obat menunggu programmer; push GitHub setelah repo private dibuat.
 
 ---
 
