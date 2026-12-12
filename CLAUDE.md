@@ -2,6 +2,7 @@
 
 > **Project ini terpisah dari STANDAR_AI_TIM** (keputusan pengguna 06-12-2026: "pisahkan dulu dari standar ai tim"; ditegaskan 07-12-2026: "ga usah kaitkan sama standar ai tim").
 > Jangan menerapkan menu fitur standar, `sesi_kerja.ps1`, `buat_dokumen_project.ps1`, salinan `AGENTS.md`/`.clinerules`/`GEMINI.md`, atau format catatan standar di project ini. Fokus: membangun MCP.
+> **Pengecualian (12-12-2026, "1 ya"):** `AGENTS.md`, `GEMINI.md`, dan `.clinerules` di project ini hanya berisi penunjuk ke file ini dan riwayat, tanpa aturan standar. Aturan baru tetap ditulis di sini saja.
 
 ## STATUS TERAKHIR — baca dulu bila obrolan hilang/reset (diperbarui 12-12-2026)
 > **Berlaku untuk AI/model/harness/agen mana pun** (pengguna 12-12-2026: "agar pekerjaan bisa dilanjutkan oleh ai lain model lain harness lain dan agen lain"). Semua keputusan, jebakan, dan hasil uji tercatat di sini dan di `docs/RIWAYAT_PERKEMBANGAN.md` (entri teratas + bagian *Cara melanjutkan*). Ingatan pribadi satu AI bukan sumber. Yang ditemukan harus dicatat di kedua file sebelum pekerjaan dianggap selesai.
@@ -72,6 +73,11 @@
 - Nama komponen di IDE bisa berbeda dari nama file (ProyekTes: `sd` vs `FormTes.frm`). Pencarian di pohon Project Explorer memakai nama di IDE.
 - `pywinauto.keyboard.parse_keys`: pengubah dipetakan lewat tabel `PENGUBAH_UTAMA` (`^o` pernah terbaca Shift). `win32gui` tidak punya `SetTimer` → `ctypes user32.SetTimer`.
 - Shift+F7 lewat broker kadang tidak berpengaruh (4/6), padahal di luar broker 32/32. Navigasi memeriksa hasil dan beralih ke menu. Jangan mengulang spike_shift yang sama; selidiki konteks broker (lanjutan 36).
+- Dialog "Save changes ...?" di IDE TIDAK PERNAH dijawab Yes/No oleh AI, hanya Cancel. Yes menyimpan dan No membuang pekerjaan pengguna. Ini juga dipagari di kode (`learned_rules`, `muat_ulang`).
+- Menulis spike/kode UIA di VB6 (lanjutan 33–34):
+  - `pywinauto` `select()` pada TreeView memanggil `set_focus` dan merebut fokus → pakai `TVM_SELECTITEM` langsung.
+  - Antarmuka MSAA diambil lewat `get_elem_interface`; `iface_legacy_iaccessible` tidak ada. TreeView pywinauto tidak punya `get_selection`.
+  - Callback `EnumWindows` harus mengembalikan `True`; lambda yang mengembalikan None menghentikan enumerasi.
 - Sebelum uji nyata apa pun lewat broker: `health_check` → `kode_terbaru = true`. Pernah sekali pengguna belum memasang ulang (manifest masih jam lama), dan hasil uji memakai kode lama.
 
 **Keputusan database (07-12-2026, "tenang databaas nanti programer yg arahkan kamu ga usah tau"):** MCP tidak mendeteksi database aplikasi sendiri dan tidak membuka `req.ocx`. `db_target_declared` tetap `belum` (aksi data ditolak) sampai programmer menyatakannya.

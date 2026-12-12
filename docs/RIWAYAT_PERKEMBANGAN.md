@@ -50,7 +50,10 @@
   - `win32gui` tidak punya `SetTimer` → `ctypes user32.SetTimer`.
   - Sebelum uji nyata, cek `health_check` `kode_terbaru = true`. Sekali pengguna belum memasang ulang (manifest masih 14:38), dan hasil uji memakai kode lama.
   - Nama komponen di IDE bisa berbeda dari nama file (`sd` vs `FormTes`); pesan galat navigasi menyebutkan kemungkinan ini.
-- **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); entri ini (catatan).
+- **Penunjuk untuk harness lain** (12-12, "1 ya pastikan tidak ada yg terlewat sehingga harus mengulang proses yg sdh pernah dilalui"):
+  - `AGENTS.md`, `GEMINI.md`, dan `.clinerules` dibuat, isinya hanya penunjuk ke `CLAUDE.md` + riwayat.
+  - Jebakan yang tadinya hanya ada di percakapan kini ditulis di `CLAUDE.md`: Save changes hanya Cancel, `select()` pywinauto merebut fokus, `get_elem_interface`, `EnumWindows`.
+- **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
   1. Pengguna menutup broker, menjalankan `pasang_broker.ps1` di PowerShell Admin, lalu Start Menu → Broker VB6 (MCP).
   2. AI memastikan `kode_terbaru = true`, mengukur Shift+F7 lewat broker 12x, lalu menjalankan `uji_keyboard_pesan.py --nyata` 2–3 kali.
