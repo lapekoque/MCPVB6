@@ -453,6 +453,10 @@ def _kembalikan_depan(sebelumnya):
     fg = win32gui.GetForegroundWindow()
     if not sebelumnya or fg == sebelumnya or not win32gui.IsWindow(sebelumnya):
         return True
+    if not fg or not win32gui.IsWindow(fg):
+        # Lanjutan 36: saat jendela berpindah, jendela depan sesaat 0 -> GetWindowThreadProcessId(0) galat dan
+        # (dulu) mematikan penjaga fokus diam-diam. Coba lagi di putaran berikutnya.
+        return False
     t_fg = win32process.GetWindowThreadProcessId(fg)[0]
     t_kita = win32api.GetCurrentThreadId()
     user32.AttachThreadInput(t_kita, t_fg, True)
@@ -467,6 +471,28 @@ JAGA_FOKUS_DETIK = 3.0
 # Lanjutan 36: sesudah F7 (jendela kode dibuka) VB6 sesekali menarik IDE ke depan sendiri walau pengguna diam
 # 130+ dtk; dengan selang 0,1 dtk IDE sempat di depan dan ketikan pengguna bisa masuk ke IDE -> diperkecil.
 JAGA_FOKUS_SELANG = 0.02
+
+
+def _catat_fokus(teks):
+    """Catatan kerja penjaga fokus (lanjutan 36, untuk diagnosis): %LOCALAPPDATA%\\vb6-mcp\\jaga_fokus.log,
+    dipangkas saat > 200 KB. Hanya judul jendela 40 huruf + angka; tidak pernah raise."""
+    try:
+        from vb6_mcp.core.pipa import FOLDER_DATA_PENGGUNA
+
+        berkas = FOLDER_DATA_PENGGUNA / "jaga_fokus.log"
+        if berkas.exists() and berkas.stat().st_size > 200_000:
+            berkas.unlink()
+        with open(berkas, "a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%H:%M:%S')}.{int(time.time() * 1000) % 1000:03d} {teks}\n")
+    except Exception:
+        pass
+
+
+def _judul(h):
+    try:
+        return repr(win32gui.GetWindowText(h)[:40]) if h else "0"
+    except Exception:
+        return "?"
 
 
 # Jendela pengguna (bukan VB6) terakhir yang dilihat MCP di depan, dan kapan (time.monotonic).
@@ -488,7 +514,8 @@ def jendela_pengguna(exe_vb6):
         return fg
     h = _PENGGUNA["hwnd"]
     if h and win32gui.IsWindow(h) and win32gui.IsWindowVisible(h) and detik_pengguna_diam() >= kini - _PENGGUNA["waktu"]:
-        _kembalikan_depan(h)
+        ok = _kembalikan_depan(h)
+        _catat_fokus(f"ingat: VB6 {_judul(fg)} di depan, pengguna diam -> kembalikan {_judul(h)} ok={ok}")
         _PENGGUNA["waktu"] = time.monotonic()
         return h
     return fg
@@ -505,20 +532,31 @@ def jaga_fokus(sebelumnya, exe_vb6, detik=JAGA_FOKUS_DETIK):
         return
 
     def jaga():
+        no = threading.get_ident() % 10000
         try:
             mulai_input = detik_pengguna_diam()
-            batas = time.monotonic() + detik
-            while time.monotonic() < batas:
-                time.sleep(JAGA_FOKUS_SELANG)
-                if detik_pengguna_diam() < mulai_input - 0.05 and detik_pengguna_diam() < 0.5:
-                    return  # pengguna bergerak: jangan campuri
+        except Exception as g:
+            _catat_fokus(f"jaga#{no} gagal mulai {g!r}")
+            return
+        _catat_fokus(f"jaga#{no} mulai, jaga {_judul(sebelumnya)}, pengguna diam {mulai_input:.1f}")
+        batas = time.monotonic() + detik
+        alasan = "selesai 3 dtk"
+        while time.monotonic() < batas:
+            time.sleep(JAGA_FOKUS_SELANG)
+            try:  # galat sesaat tidak boleh mematikan penjaga
+                diam = detik_pengguna_diam()
+                if diam < mulai_input - 0.05 and diam < 0.5:
+                    alasan = f"pengguna bergerak (diam {diam:.2f} < awal {mulai_input:.2f})"
+                    break
                 fg = win32gui.GetForegroundWindow()
                 if fg == sebelumnya:
                     _PENGGUNA.update(hwnd=sebelumnya, waktu=time.monotonic())
-                elif jendela.jendela_milik_vb6(fg, exe_vb6):
-                    _kembalikan_depan(sebelumnya)
-        except Exception:
-            pass
+                elif fg and jendela.jendela_milik_vb6(fg, exe_vb6):
+                    ok = _kembalikan_depan(sebelumnya)
+                    _catat_fokus(f"jaga#{no} VB6 {_judul(fg)} di depan -> kembalikan ok={ok}")
+            except Exception as g:
+                _catat_fokus(f"jaga#{no} galat {g!r}")
+        _catat_fokus(f"jaga#{no} berhenti: {alasan}")
 
     threading.Thread(target=jaga, name="jaga_fokus", daemon=True).start()
 

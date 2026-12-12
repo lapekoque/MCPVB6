@@ -19,8 +19,10 @@
     - Penyebab terbukti: `jawab_dialog` (Cancel) tidak dijaga, lalu aksi berikutnya mengira pengguna memilih VB6.
     - Perbaikan di repo, BELUM terpasang: `interaksi.jendela_pengguna` (jendela pengguna diingat) + `jaga_fokus` di `jawab_dialog`. A16 lulus.
   - Uji `--nyata` kini menolak bila VB6 di depan saat mulai (B0) dan mencatat setiap kejadian hilang-dari-depan.
+  - Terpasang 13:04: putaran 35/35, 34/35 (IDE 5 dtk di depan; `jaga_fokus` tidak memulihkan, sebabnya belum diketahui), lalu B4 gagal.
+    - Diagnosis: catatan `%LOCALAPPDATA%\vb6-mcp\jaga_fokus.log` (di repo, belum terpasang).
 - **Langkah berikutnya:**
-  1. Pengguna memasang ulang broker + mengklik terminal → `--nyata` 2–3x: B4, B18, dan B19 (≤0,08 dtk) harus lulus.
+  1. Pengguna memasang ulang broker + mengklik terminal → `--nyata` 2–3x → baca `jaga_fokus.log` di sekitar kejadian yang lama (> 0,08 dtk).
   2. Bila masih ada kilasan, pertimbangkan `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` (reaksi seketika) di thread kursor bayangan.
   3. Keputusan "beres".
   4. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12).

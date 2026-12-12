@@ -143,7 +143,8 @@ def _bagian_b(pengguna):
         fg = win32gui.GetForegroundWindow()
         if fg == pengguna:
             return True
-        print(f"   fokus di: {win32gui.GetWindowText(fg)[:60]!r} kelas={win32gui.GetClassName(fg)} "
+        kelas = win32gui.GetClassName(fg) if fg and win32gui.IsWindow(fg) else "-"  # fg bisa 0 saat berpindah
+        print(f"   fokus di: {win32gui.GetWindowText(fg)[:60]!r} kelas={kelas} "
               f"milik_vb6={interaksi.jendela.jendela_milik_vb6(fg, VB6_EXE)} "
               f"pengguna_diam={interaksi.detik_pengguna_diam():.1f} dtk", flush=True)
         time.sleep(0.5)  # beri penjaga fokus waktu memulihkan

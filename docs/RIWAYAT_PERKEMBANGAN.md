@@ -137,6 +137,15 @@
     - `dialog.jawab_dialog` kini juga menjalankan `jaga_fokus`.
     - Spesifikasi C7 ditambah.
   - **Uji:** A16 (tiruan) lulus; A 16/16; `uji_p3` 21/21, `uji_kotak_izin` 16/16, `uji_navigasi` 12/12. Butuh pasang ulang broker.
+  - **Sesudah pasang ulang (broker 13:04, `cdba398`):**
+    - Putaran 1: **35/35** (terlama 0,078 dtk).
+    - Putaran 2: 34/35. Sesudah B16 IDE di depan **5,0 dtk**, lalu dikembalikan oleh `jendela_pengguna` pada aksi berikutnya. Jadi pengingat bekerja, tetapi `jaga_fokus` dari F7 di B17 tidak memulihkan selama 3 dtk-nya.
+    - Putaran 3: B4 gagal, lalu skrip uji berhenti (`GetClassName(0)`: jendela depan 0 saat berpindah). Skrip kini dijaga.
+  - Dugaan "jendela depan 0 mematikan jaga_fokus" **tidak terbukti**: `GetWindowThreadProcessId(0)` tidak galat.
+    - Tetap dipasang sebagai pengaman: putaran jaga tidak mati karena galat, dan fg 0 dilewati.
+  - **Diagnosis berikutnya:** catatan kerja penjaga fokus ke `%LOCALAPPDATA%\vb6-mcp\jaga_fokus.log`.
+    - Isi: mulai, setiap usaha kembalikan beserta `ok`, galat, dan alasan berhenti.
+    - Judul jendela dipotong 40 huruf. Butuh pasang ulang broker.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
   1. (selesai 12-12) Pasang ulang broker, ukur Shift+F7 12/12, uji nyata 3 dari 4 putaran 30/30.
