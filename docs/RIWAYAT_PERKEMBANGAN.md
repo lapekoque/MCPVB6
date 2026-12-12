@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 37). Ringkasnya: push pertama ke GitHub (repo private) setelah repo siap. Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 38). Ringkasnya: pasang ulang broker → uji nyata Kotak Konsultasi → pertanyaan kotak Obat; push pertama ke GitHub (repo private) setelah repo siap. Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -20,6 +20,42 @@
 3. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 4. Uji yang sudah ada di `tes/skrip/` (daftar dan syaratnya ada di `CLAUDE.md`), dan spike di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 5. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 12-12-2026 (lanjutan 38): Kotak Konsultasi (jendela tanya-jawab AI ↔ programmer)
+
+- **Oleh:** Claude Code (terminal) / Claude Opus 5.5
+- **Kata pengguna:**
+  - "buatkan jendela untuk konsul atau berkomunikasi sama programmer tentang sesuatu yg perlu dikonfirmasi apakah sudah ada?" → belum ada (kotak izin C5 hanya Yes/No; percakapan harness tidak terlihat dari VB6 dan tidak tercatat).
+  - Rancangan "1 a 2 ya 3 ya 4 a 5 ya":
+    - jendela milik broker Admin;
+    - C5 tetap terpisah;
+    - jawaban dicatat;
+    - tidak kedaluwarsa;
+    - kedip taskbar.
+  - Lalu "pertanyaan ini adalah terkait dengan proyek yg sedang dikerjakan" → AI mengusulkan catatan per project. Disetujui "1 ya 2 ya 3 a" (catatan per project, tolak identitas pasien, bangun dulu lalu uji dengan pertanyaan kotak Obat).
+- **Dikerjakan:**
+  - `core/kotak_konsultasi.py` (baru):
+    - antrean pertanyaan (id, project, file, dari, pertanyaan, maks 6 pilihan, saran AI);
+    - jendela Win32 di thread UI sendiri: selalu di atas, `SWP_NOACTIVATE` (tidak merebut fokus), kedip taskbar `FlashWindowEx`, tombol Kirim/Nanti, x = Nanti, Tab/Enter lewat `IsDialogMessageW`, letak kanan bawah;
+    - jawaban < 1,5 dtk ditolak;
+    - `tampak_identitas_pasien` (≥10 angka, atau label NIK/No RM/BPJS/No Pendaftaran + angka) untuk pertanyaan dan jawaban;
+    - `tujuan_catatan`: project terdaftar → `<akar>\.mcp_vb6\KONSULTASI.md`; `C:\MCPVB6` → `docs\KONSULTASI.md`;
+    - catatan ditulis BROKER, bukan AI.
+  - Broker: op `tanya_programmer`, `status_konsultasi` (galat → `AksiDitolak`, agar pesannya sampai ke AI).
+  - `tools/konsultasi.py` + `server.py`: tool `ask_programmer`, `consult_status` (≤9 dtk, lalu cek berkala). Jumlah tool 25.
+  - `.gitignore` `.mcp_vb6/`. README, spesifikasi C5.
+- **Temuan:** `win32gui.SystemParametersInfo(SPI_GETWORKAREA)` dan `win32gui.IsDialogMessage` tidak ada di pywin32 → diganti `GetMonitorInfo` dan loop pesan `ctypes`. Galat di WNDPROC sempat mematikan thread UI → kini ditangkap.
+- **Uji:**
+  - `uji_konsultasi.py` A 18/18.
+  - Tampilan dicoba di proses biasa (hanya untuk tata letak): sesuai sketsa, jendela pengguna tetap di depan, antrean 2 pertanyaan bergantian, KONSULTASI.md tertulis.
+  - Regresi lulus: `uji_keyboard_pesan` 17/17, `uji_p3` 21/21, `uji_kotak_izin` 16/16, `uji_navigasi` 12/12, `uji_mode_pakai` 7/7, `uji_p2no1`/`p2no3`.
+- **Langkah berikutnya:**
+  1. Pengguna memasang ulang broker + `/mcp` Reconnect.
+  2. `uji_konsultasi.py --nyata`.
+  3. Pertanyaan kotak Obat lewat `ask_programmer`.
+  4. Push GitHub setelah repo private siap.
 
 ---
 

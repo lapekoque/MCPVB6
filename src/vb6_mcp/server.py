@@ -12,7 +12,7 @@ from mcp.server.fastmcp import FastMCP, Image
 from PIL import Image as PILImage
 
 from vb6_mcp.core.pipa import FOLDER_DATA_PENGGUNA
-from vb6_mcp.tools import aturan, berkas, inspeksi, kompilasi, koordinat, navigasi
+from vb6_mcp.tools import aturan, berkas, inspeksi, kompilasi, konsultasi, koordinat, navigasi
 from vb6_mcp.tools.health import health_check as jalankan_health_check
 
 server = FastMCP("vb6-mcp")
@@ -125,6 +125,28 @@ def permission_status(id: str) -> dict:
     sekarang dan hasilnya dikembalikan; ditolak/tidak dijawab 60 dtk -> aksi tidak dilakukan. Jangan
     mengulang aksi selama masih menunggu; AI tidak bisa menjawab kotak itu."""
     return inspeksi.permission_status(id)
+
+
+@server.tool()
+def ask_programmer(path: str, question: str, options: list[str] | None = None, suggestion: int | None = None,
+                   asked_by: str = "AI") -> dict:
+    """Tanya programmer lewat KOTAK KONSULTASI (jendela milik broker Admin di layar programmer; AI tidak bisa
+    menjawabnya sendiri). Pakai saat perlu konfirmasi yang tidak boleh ditebak: sumber data, aturan bisnis,
+    pilihan rancangan. path = file/folder project terdaftar yang dibahas (jawaban dicatat ke
+    <project>\\.mcp_vb6\\KONSULTASI.md), atau C:\\MCPVB6 untuk pertanyaan tentang MCP sendiri.
+    options = pilihan bernomor (maks 6, boleh kosong = jawaban bebas); suggestion = nomor pilihan yang disarankan
+    AI; asked_by = nama AI/harness/model (mis. "Claude Code / Claude Opus 5.5"). Satu pertanyaan per panggilan.
+    DILARANG memuat identitas pasien (ditolak). Menunggu ±9 dtk; bila belum dijawab, lanjutkan kerja lain lalu
+    consult_status(id). Status 'nanti' = programmer menunda: jangan menebak jawabannya.
+    Sebelum bertanya, baca KONSULTASI.md project: mungkin sudah pernah dijawab."""
+    return konsultasi.ask_programmer(path, question, options, suggestion, asked_by)
+
+
+@server.tool()
+def consult_status(id: str) -> dict:
+    """Keadaan pertanyaan Kotak Konsultasi (menunggu / dijawab / nanti) + jawaban programmer; menunggu ±9 dtk
+    selama masih 'menunggu'. Pertanyaan tidak kedaluwarsa."""
+    return konsultasi.consult_status(id)
 
 
 @server.tool()

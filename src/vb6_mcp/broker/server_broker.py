@@ -27,7 +27,8 @@ import win32security
 import winerror
 
 from vb6_mcp import __version__
-from vb6_mcp.core import buat_exe, compat, dialog, interaksi, jendela, kotak_izin, manifest, tangkap
+from vb6_mcp.core import (buat_exe, compat, dialog, interaksi, jendela, kotak_izin, kotak_konsultasi, manifest,
+                          tangkap)
 from vb6_mcp.core.konfigurasi import (FILE_CONFIG, FOLDER_KODE, FOLDER_MCP, MODE, NAMA_PIPE_BROKER,
                                       baca_konfigurasi, sidik_kode)
 from vb6_mcp.core.pipa import FILE_JEJAK, FILE_TOKEN, FOLDER_DATA_PENGGUNA, GagalBroker, baca_pesan, kirim_pesan
@@ -166,6 +167,30 @@ def operasi_status_izin(argumen, keadaan):
     return ringkas
 
 
+def operasi_tanya_programmer(argumen, keadaan):
+    """Kotak Konsultasi (12-12-2026): masukkan pertanyaan AI ke antrean jendela konsultasi milik broker.
+    Jawaban hanya lahir dari programmer di jendela itu; dicatat ke KONSULTASI.md project."""
+    try:
+        berkas, label, relatif = kotak_konsultasi.tujuan_catatan(argumen["path"])
+        pilihan = argumen.get("pilihan") or []
+        if not isinstance(pilihan, list):
+            raise ValueError("pilihan harus daftar teks.")
+        saran = argumen.get("saran")
+        id_k = kotak_konsultasi.tanya(berkas, label, relatif, argumen.get("dari"), argumen["pertanyaan"],
+                                      pilihan, int(saran) if saran not in (None, "", 0) else None)
+    except ValueError as galat:   # ValueError biasa tertelan jadi "argumen salah"; pesan ini perlu sampai ke AI
+        raise interaksi.AksiDitolak(str(galat)) from None
+    return {"id": id_k, "berkas_catatan": str(berkas)}
+
+
+def operasi_status_konsultasi(argumen, _keadaan):
+    """Keadaan satu pertanyaan konsultasi (menunggu / dijawab / nanti) + jawaban programmer."""
+    try:
+        return kotak_konsultasi.ambil(argumen["id"])
+    except KeyError as galat:
+        raise interaksi.AksiDitolak(galat.args[0]) from None
+
+
 # Hanya operasi di daftar ini yang dijalankan broker. Operasi baru ditambah di sini, satu per satu.
 DAFTAR_OPERASI = {
     "ping": operasi_ping,
@@ -181,6 +206,8 @@ DAFTAR_OPERASI = {
     "buat_exe": operasi_buat_exe,
     "status_buat": operasi_status_buat,
     "status_izin": operasi_status_izin,
+    "tanya_programmer": operasi_tanya_programmer,
+    "status_konsultasi": operasi_status_konsultasi,
 }
 
 
