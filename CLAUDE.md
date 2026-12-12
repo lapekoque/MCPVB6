@@ -24,7 +24,7 @@
 - **Langkah berikutnya:**
   1. Pengguna memasang ulang broker + `/mcp` Reconnect → `uji_konsultasi.py --nyata` → pertanyaan kotak Obat diajukan lewat `ask_programmer`.
   2. Push pertama ke `origin` sesudah repo private siap.
-  2. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).
+  3. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).
 > Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.
 
 **Sudah jadi & TERBUKTI di VB6 sungguhan (jangan diuji ulang dari nol):**
