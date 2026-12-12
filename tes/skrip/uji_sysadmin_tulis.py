@@ -2,7 +2,7 @@
 
 Lewat server MCP sungguhan (stdio) + broker + IDE SystemAdministration (design, tidak diminimize).
 Alur: read -> edit (sisip 1 baris komentar sesudah 'Attribute VB_Exposed = False', IDE dibuka ulang)
--> vb6_make ke C:\\MCPVB6\\uji\\PrjSysAdmin\\ -> (bila berhasil) vb6_rollback (IDE dibuka ulang)
+-> vb6_make ke C:\\MCPVB6\\uji\\<nama_vbp>\\ -> (bila berhasil) vb6_rollback (IDE dibuka ulang)
 -> hash file = sebelum uji, .vbp tidak berubah.
 Isi kode TIDAK dicetak (bisa memuat string koneksi/sandi); hanya status, angka, nama.
 """
@@ -15,7 +15,7 @@ from mcp.client.stdio import stdio_client
 PYTHON = r"C:\MCPVB6\.venv\Scripts\python.exe"
 AKAR = Path(r"D:\RunningSource\Aplikasi System Administration")
 FORM = AKAR / "frmKonfigurasiPaket.frm"
-VBP = AKAR / "PrjSysAdmin.vbp"
+VBP = next(iter(sorted(AKAR.glob("*.vbp"))), AKAR / "PrjSysAdmin.vbp")
 JANGKAR = "Attribute VB_Exposed = False\n"
 KOMENTAR = "' uji MCP 10-12-2026 (komentar, aman dihapus)\n"
 gagal = []

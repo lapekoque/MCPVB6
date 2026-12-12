@@ -13,7 +13,7 @@ from vb6_mcp.core import penjaga  # noqa: E402
 from vb6_mcp.tools import berkas, koordinat, muat_ulang  # noqa: E402
 
 AKAR = Path(r"D:\RunningSource\Aplikasi System Administration")
-VBP = AKAR / "PrjSysAdmin.vbp"
+VBP = next(iter(sorted(AKAR.glob("*.vbp"))), AKAR / "PrjSysAdmin.vbp")
 gagal = []
 
 
