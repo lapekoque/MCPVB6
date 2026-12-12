@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 38). Ringkasnya: pasang ulang broker → uji nyata Kotak Konsultasi → pertanyaan kotak Obat; push pertama ke GitHub (repo private) setelah repo siap. Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 38). Ringkasnya: Kotak Konsultasi terbukti; kotak Obat menunggu programmer siap (jawaban 12-12 hanya uji); push pertama ke GitHub (repo private) setelah repo siap. Tertunda di luar MCP: kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual), menunggu konsultasi.
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -52,6 +52,7 @@
   - Tampilan dicoba di proses biasa (hanya untuk tata letak): sesuai sketsa, jendela pengguna tetap di depan, antrean 2 pertanyaan bergantian, KONSULTASI.md tertulis.
   - **Nyata lewat broker (13:39, kode_terbaru):** `uji_konsultasi.py --nyata` 21/21; programmer memilih "Ya, tampil dan fokus saya tidak pindah" + catatan; tercatat di `docs\KONSULTASI.md`.
   - Pemakaian nyata pertama: 5 pertanyaan kotak Obat `frmKonfigurasiPaket` diajukan lewat `ask_programmer` (antrean 1–5; sumber daftar obat, tempat simpan, harga, ikut Total paket, muat saat Cari). Jawaban di `<SystemAdministration>\.mcp_vb6\KONSULTASI.md`.
+  - Kelima pertanyaan dijawab di jendela (antrean bergiliran, catatan tertulis), lalu programmer: "sudah, semua jawaban untk tes saja" → jawaban BUKAN keputusan; catatan AI berlabel ditambahkan di KONSULTASI.md project; pertanyaan kotak Obat masih terbuka.
   - Regresi lulus: `uji_keyboard_pesan` 17/17, `uji_p3` 21/21, `uji_kotak_izin` 16/16, `uji_navigasi` 12/12, `uji_mode_pakai` 7/7, `uji_p2no1`/`p2no3`.
 - **Langkah berikutnya:**
   1. Pengguna memasang ulang broker + `/mcp` Reconnect.

@@ -18,11 +18,11 @@
   - `jaga_fokus` sesudah `jawab_dialog`.
 - Diagnosis: `%LOCALAPPDATA%\vb6-mcp\jaga_fokus.log` (dipangkas >200 KB). Rincian perjalanan + angka: riwayat lanjutan 36.
 - **MCP BERES (12-12-2026, "mcp sudah beres")** → push GitHub. Push pertama: repo `lapekoque/MCPVB6` belum ada atau belum bisa diakses ("Repository not found"); menunggu pengguna membuat repo **private** atau login.
-- **Kotak Konsultasi TERBUKTI di broker (12-12, lanjutan 38):** `uji_konsultasi.py --nyata` 21/21 (broker 13:39, programmer menjawab di jendela, tercatat `docs\KONSULTASI.md`). 5 pertanyaan kotak Obat diajukan lewat `ask_programmer` (id `4c1b82bbf4`, `9895502866`, `04fea8c8aa`, `8080af2f1a`, `bdd26c0159`); jawaban dicatat broker di `D:\RunningSource\Aplikasi System Administration\.mcp_vb6\KONSULTASI.md` — baca file itu dulu, jangan bertanya ulang.
+- **Kotak Konsultasi TERBUKTI di broker (12-12, lanjutan 38):** `uji_konsultasi.py --nyata` 21/21 (broker 13:39, programmer menjawab di jendela, tercatat `docs\KONSULTASI.md`). 5 pertanyaan kotak Obat diajukan lewat `ask_programmer` (id `4c1b82bbf4`, `9895502866`, `04fea8c8aa`, `8080af2f1a`, `bdd26c0159`); semua sudah dijawab, TETAPI programmer menyatakan "semua jawaban untuk tes saja" → **bukan keputusan**, pertanyaan kotak Obat masih terbuka (catatan AI ditambahkan di `D:\RunningSource\Aplikasi System Administration\.mcp_vb6\KONSULTASI.md`).
   - `core/kotak_konsultasi.py`, op broker `tanya_programmer`/`status_konsultasi`, tool `ask_programmer`/`consult_status` (25 tool).
   - Uji `uji_konsultasi.py` A 18/18. Tampilan dicoba di proses biasa: tidak merebut fokus, antrean jalan.
 - **Langkah berikutnya:**
-  1. Ambil jawaban 5 pertanyaan kotak Obat (`consult_status` per id, atau baca KONSULTASI.md project) → kerjakan kotak Obat sesuai jawaban.
+  1. Kotak Obat menunggu programmer siap: ajukan ulang pertanyaannya lewat `ask_programmer` saat diminta (jawaban 12-12 hanya uji).
   2. Push pertama ke `origin` sesudah repo private siap.
   3. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).
 > Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.
@@ -128,7 +128,7 @@
 | Semua pengalaman (hasil uji/spike, kegagalan, pelajaran, keputusan) dicatat di `CLAUDE.md` + `docs/RIWAYAT_PERKEMBANGAN.md`, bukan hanya di ingatan AI, agar AI/model/harness/agen lain bisa melanjutkan | "pastikan semua pengalaman bukan cuma di ingatan kamu saja tapi sdh tercatat ... agar pekerjaan bisa dilanjutkan oleh ai lain model lain harness lain dan agen lain" 12-12 |
 | **MCP BERES** → boleh push ke GitHub (`origin`); keputusan "belum beres" & larangan push di baris atas tidak berlaku lagi | "mcp sudah beres, simpan semua riwayat pastikan semua bisa terbaca oleh agen baik riwayat dan keputusan" 12-12 |
 | **Kotak Konsultasi** (jendela tanya-jawab AI ↔ programmer; belum dibangun). (1) Pemilik jendela = **broker Admin**, agar jawaban tidak bisa dipalsukan AI. (2) Kotak izin C5 tetap terpisah. (3) Jawaban dicatat. (4) Tidak kedaluwarsa; tampil sampai dijawab atau "Nanti". (5) Kedip taskbar saat ada pertanyaan baru. Pengguna menambahkan: "pertanyaan ini adalah terkait dengan proyek yg sedang dikerjakan". AI mengusulkan: catatan per project (`<folder project>\.mcp_vb6\KONSULTASI.md`, tidak ke GitHub), repo MCP hanya untuk konsultasi tentang MCP (`docs\KONSULTASI.md`), teks berisi identitas pasien ditolak. **Disetujui "1 ya 2 ya 3 a"**: urutan Kotak Konsultasi dibangun dulu, lalu pertanyaan kotak Obat diajukan lewat kotak itu sebagai uji nyata pertama. | "1 a 2 ya 3 ya 4 a 5 ya" · "1 ya 2 ya 3 a" 12-12 |
-| Kotak Obat `frmKonfigurasiPaket`: 5 pertanyaan konsultasi diajukan (sumber daftar obat, tempat simpan, harga, harga manual) — **belum dijawab** | 12-12 |
+| Kotak Obat `frmKonfigurasiPaket`: 5 pertanyaan diajukan lewat Kotak Konsultasi dan dijawab, tetapi **hanya uji, bukan keputusan**; masih terbuka | "semua jawaban untk tes saja" 12-12 |
 
 Yang perlu ditanyakan hanya hal yang **belum** ada di tabel ini.
 
