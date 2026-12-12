@@ -66,11 +66,16 @@
     - V2 tanpa kursor bayangan;
     - V3 `WM_KEYDOWN VK_SHIFT` dulu, seperti keyboard asli;
     - V4 pemanasan: status Shift dipasang, tunggu WM_NULL + 0,3 dtk, baru kirim F7.
-  - Menunggu dijalankan pengguna di PowerShell Admin. Hasilnya menentukan perbaikan di `_kirim_rencana`; perbaikan itu butuh pasang ulang broker.
+  - **Hasil spike ke-8** (pengguna, PowerShell Admin di depan, jeda 5 dtk, tanpa broker): V1 4/4, V2 4/4, V3 4/4, V4 4/4, fokus pindah 0.
+    - Jadi gagal hanya bila **lewat broker DAN IDE sudah diam**.
+    - Perbedaan yang tersisa: saat spike, jendela depan adalah PowerShell **Admin**; saat broker, jendela depan adalah terminal pengguna **non-Admin**.
+  - Spike ke-8b: `spike_jeda.py --depan-biasa` memindahkan jendela depan ke konsol non-Admin sebelum mengukur; hasilnya ke `hasil_jeda_biasa.json`. Menunggu dijalankan pengguna.
+    - Bila gagal di sini → penyebabnya integritas jendela depan, dan V3/V4 diuji sebagai perbaikan.
+    - Bila tetap 4/4 → penyebabnya konteks proses broker (thread/antrean); berikutnya ukur lewat broker dengan PowerShell Admin di depan.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
   1. (selesai 12-12) Pasang ulang broker, ukur Shift+F7 12/12, uji nyata 3 dari 4 putaran 30/30.
-  2. Pengguna menjalankan `spike_jeda.py` (PowerShell Admin). Cara yang 4/4 dipasang di `_kirim_rencana` dan diberi uji jeda panjang di `uji_keyboard_pesan.py`. Lalu pasang ulang broker, `ukur_shift_f7.py 4 5` + `--nyata`. Jangan ulangi spike_shift (jedanya terlalu pendek). B4 (fokus sesudah F7) diamati lagi saat pengguna diam.
+  2. Pengguna menjalankan `spike_jeda.py --depan-biasa` (PowerShell Admin; spike ke-8 tanpa pilihan ini sudah 4/4 semua). Cara yang 4/4 dipasang di `_kirim_rencana` dan diberi uji jeda panjang di `uji_keyboard_pesan.py`. Lalu pasang ulang broker, `ukur_shift_f7.py 4 5` + `--nyata`. Jangan ulangi spike_shift (jedanya terlalu pendek). B4 (fokus sesudah F7) diamati lagi saat pengguna diam.
   3. Pengguna memutuskan "beres" → push GitHub (`origin`). Lain-lain: kotak Obat `frmKonfigurasiPaket` menunggu konsultasi.
 
 ---

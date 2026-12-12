@@ -61,7 +61,42 @@ def shift_manual(h, tekan_shift, pemanasan):
         user32.AttachThreadInput(t_kita, t_vb6, False)
 
 
+def admin(pid):
+    """True bila proses berjalan sebagai Admin (token elevasi)."""
+    import win32security
+    try:
+        hp = win32api.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        tok = win32security.OpenProcessToken(hp, win32security.TOKEN_QUERY)
+        return bool(win32security.GetTokenInformation(tok, win32security.TokenElevation))
+    except Exception:
+        return True
+
+
+def cari_jendela_biasa():
+    """Jendela konsol yang tampak milik proses NON-Admin (mis. terminal Claude), seperti keadaan saat broker."""
+    hasil = []
+
+    def periksa(h, _):
+        if win32gui.IsWindowVisible(h) and win32gui.GetClassName(h) == "ConsoleWindowClass":
+            pid = win32process.GetWindowThreadProcessId(h)[1]
+            if not admin(pid):
+                hasil.append(h)
+        return True
+    win32gui.EnumWindows(periksa, None)
+    return hasil[0] if hasil else None
+
+
 def main():
+    if "--depan-biasa" in sys.argv:
+        global HASIL
+        HASIL = HASIL.with_name("hasil_jeda_biasa.json")
+        biasa = cari_jendela_biasa()
+        if not biasa:
+            return {"berhenti": "jendela konsol non-Admin tidak ditemukan"}
+        win32gui.SetForegroundWindow(biasa)
+        time.sleep(0.5)
+        if win32gui.GetForegroundWindow() != biasa:
+            return {"berhenti": "gagal memindahkan jendela depan ke konsol non-Admin"}
     ide = []
 
     def periksa(h, _):
@@ -90,7 +125,8 @@ def main():
             interaksi._kirim_rencana(h, interaksi.rencana_pesan("+{F7}"))
         return kirim
 
-    laporan = {"pengguna": win32gui.GetWindowText(pengguna)[:40], "jeda_detik": JEDA, "varian": {}}
+    laporan = {"pengguna": win32gui.GetWindowText(pengguna)[:40], "pengguna_admin":
+               admin(win32process.GetWindowThreadProcessId(pengguna)[1]), "jeda_detik": JEDA, "varian": {}}
     for nama, kirim in (("V1 kode repo (bayangan + sinkron)", repo(True)),
                         ("V2 kode repo tanpa bayangan", repo(False)),
                         ("V3 WM_KEYDOWN Shift dulu", lambda: shift_manual(h, True, False)),
