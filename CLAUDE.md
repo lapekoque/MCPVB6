@@ -123,6 +123,14 @@
 
 | Semua pengalaman (hasil uji/spike, kegagalan, pelajaran, keputusan) dicatat di `CLAUDE.md` + `docs/RIWAYAT_PERKEMBANGAN.md`, bukan hanya di ingatan AI, agar AI/model/harness/agen lain bisa melanjutkan | "pastikan semua pengalaman bukan cuma di ingatan kamu saja tapi sdh tercatat ... agar pekerjaan bisa dilanjutkan oleh ai lain model lain harness lain dan agen lain" 12-12 |
 | **MCP BERES** → boleh push ke GitHub (`origin`); keputusan "belum beres" & larangan push di baris atas tidak berlaku lagi | "mcp sudah beres, simpan semua riwayat pastikan semua bisa terbaca oleh agen baik riwayat dan keputusan" 12-12 |
+| **Kotak Konsultasi** (jendela tanya-jawab AI ↔ programmer; belum dibangun):
+  - pemilik jendela = **broker Admin**, agar jawaban tidak bisa dipalsukan AI;
+  - kotak izin C5 tetap terpisah;
+  - jawaban dicatat (tempatnya: lihat usulan 12-12 di bawah);
+  - tidak kedaluwarsa, tampil sampai dijawab atau "Nanti";
+  - kedip taskbar saat ada pertanyaan baru.
+  - Pengguna menambahkan: "pertanyaan ini adalah terkait dengan proyek yg sedang dikerjakan".
+  - AI mengusulkan: catatan per project (`<folder project>\.mcp_vb6\KONSULTASI.md`, tidak ke GitHub); repo MCP hanya untuk konsultasi tentang MCP; teks berisi identitas pasien ditolak. **Menunggu persetujuan.** | "1 a 2 ya 3 ya 4 a 5 ya" 12-12 |
 | Kotak Obat `frmKonfigurasiPaket`: 5 pertanyaan konsultasi diajukan (sumber daftar obat, tempat simpan, harga, harga manual) — **belum dijawab** | 12-12 |
 
 Yang perlu ditanyakan hanya hal yang **belum** ada di tabel ini.
