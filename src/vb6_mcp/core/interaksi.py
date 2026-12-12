@@ -230,7 +230,7 @@ def klik(hwnd, exe_vb6, keamanan, x=None, y=None, fisik=False, izin_pengguna=Fal
         kembalikan_jendela_pengguna(sebelumnya, exe_vb6)
         return {"cara": "fisik", "titik": [rel_x, rel_y]}
 
-    jaga_fokus(win32gui.GetForegroundWindow(), exe_vb6)
+    jaga_fokus(jendela_pengguna(exe_vb6), exe_vb6)
     if x is None and y is None and POLA_KELAS_TOMBOL.search(win32gui.GetClassName(hwnd)):
         win32gui.PostMessage(hwnd, win32con.BM_CLICK, 0, 0)
         return {"cara": "BM_CLICK"}
@@ -418,8 +418,8 @@ def kirim_tombol(hwnd, exe_vb6, keamanan, tombol, izin_pengguna=False, cara="pes
         except Exception as galat:
             raise AksiDitolak(f"Sintaks tombol tidak dikenal: {galat}")
         kursor_bayangan.tunjuk_kontrol(hwnd, tombol)
-        depan = win32gui.GetForegroundWindow()
-        vb6_di_depan = jendela.jendela_milik_vb6(depan, exe_vb6)
+        vb6_di_depan = jendela.jendela_milik_vb6(win32gui.GetForegroundWindow(), exe_vb6)
+        depan = jendela_pengguna(exe_vb6)
         info = _kirim_rencana(hwnd, rencana)
         jaga_fokus(depan, exe_vb6)
         hasil = {"cara": "pesan", "tombol": tombol, "jumlah_pesan": len(rencana), "vb6_di_depan": vb6_di_depan}
@@ -469,6 +469,31 @@ JAGA_FOKUS_DETIK = 3.0
 JAGA_FOKUS_SELANG = 0.02
 
 
+# Jendela pengguna (bukan VB6) terakhir yang dilihat MCP di depan, dan kapan (time.monotonic).
+_PENGGUNA = {"hwnd": None, "waktu": 0.0}
+
+
+def jendela_pengguna(exe_vb6):
+    """Jendela pengguna yang harus dijaga untuk aksi MCP berikutnya.
+
+    Temuan lanjutan 36 (12-12-2026): sesudah muat ulang (dialog Save changes -> Cancel), VB6 merebut posisi depan
+    SESUDAH penjaga fokus selesai; aksi berikutnya melihat VB6 di depan, mengira pengguna memilihnya, sehingga IDE
+    bertahan di depan 12 dtk. Kini: bila VB6 di depan padahal pengguna TIDAK menyentuh mouse/keyboard sejak
+    jendelanya terakhir terlihat di depan, berarti direbut VB6 -> jendela pengguna langsung dikembalikan.
+    Bila pengguna sempat memberi input (mis. mengklik IDE sendiri), pilihannya dihormati."""
+    fg = win32gui.GetForegroundWindow()
+    kini = time.monotonic()
+    if fg and not jendela.jendela_milik_vb6(fg, exe_vb6):
+        _PENGGUNA.update(hwnd=fg, waktu=kini)
+        return fg
+    h = _PENGGUNA["hwnd"]
+    if h and win32gui.IsWindow(h) and win32gui.IsWindowVisible(h) and detik_pengguna_diam() >= kini - _PENGGUNA["waktu"]:
+        _kembalikan_depan(h)
+        _PENGGUNA["waktu"] = time.monotonic()
+        return h
+    return fg
+
+
 def jaga_fokus(sebelumnya, exe_vb6, detik=JAGA_FOKUS_DETIK):
     """Penjaga fokus (uji lanjutan 35): sesudah aksi pesan, VB6 kadang menarik jendelanya sendiri ke depan
     (mis. IDE kembali design setelah aplikasi ditutup). Selama `detik`, bila jendela depan berpindah ke VB6
@@ -488,7 +513,9 @@ def jaga_fokus(sebelumnya, exe_vb6, detik=JAGA_FOKUS_DETIK):
                 if detik_pengguna_diam() < mulai_input - 0.05 and detik_pengguna_diam() < 0.5:
                     return  # pengguna bergerak: jangan campuri
                 fg = win32gui.GetForegroundWindow()
-                if fg != sebelumnya and jendela.jendela_milik_vb6(fg, exe_vb6):
+                if fg == sebelumnya:
+                    _PENGGUNA.update(hwnd=sebelumnya, waktu=time.monotonic())
+                elif jendela.jendela_milik_vb6(fg, exe_vb6):
                     _kembalikan_depan(sebelumnya)
         except Exception:
             pass
@@ -538,7 +565,7 @@ def jalankan_menu(hwnd_ide, exe_vb6, jalur):
 
     import comtypes
 
-    sebelumnya = win32gui.GetForegroundWindow()
+    sebelumnya = jendela_pengguna(exe_vb6)
     kursor_bayangan.tunjuk_kontrol(hwnd_ide, " > ".join(jalur), x=60, y=10)
     galat = None
     for _ in range(2):  # COMError pernah muncul sekali-sekali (uji lanjutan 35): coba ulang sekali, item dicari baru

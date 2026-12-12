@@ -110,6 +110,10 @@ Dokumen spesifikasi teknis dan operasional khusus untuk membangun, mengonfiguras
   - bila pengguna aktif: tunda atau batalkan;
   - posisi kursor dikembalikan sesudahnya.
   - *(10-12-2026, "1 ya 2 hanya saat mengetik/mengklik")* **Keyboard sendiri MCP**: tombol dikirim broker sebagai PESAN ke jendela VB6 (`WM_KEYDOWN`/`WM_CHAR`, Shift/Ctrl/Alt lewat `AttachThreadInput`+`SetKeyboardState`); fokus, jendela depan, dan kursor pengguna tidak disentuh, jadi C7 (menunggu pengguna diam) **tidak** berlaku untuk cara ini. Urutan: pesan → menu IDE lewat UI Automation + fokus dikembalikan (`vb6_ide_menu`, daftar menu tetap tanpa Save/Make) → fisik (C7). **Kursor bayangan AI** (tanda tembus klik, hilang 2 dtk) tampil saat MCP mengetik/mengklik di VB6.
+  - *(12-12-2026, lanjutan 36)* Ada tiga pelengkap:
+    - **Pemanasan pengubah:** pesan Shift/Ctrl dikirim dan diproses VB6 sebelum status pengubah dipasang. Alt tidak ikut.
+    - **Penjaga fokus:** berjalan 3 dtk sesudah setiap tombol, klik, menu, atau jawab dialog. Bila VB6 menarik dirinya ke depan, jendela pengguna dikembalikan (diperiksa tiap 0,02 dtk).
+    - **Jendela pengguna diingat:** bila VB6 merebut posisi depan saat pengguna tidak menyentuh apa pun, aksi MCP berikutnya mengembalikan jendela pengguna. Bila pengguna sendiri mengklik VB6, pilihannya dihormati.
 - **C8 Interupsi:** setiap tool pendek dan atomik (target ≤15 detik) serta menghormati pembatalan MCP. Rangkaian panjang dipecah menjadi banyak panggilan, sehingga interupsi jatuh di antara panggilan dan kondisi terakhir bisa dibaca ulang dari status IDE.
 - **C9 Hak akses** *(diperbarui 06-12-2026, rancangan `docs/RANCANGAN_C9_HELPER_ADMIN.md` disetujui)*:
   - Di komputer pengembangan, VB6 **terbukti hanya berfungsi sebagai Admin**. Harness AI tetap pengguna biasa.

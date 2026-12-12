@@ -123,7 +123,20 @@
     - Putaran 2–3 (30/34) **tidak sah**: dimulai saat IDE di depan, sehingga "jendela pengguna" = IDE.
     - Uji kini menolak bila jendela depan saat mulai milik VB6 (B0), dan mencatat setiap kejadian hilang-dari-depan (waktu, lama, jendela, langkah).
     - Dugaan (belum terbukti): (a) selang 0,02 dtk membuat penjaga fokus dan VB6 saling rebut; atau (b) VB6 merebut sesudah penjaga fokus selesai (3 dtk).
-  - Menunggu: pengguna mengklik terminal, lalu satu putaran berkatalog.
+  - **Putaran berkatalog (terminal di depan, broker 12:50): 32/34.** Kejadian hilang-dari-depan:
+    - t=2,33 dtk, 0,062 dtk, sesudah B6;
+    - t=4,01 dtk, 0,016 dtk, sesudah B11;
+    - t=5,98 dtk, **12,11 dtk**, sesudah B16 (muat ulang).
+  - **Penyebab terbukti:**
+    - Sesudah muat ulang (dialog Save changes → Cancel lewat `jawab_dialog`, yang tidak dijaga), VB6 merebut posisi depan.
+    - Aksi berikutnya (F7 di B17) melihat VB6 di depan dan mengira pengguna memilihnya, sehingga `jaga_fokus` tidak berjalan.
+    - Selang 0,02 dtk **bukan** penyebab; kilasan lain kini 0,016–0,062 dtk (dulu sampai 0,11).
+  - **Perbaikan:**
+    - `interaksi.jendela_pengguna`: jendela pengguna terakhir diingat. Bila VB6 di depan dan pengguna tidak memberi input sejak jendela itu terakhir terlihat → dikembalikan. Bila pengguna memberi input → pilihannya dihormati.
+    - Dipakai di `kirim_tombol`, `klik`, dan `jalankan_menu`.
+    - `dialog.jawab_dialog` kini juga menjalankan `jaga_fokus`.
+    - Spesifikasi C7 ditambah.
+  - **Uji:** A16 (tiruan) lulus; A 16/16; `uji_p3` 21/21, `uji_kotak_izin` 16/16, `uji_navigasi` 12/12. Butuh pasang ulang broker.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
   1. (selesai 12-12) Pasang ulang broker, ukur Shift+F7 12/12, uji nyata 3 dari 4 putaran 30/30.

@@ -123,5 +123,8 @@ def jawab_dialog(hwnd, exe_vb6, keamanan, nama_tombol, izin_pengguna=False):
             teks=pesan, nama_aksi=f"{sasaran['teks']} pada dialog \"{pesan[:80]}\"",
         )
 
+    depan = interaksi.jendela_pengguna(exe_vb6)
     win32gui.PostMessage(sasaran["hwnd"], win32con.BM_CLICK, 0, 0)
+    # Lanjutan 36: sesudah dialog ditutup VB6 mengaktifkan IDE dan bisa merebut posisi depan -> dijaga
+    interaksi.jaga_fokus(depan, exe_vb6)
     return {"cara": "BM_CLICK", "tombol": sasaran["teks"], "dialog": data["judul"]}

@@ -75,6 +75,30 @@ def bagian_a():
     cek("A15 pemanasan pengubah aktif untuk Shift/Ctrl, tidak untuk Alt", interaksi.PEMANASAN_PENGUBAH
         and set(interaksi.VK_PEMANASAN) == {win32con.VK_SHIFT, win32con.VK_CONTROL})
 
+    # A16: jendela_pengguna (tiruan; tidak menyentuh layar)
+    asli = (interaksi.win32gui.GetForegroundWindow, interaksi.win32gui.IsWindow, interaksi.win32gui.IsWindowVisible,
+            interaksi.jendela.jendela_milik_vb6, interaksi.detik_pengguna_diam, interaksi._kembalikan_depan)
+    keadaan = {"fg": 111, "diam": 100.0, "dipulihkan": []}
+    try:
+        interaksi.win32gui.GetForegroundWindow = lambda: keadaan["fg"]
+        interaksi.win32gui.IsWindow = interaksi.win32gui.IsWindowVisible = lambda h: True
+        interaksi.jendela.jendela_milik_vb6 = lambda h, exe: h == 999
+        interaksi.detik_pengguna_diam = lambda: keadaan["diam"]
+        interaksi._kembalikan_depan = lambda h: keadaan["dipulihkan"].append(h) or True
+        a = interaksi.jendela_pengguna("x") == 111                      # pengguna di depan -> diingat
+        keadaan["fg"] = 999
+        time.sleep(0.05)
+        b = interaksi.jendela_pengguna("x") == 111 and keadaan["dipulihkan"] == [111]  # direbut VB6, pengguna diam
+        keadaan["diam"] = 0.0
+        time.sleep(0.05)
+        c = interaksi.jendela_pengguna("x") == 999 and keadaan["dipulihkan"] == [111]  # pengguna memilih VB6 sendiri
+    finally:
+        (interaksi.win32gui.GetForegroundWindow, interaksi.win32gui.IsWindow, interaksi.win32gui.IsWindowVisible,
+         interaksi.jendela.jendela_milik_vb6, interaksi.detik_pengguna_diam, interaksi._kembalikan_depan) = asli
+        interaksi._PENGGUNA.update(hwnd=None, waktu=0.0)
+    cek("A16 jendela pengguna diingat; direbut VB6 saat pengguna diam -> dikembalikan; pilihan pengguna dihormati",
+        a and b and c, (a, b, c))
+
 
 def bagian_b():
     pengguna = win32gui.GetForegroundWindow()
