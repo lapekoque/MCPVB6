@@ -72,10 +72,22 @@
   - Spike ke-8b: `spike_jeda.py --depan-biasa` memindahkan jendela depan ke konsol non-Admin sebelum mengukur; hasilnya ke `hasil_jeda_biasa.json`. Menunggu dijalankan pengguna.
     - Bila gagal di sini → penyebabnya integritas jendela depan, dan V3/V4 diuji sebagai perbaikan.
     - Bila tetap 4/4 → penyebabnya konteks proses broker (thread/antrean); berikutnya ukur lewat broker dengan PowerShell Admin di depan.
+  - **Hasil spike ke-8b:** terminal Claude non-Admin di depan, jeda 5 dtk, V1–V4 semuanya 4/4. Integritas jendela depan **bukan** penyebab.
+  - **Dugaan berikutnya:**
+    - Thread utama broker pernah memakai UI Automation (op `menu_ide`) → COM STA + jendela tersembunyi.
+    - Di sela permintaan, thread itu menunggu pipa tanpa memompa pesan; sesudah ±5 dtk Windows menganggapnya macet (hung).
+    - Akibatnya `AttachThreadInput`/`SetKeyboardState` tidak berlaku.
+    - Cocok dengan ambang ±5 dtk, dan dengan uji pertama sesudah pasang ulang yang lulus karena UIA belum dipakai.
+  - Spike ke-9 `tes/spike/spike_broker_mirip.py` (jeda 5 dtk, 4x; terminal non-Admin di depan):
+    - W1 `kirim_tombol` lengkap, sebelum UIA;
+    - W2 sesudah thread memakai UIA;
+    - W3 W2 + pompa pesan dulu;
+    - W4 W2 + kirim di thread baru.
+    - Menunggu pengguna.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
   1. (selesai 12-12) Pasang ulang broker, ukur Shift+F7 12/12, uji nyata 3 dari 4 putaran 30/30.
-  2. Pengguna menjalankan `spike_jeda.py --depan-biasa` (PowerShell Admin; spike ke-8 tanpa pilihan ini sudah 4/4 semua). Cara yang 4/4 dipasang di `_kirim_rencana` dan diberi uji jeda panjang di `uji_keyboard_pesan.py`. Lalu pasang ulang broker, `ukur_shift_f7.py 4 5` + `--nyata`. Jangan ulangi spike_shift (jedanya terlalu pendek). B4 (fokus sesudah F7) diamati lagi saat pengguna diam.
+  2. Pengguna menjalankan `spike_broker_mirip.py` (PowerShell Admin; spike ke-8 dan ke-8b sudah 4/4 semua). Cara yang 4/4 dipasang di `_kirim_rencana` dan diberi uji jeda panjang di `uji_keyboard_pesan.py`. Lalu pasang ulang broker, `ukur_shift_f7.py 4 5` + `--nyata`. Jangan ulangi spike_shift (jedanya terlalu pendek). B4 (fokus sesudah F7) diamati lagi saat pengguna diam.
   3. Pengguna memutuskan "beres" → push GitHub (`origin`). Lain-lain: kotak Obat `frmKonfigurasiPaket` menunggu konsultasi.
 
 ---

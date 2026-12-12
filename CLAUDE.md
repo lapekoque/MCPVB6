@@ -11,7 +11,7 @@
 - Keyboard sendiri MCP sudah dibangun. Uji nyata `uji_keyboard_pesan.py --nyata`: **22 → 28 → 29 dari 30** (perbaikan `bd97c19`, `a7c835b`).
 - Kode sinkron `b5799dc` TERPASANG (12-12, broker mode pakai). Shift+F7 lewat broker **12/12** (`tes/skrip/ukur_shift_f7.py`). Uji nyata 4 putaran: 30/30, 30/30, 29/30, 30/30. Kegagalan di B4 (fokus pindah) terjadi saat sudah lewat 60 dtk sejak pengguna diminta diam; penyebabnya belum pasti.
 - **PENYEBAB B1 (12-12):** Shift+F7 sebagai pesan GAGAL bila IDE sudah diam ±5 dtk (`ukur_shift_f7.py 4 5` → 0/4); dengan jeda 0,5 dtk berhasil. Jadi bukan soal broker.
-- **Langkah berikutnya:** pengguna menjalankan `tes/spike/spike_jeda.py` di PowerShell Admin. Cara yang 4/4 dipasang di `_kirim_rencana`, lalu pasang ulang broker dan uji jeda panjang. Sesudah itu: keputusan "beres". Lalu kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12).
+- **Langkah berikutnya:** spike ke-8/8b (tanpa broker, jeda 5 dtk) semuanya 4/4; dugaan: thread broker yang sudah memakai UIA dianggap macet. Pengguna menjalankan `tes/spike/spike_broker_mirip.py` di PowerShell Admin. Cara yang 4/4 dipasang di `_kirim_rencana`, lalu pasang ulang broker dan uji jeda panjang. Sesudah itu: keputusan "beres". Lalu kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12).
 > Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.
 
 **Sudah jadi & TERBUKTI di VB6 sungguhan (jangan diuji ulang dari nol):**
