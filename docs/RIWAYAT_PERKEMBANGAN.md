@@ -118,7 +118,12 @@
   - **Perbaikan:**
     - `JAGA_FOKUS_SELANG` 0,1 → 0,02 dtk, karena dalam jeda itu ketikan pengguna bisa masuk ke IDE.
     - B19 diperketat menjadi ≤0,08 dtk.
-    - Belum terpasang.
+  - **Sesudah pasang ulang (broker 12:50, `0acda5d`): KEMUNDURAN.**
+    - Putaran 1: 32/34. Pada B18 IDE merebut depan dan **bertahan 12+ dtk**, tidak dipulihkan (pengguna diam 15 dtk). Dengan broker 12:44 (selang 0,1 dtk), kilasan terlama hanya 0,11 dtk.
+    - Putaran 2–3 (30/34) **tidak sah**: dimulai saat IDE di depan, sehingga "jendela pengguna" = IDE.
+    - Uji kini menolak bila jendela depan saat mulai milik VB6 (B0), dan mencatat setiap kejadian hilang-dari-depan (waktu, lama, jendela, langkah).
+    - Dugaan (belum terbukti): (a) selang 0,02 dtk membuat penjaga fokus dan VB6 saling rebut; atau (b) VB6 merebut sesudah penjaga fokus selesai (3 dtk).
+  - Menunggu: pengguna mengklik terminal, lalu satu putaran berkatalog.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
   1. (selesai 12-12) Pasang ulang broker, ukur Shift+F7 12/12, uji nyata 3 dari 4 putaran 30/30.

@@ -15,9 +15,10 @@
   - Perbaikan `_panaskan_pengubah` TERPASANG (broker 12:44): uji nyata 33/33, B17 2/2, `ukur_shift_f7.py 4 5` sesudah uji 4/4. **Shift+F7 selesai.**
 - **PENYEBAB B4 (12-12, terbukti):** sesudah F7 (jendela kode dibuka), VB6 sesekali menarik IDE ke depan sendiri, walau pengguna diam 130–206 dtk. Penjaga fokus memulihkan dalam ≤0,11 dtk; B4 gagal karena pemeriksaan tepat jatuh di jeda itu.
   - Pengukur B19 (seluruh uji, cek tiap 5 ms), broker lama: 7x, terlama 0,110 dtk.
-  - Perbaikan di repo, BELUM terpasang: `JAGA_FOKUS_SELANG` 0,1 → 0,02 dtk. B19 diperketat menjadi ≤0,08 dtk.
+  - `JAGA_FOKUS_SELANG` 0,1 → 0,02 dtk TERPASANG (broker 12:50) → **kemunduran**: IDE merebut depan 12+ dtk pada B18 dan tidak dipulihkan (riwayat lanjutan 36). Penyebab belum diketahui.
+  - Uji `--nyata` kini menolak bila VB6 di depan saat mulai (B0) dan mencatat setiap kejadian hilang-dari-depan.
 - **Langkah berikutnya:**
-  1. Pengguna memasang ulang broker, lalu `uji_keyboard_pesan.py --nyata` 2–3x: B4 dan B19 harus lulus.
+  1. Pengguna mengklik terminal → satu putaran `--nyata` berkatalog → tentukan: kembali ke 0,1 dtk, atau perbaiki penjaga fokus (mis. `SetWinEventHook`).
   2. Bila masih ada kilasan, pertimbangkan `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` (reaksi seketika) di thread kursor bayangan.
   3. Keputusan "beres".
   4. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12).

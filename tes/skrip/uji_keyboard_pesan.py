@@ -22,10 +22,12 @@ TES_FRM = r"C:\MCPVB6\tes\proyek_vb6\FormTes.frm"
 TES_VBP = r"C:\MCPVB6\tes\proyek_vb6\ProyekTes.vbp"
 VB6_EXE = r"C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB6.EXE"
 hasil = []
+hasil_nama = []
 
 
 def cek(nama, syarat, info=""):
     hasil.append(bool(syarat))
+    hasil_nama.append(nama.split(" ")[0])
     print(("LULUS " if syarat else "GAGAL ") + nama + (f"  [{info}]" if info != "" else ""), flush=True)
 
 
@@ -77,17 +79,26 @@ def bagian_a():
 def bagian_b():
     pengguna = win32gui.GetForegroundWindow()
     print(f"jendela pengguna: {win32gui.GetWindowText(pengguna)[:50]!r}")
+    if interaksi.jendela.jendela_milik_vb6(pengguna, VB6_EXE):
+        # 12-12: putaran yang dimulai saat IDE di depan menghasilkan kegagalan palsu -> uji B tidak sah
+        cek("B0 jendela depan saat mulai BUKAN VB6 (klik jendela terminal dulu)", False)
+        return
     import threading
-    pantau = {"jalan": True, "maks": 0.0, "kali": 0}
+    awal = time.monotonic()
+    pantau = {"jalan": True, "maks": 0.0, "kali": 0, "kejadian": []}
 
-    def pemantau():  # lama terpanjang jendela pengguna TIDAK di depan (dicek tiap 5 ms)
+    def pemantau():  # lama terpanjang jendela pengguna TIDAK di depan (dicek tiap 5 ms) + catatan tiap kejadian
         mulai = None
         while pantau["jalan"]:
-            if win32gui.GetForegroundWindow() != pengguna:
+            fg = win32gui.GetForegroundWindow()
+            if fg != pengguna:
                 if mulai is None:
                     mulai = time.monotonic()
                     pantau["kali"] += 1
+                    pantau["kejadian"].append([round(mulai - awal, 2), 0.0, win32gui.GetWindowText(fg)[:45],
+                                               hasil_nama[-1] if hasil_nama else "-"])
                 pantau["maks"] = max(pantau["maks"], time.monotonic() - mulai)
+                pantau["kejadian"][-1][1] = round(time.monotonic() - mulai, 3)
             else:
                 mulai = None
             time.sleep(0.005)
@@ -96,6 +107,8 @@ def bagian_b():
         _bagian_b(pengguna)
     finally:
         pantau["jalan"] = False
+    for k in pantau["kejadian"]:
+        print(f"   hilang dari depan: t={k[0]} dtk, {k[1]} dtk, ke {k[2]!r}, sesudah {k[3]}", flush=True)
     cek("B19 jendela pengguna hilang dari depan paling lama 0,08 dtk", pantau["maks"] <= 0.08,
         f"terlama {pantau['maks']:.3f} dtk, {pantau['kali']}x")
 
