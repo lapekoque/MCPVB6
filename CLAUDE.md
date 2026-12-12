@@ -99,6 +99,7 @@
   - Antarmuka MSAA diambil lewat `get_elem_interface`; `iface_legacy_iaccessible` tidak ada. TreeView pywinauto tidak punya `get_selection`.
   - Callback `EnumWindows` harus mengembalikan `True`; lambda yang mengembalikan None menghentikan enumerasi.
 - Jangan menyunting file berisi huruf non-ASCII (—, →, ✔) dengan `Get-Content`/`Set-Content` PowerShell 5.1: file dibaca sebagai ANSI dan hurufnya rusak (12-12, sempat ter-commit lalu dipulihkan). Pakai alat Edit/Write.
+- Di skrip PowerShell 5.1 yang memakai `$ErrorActionPreference = 'Stop'`: jangan menulis `\"` di dalam argumen `-c "..."` (terbaca literal dan menyebabkan `SyntaxError` Python, gunakan kutip tunggal `'...'` tanpa tanda kutip dalam) dan setel sementara `$ErrorActionPreference = 'Continue'` saat memanggil perintah native (`python`, `py`, `winget`) agar stderr tidak menjadi `NativeCommandError`.
 - Sebelum uji nyata apa pun lewat broker: `health_check` → `kode_terbaru = true`. Pernah sekali pengguna belum memasang ulang (manifest masih jam lama), dan hasil uji memakai kode lama.
 
 **Keputusan database (07-12-2026, "tenang databaas nanti programer yg arahkan kamu ga usah tau"):** MCP tidak mendeteksi database aplikasi sendiri dan tidak membuka `req.ocx`. `db_target_declared` tetap `belum` (aksi data ditolak) sampai programmer menyatakannya.

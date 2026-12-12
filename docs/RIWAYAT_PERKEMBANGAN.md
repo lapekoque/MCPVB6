@@ -44,8 +44,9 @@
   - **Video panduan & dokumen:**
     - `tes/skrip/buat_video_pasang.py` + `docs/PANDUAN_PASANG_MCP_VB6.mp4` (66,0 dtk, 670,4 KB, 1280x720 H.264, 6 keyframe diperiksa visual).
     - `docs/CARA_PASANG.md` & `README.md` diperbarui.
+  - **Perbaikan `pasang.ps1` (deteksi Python 3.12):** diperbaiki bug `\"P\"` di dalam argumen `-c` PowerShell 5.1 yang membuat `Uji-Python312` selalu `$false` dan memicu pemasangan ulang Python 3.12 (gagal); ditambah deteksi lokasi `%LOCALAPPDATA%\Python\pythoncore-3.12-64\python.exe`, `home` di `.venv\pyvenv.cfg`, fallback `winget` dengan `$ErrorActionPreference = 'Continue'`, kode keluar `3010`, dan pesan alternatif bila unduh/install gagal.
 - **Uji:**
-  - `uji_kotak_folder.py` **18/18 LULUS** (termasuk tool 27, scan `.vbp`, tolak UNC/akar/sistem/repo, batas 1,5 dtk, reload dinamis `penjaga` tanpa restart, `daftar_harness` Antigravity, parse PS 5.1 & ASCII 0 galat, `pasang.ps1 -CekSaja -TanpaJeda`).
+  - `uji_kotak_folder.py` **18/18 LULUS** (termasuk tool 27, scan `.vbp`, tolak UNC/akar/sistem/repo, batas 1,5 dtk, reload dinamis `penjaga` tanpa restart, `daftar_harness` Antigravity, parse PS 5.1 & ASCII 0 galat, `pasang.ps1 -CekSaja -TanpaJeda` mendeteksi Python 3.12 + `.venv`).
   - Regresi non-Admin: `uji_folder_config.py` 7/7, `uji_konsultasi.py` 19/19 (A1 disesuaikan `>=25 tool`), `uji_mode_pakai.py` 7/7, `uji_kotak_izin.py` 16/16, `uji_p2no1.py`–`p2no4.py` semua lulus, `uji_p3.py` 21/21, `uji_keyboard_pesan.py` 17/17, `uji_mcp.py` 27 tool lulus; `ffmpeg -v error` MP4 exit 0.
 - **Langkah berikutnya:**
   1. Pengguna menjalankan `pasang.cmd` (setelah menutup broker lama bila menyala) untuk memasang broker terbaru + shortcut **Atur Folder Project (MCP)** dan menguji daftar folder secara nyata.

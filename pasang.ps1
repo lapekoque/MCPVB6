@@ -36,24 +36,41 @@ function Cek-Admin {
 
 function Uji-Python312($exe) {
     if (-not $exe -or -not (Test-Path $exe)) { return $false }
+    $lamaEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     try {
-        $hasil = & $exe -c "import sys, struct; print(f'{sys.version_info[0]}.{sys.version_info[1]}-{struct.calcsize(\"P\")*8}')" 2>$null
-        return ($LASTEXITCODE -eq 0 -and ($hasil -match '^3\.12-64$'))
+        $hasil = & $exe -c 'import sys; print(sys.version_info[0], sys.version_info[1], 64 if sys.maxsize > 2**32 else 32)' 2>$null
+        return ($LASTEXITCODE -eq 0 -and ($hasil -match '^3 12 64$'))
     } catch {
         return $false
+    } finally {
+        $ErrorActionPreference = $lamaEap
     }
 }
 
 function Cari-Python312 {
     $kandidat = New-Object System.Collections.ArrayList
+    $cfgVenv = Join-Path $Repo '.venv\pyvenv.cfg'
+    if (Test-Path $cfgVenv) {
+        $homePy = ((Get-Content $cfgVenv | Where-Object { $_ -match '^home\s*=' }) -replace '^home\s*=\s*', '').Trim()
+        if ($homePy) { [void]$kandidat.Add((Join-Path $homePy 'python.exe')) }
+    }
+    $pyExe = $null
     $pyLauncher = Get-Command py -ErrorAction SilentlyContinue
-    if ($pyLauncher) {
+    if ($pyLauncher) { $pyExe = $pyLauncher.Source }
+    elseif (Test-Path 'C:\Windows\py.exe') { $pyExe = 'C:\Windows\py.exe' }
+    if ($pyExe) {
+        $lamaEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
         try {
-            $jalur = (& py -3.12 -c "import sys; print(sys.executable)" 2>$null)
+            $jalur = (& $pyExe -3.12 -c 'import sys; print(sys.executable)' 2>$null)
             if ($LASTEXITCODE -eq 0 -and $jalur) { [void]$kandidat.Add($jalur.Trim()) }
-        } catch {}
+        } catch {} finally {
+            $ErrorActionPreference = $lamaEap
+        }
     }
     foreach ($p in @(
+        (Join-Path $env:LOCALAPPDATA 'Python\pythoncore-3.12-64\python.exe'),
         (Join-Path $env:ProgramFiles 'Python312\python.exe'),
         (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'),
         'C:\Python312\python.exe'
@@ -91,23 +108,37 @@ function Pasang-Python312($installerOffline) {
         $winget = Get-Command winget -ErrorAction SilentlyContinue
         if ($winget) {
             Tulis-Info "Mengunduh & memasang Python 3.12 lewat winget..."
-            & winget install --id Python.Python.3.12 -e --source winget --accept-source-agreements --accept-package-agreements --silent
+            $lamaEap = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            try {
+                & winget install --id Python.Python.3.12 -e --source winget --accept-source-agreements --accept-package-agreements --silent
+            } catch {} finally {
+                $ErrorActionPreference = $lamaEap
+            }
             $py = Cari-Python312
             if ($py) { return $py }
             Tulis-Warn "winget belum memunculkan Python 3.12; beralih ke installer resmi python.org..."
         }
         $unduhanSementara = Join-Path $env:TEMP 'python-3.12.10-amd64.exe'
         Tulis-Info "Mengunduh installer Python 3.12 resmi dari python.org..."
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        Invoke-WebRequest -Uri $PythonUrl -OutFile $unduhanSementara -UseBasicParsing
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            Invoke-WebRequest -Uri $PythonUrl -OutFile $unduhanSementara -UseBasicParsing
+        } catch {
+            throw ("Gagal mengunduh Python 3.12 ($($_.Exception.Message)). " +
+                   "Alternatif: pasang manual Python 3.12 (64-bit) dari https://www.python.org/downloads/release/python-31210/ " +
+                   "atau sertakan folder paket_offline\, lalu jalankan ulang pasang.cmd.")
+        }
         $installer = $unduhanSementara
     }
 
     try {
         Tulis-Info "Menjalankan installer Python 3.12 (silent)..."
         $proc = Start-Process -FilePath $installer -ArgumentList '/quiet InstallAllUsers=1 PrependPath=1 Include_launcher=1 Include_test=0' -Wait -PassThru
-        if ($proc.ExitCode -ne 0) {
-            throw "Installer Python 3.12 gagal dengan kode $($proc.ExitCode)."
+        if ($proc.ExitCode -notin 0, 3010) {
+            throw ("Installer Python 3.12 gagal dengan kode $($proc.ExitCode). " +
+                   "Alternatif: pasang manual Python 3.12 (64-bit) dari https://www.python.org/downloads/release/python-31210/ " +
+                   "atau gunakan paket_offline\, lalu jalankan ulang pasang.cmd.")
         }
     } finally {
         if ($unduhanSementara -and (Test-Path $unduhanSementara)) {

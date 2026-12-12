@@ -184,7 +184,11 @@ def jalankan():
          "-CekSaja", "-TanpaJeda"],
         capture_output=True, text=True,
     )
-    cek("A12 pasang.ps1 -CekSaja -TanpaJeda lulus", cek_saja.returncode == 0, cek_saja.returncode)
+    cek("A12 pasang.ps1 -CekSaja -TanpaJeda lulus & mendeteksi Python 3.12 + .venv",
+        cek_saja.returncode == 0
+        and "[OK] Ditemukan:" in cek_saja.stdout
+        and "[OK] .venv siap" in cek_saja.stdout,
+        (cek_saja.returncode, cek_saja.stdout))
 
 
 if __name__ == "__main__":
