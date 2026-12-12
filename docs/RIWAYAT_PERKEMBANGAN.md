@@ -53,12 +53,15 @@
 - **Penunjuk untuk harness lain** (12-12, "1 ya pastikan tidak ada yg terlewat sehingga harus mengulang proses yg sdh pernah dilalui"):
   - `AGENTS.md`, `GEMINI.md`, dan `.clinerules` dibuat, isinya hanya penunjuk ke `CLAUDE.md` + riwayat.
   - Jebakan yang tadinya hanya ada di percakapan kini ditulis di `CLAUDE.md`: Save changes hanya Cancel, `select()` pywinauto merebut fokus, `get_elem_interface`, `EnumWindows`.
+- **Sesudah broker dipasang ulang dengan kode sinkron** (12-12, broker mode pakai sejak 12:03, `kode_terbaru = true`):
+  - Alat ukur baru `tes/skrip/ukur_shift_f7.py`: Shift+F7 lewat broker **12/12**, F7 12/12, fokus pindah 0. Probe sebelumnya 4/6.
+  - `uji_keyboard_pesan.py --nyata` empat putaran: **30/30, 30/30, 29/30, 30/30**. Kegagalan putaran 3 ada di B4: fokus pengguna pindah sesudah F7. Saat itu sudah lewat ±60 dtk sejak pengguna diminta tidak menyentuh mouse, jadi penyebabnya belum pasti; mungkin input pengguna. Tidak muncul lagi di putaran 4.
+  - Dugaan: kode sinkron (`WM_NULL` sebelum status keyboard dipulihkan) yang membuat Shift+F7 stabil di broker. Tanpa sinkron, status dipulihkan sebelum VB6 sempat membaca pesannya.
 - **Commit:** `bd97c19`, `a7c835b`, `b5799dc` (kode); `7409def` + berikutnya (catatan).
 - **Langkah berikutnya:**
-  1. Pengguna menutup broker, menjalankan `pasang_broker.ps1` di PowerShell Admin, lalu Start Menu → Broker VB6 (MCP).
-  2. AI memastikan `kode_terbaru = true`, mengukur Shift+F7 lewat broker 12x, lalu menjalankan `uji_keyboard_pesan.py --nyata` 2–3 kali.
-  3. Masih gagal → selidiki perbedaan konteks broker: kirim dari thread tersendiri, tunggu IDE siap (`WaitForInputIdle`/WM_NULL) sebelum tombol pertama, bandingkan dengan spike. Lulus → catat 30/30, perbarui `CLAUDE.md`/spesifikasi.
-  4. Pengguna memutuskan "beres" → push GitHub.
+  1. (selesai 12-12) Pasang ulang broker, ukur Shift+F7 12/12, uji nyata 3 dari 4 putaran 30/30.
+  2. Bila B4 (fokus sesudah F7) gagal lagi saat pengguna benar-benar diam: selidiki `jaga_fokus` untuk F7. Jangan ulangi spike_shift.
+  3. Pengguna memutuskan "beres" → push GitHub (`origin`). Lain-lain: kotak Obat `frmKonfigurasiPaket` menunggu konsultasi.
 
 ---
 
