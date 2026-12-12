@@ -35,7 +35,9 @@
   - `docs/CARA_PASANG.md` (baru, untuk tim RS): kebutuhan, pasang 5 langkah (clone ke `C:\MCPVB6`, venv, pasang broker + folder, `claude mcp add --scope user …` / JSON harness lain, periksa `health_check`), pakai sehari-hari, aturan kerja bersama AI, ubah folder, memperbarui, masalah umum. Sintaks `claude mcp add -s user` dicek dari `--help`; pesan manifest disamakan dengan kode.
   - README menautkan CARA_PASANG + langkah 4 diganti; `tes/skrip/uji_folder_config.py` (baru).
 - **Uji:** `uji_folder_config.py` A 7/7. Regresi lulus: p2no1–4, p3 21/21, mode_pakai 7/7, keyboard_pesan 17/17, kotak_izin 16/16, uji_mcp (25 tool). **Gagal sementara (wajar):** `uji_navigasi` A4–A7 dan `uji_konsultasi` A3 karena SystemAdministration belum ada di config terpasang → lulus sesudah pengguna memasang ulang dengan `-TambahFolderProject`.
-- **Langkah berikutnya:** pengguna memasang ulang dengan folder SystemAdministration → uji `--terpasang`; push GitHub setelah repo private dibuat.
+- **Sesudah pasang ulang (13:58, `-TambahFolderProject` SystemAdministration, `/mcp` Reconnect):** `health_check` → `folder_project_terdaftar` = folder uji + SystemAdministration, `asal_folder_project` = `C:\Program Filesb6-mcp-bundle\config.json`. `uji_folder_config.py --terpasang` 9/9, `uji_konsultasi` 19/19, `uji_navigasi` 12/12, `uji_sysadmin_baca` SEMUA LULUS.
+- **Temuan:** `uji_sysadmin_baca` cek 9 ("tidak ada .backup_mcp") sudah usang sejak kerja tulis 10-12 (folder `.backup_mcp` sah ada sejak 10-12 14:05) → diganti: uji baca tidak membuat `.backup_mcp` baru dan tidak meninggalkan kunci.
+- **Langkah berikutnya:** push GitHub setelah repo private dibuat; kotak Obat menunggu programmer.
 
 ---
 

@@ -23,7 +23,7 @@
   - Uji `uji_konsultasi.py` A 18/18. Tampilan dicoba di proses biasa: tidak merebut fokus, antrean jalan.
 - **Langkah berikutnya:**
   1. ✔ Centang "hanya uji" terbukti di broker (lanjutan 39, broker 13:48).
-  1b. **Folder project dari config (lanjutan 40):** pengguna menjalankan di PowerShell Admin `powershell -ExecutionPolicy Bypass -File C:\MCPVB6\pasang_broker.ps1 -TambahFolderProject "D:\RunningSource\Aplikasi System Administration"` (pasang ulang penuh, karena `core\` berubah) → broker + `/mcp` Reconnect → `uji_folder_config.py --terpasang`, `uji_navigasi.py`, `uji_konsultasi.py` harus lulus. SEBELUM itu SystemAdministration TIDAK terdaftar (uji yang memakainya gagal, itu wajar).
+  1b. ✔ **Folder project dari config (lanjutan 40) TERBUKTI:** dipasang ulang 13:58 dengan `-TambahFolderProject "D:\RunningSource\Aplikasi System Administration"`; `health_check` → `asal_folder_project` = config Program Files; `uji_folder_config.py --terpasang` 9/9, `uji_konsultasi` 19/19, `uji_navigasi` 12/12, `uji_sysadmin_baca` lulus.
   2. Kotak Obat menunggu programmer siap; pertanyaan rancangan diajukan lewat PERCAKAPAN (bukan Kotak Konsultasi, keputusan 12-12); jawaban 12-12 hanya uji.
   3. Push pertama ke `origin` sesudah repo private siap (pengguna: "belum").
   4. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).

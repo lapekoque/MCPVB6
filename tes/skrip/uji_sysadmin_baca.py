@@ -36,6 +36,7 @@ def sidik_folder():
 
 def main():
     sebelum = sidik_folder()
+    backup_sebelum = (AKAR / ".backup_mcp").exists()   # sejak 10-12 sudah ada (hasil kerja tulis sah)
     print(f"      {len(sebelum)} file di folder")
     cek("1 folder terdaftar", str(AKAR) in penjaga.folder_terdaftar())
     cek("2 jalur di luar tetap ditolak", not berkas.vb6_check_encoding(r"D:\RunningSource")["ok"])
@@ -79,8 +80,8 @@ def main():
     sesudah = sidik_folder()
     berubah = [j for j in set(sebelum) | set(sesudah) if sebelum.get(j) != sesudah.get(j)]
     cek("8 tidak ada file yang berubah/bertambah di folder project", not berubah, berubah[:10])
-    cek("9 tidak ada .backup_mcp / .mcp_vb6.lock", not (AKAR / ".backup_mcp").exists()
-        and not (AKAR / ".mcp_vb6.lock").exists())
+    cek("9 uji baca tidak membuat .backup_mcp baru dan tidak meninggalkan .mcp_vb6.lock",
+        (AKAR / ".backup_mcp").exists() == backup_sebelum and not (AKAR / ".mcp_vb6.lock").exists())
     print("\nSEMUA LULUS" if not gagal else f"\nGAGAL: {gagal}")
 
 
