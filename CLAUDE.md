@@ -22,7 +22,7 @@
   - `core/kotak_konsultasi.py`, op broker `tanya_programmer`/`status_konsultasi`, tool `ask_programmer`/`consult_status` (25 tool).
   - Uji `uji_konsultasi.py` A 18/18. Tampilan dicoba di proses biasa: tidak merebut fokus, antrean jalan.
 - **Langkah berikutnya:**
-  1. Pengguna memasang ulang broker (centang "hanya uji", lanjutan 39) + `/mcp` Reconnect.
+  1. ✔ Centang "hanya uji" terbukti di broker (lanjutan 39, broker 13:48).
   2. Kotak Obat menunggu programmer siap; pertanyaan rancangan diajukan lewat PERCAKAPAN (bukan Kotak Konsultasi, keputusan 12-12); jawaban 12-12 hanya uji.
   3. Push pertama ke `origin` sesudah repo private siap (pengguna: "belum").
   4. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — konsultasi dulu (sumber data & aturan dari programmer, tidak dikarang).

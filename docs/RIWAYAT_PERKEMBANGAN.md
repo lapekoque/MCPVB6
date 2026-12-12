@@ -29,8 +29,8 @@
 - **Kata pengguna:** "1 ya 2 belum, ngobrol dengan ai nya pake agen saja, ga usah semua obrolan lewat situ, kecuali ada hal yg memang ga bisa kamu lakukan dan perlu programer yg lakukan baru muncul konsul itu, tapi klo komunikasi ya lewat agen harness atau modelnya saja".
 - **Keputusan:** (1) centang "hanya uji" di jendela; (2) GitHub belum (repo belum dibuat); (3) Kotak Konsultasi hanya untuk hal yang perlu dikerjakan/dipastikan programmer; tanya-jawab biasa lewat percakapan harness.
 - **Dikerjakan:** `core/kotak_konsultasi.py` (kotak centang `ID_UJI`, `jawaban.hanya_uji`, baris **HANYA UJI** di KONSULTASI.md); `tools/konsultasi.py` (`hanya_uji` + pesan "bukan keputusan"); docstring `ask_programmer` memuat aturan pemakaian; README, spesifikasi, CLAUDE.md.
-- **Uji:** `uji_konsultasi.py` A 19/19 (A15b baru); tampilan dicoba di proses biasa (centang tampil di bawah kotak catatan).
-- **Langkah berikutnya:** pengguna memasang ulang broker + `/mcp` Reconnect (opsional uji `--nyata`); kotak Obat menunggu programmer; push GitHub setelah repo private dibuat.
+- **Uji:** `uji_konsultasi.py` A 19/19 (A15b baru); tampilan dicoba di proses biasa. **Nyata lewat broker** (pasang ulang 13:48, kode_terbaru): pertanyaan uji `3d8a7d3695`, programmer mencentang "hanya uji" → `consult_status` mengembalikan `hanya_uji: true` + pesan "bukan keputusan"; `docs\KONSULTASI.md` memuat baris **HANYA UJI**. LULUS.
+- **Langkah berikutnya:** kotak Obat menunggu programmer; push GitHub setelah repo private dibuat.
 
 ---
 
