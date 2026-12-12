@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from vb6_mcp.core import compat
-from vb6_mcp.core.konfigurasi import FOLDER_MCP
+from vb6_mcp.core.konfigurasi import folder_project_terdaftar
 
 NAMA_KUNCI = ".mcp_vb6.lock"
 FOLDER_BACKUP = ".backup_mcp"
@@ -34,11 +34,10 @@ BACKUP_MAKS_HARI = 30
 
 # Keputusan pengguna 07-12-2026 (rancangan P2 no. 2): selama P2 hanya ProyekTes yang terdaftar.
 # SystemAdministration ditambahkan 10-12-2026 setelah P2 lulus, atas pernyataan pengguna ("1 ya").
-# Jangan menambah folder di sini tanpa keputusan pengguna.
-FOLDER_TERDAFTAR = (
-    FOLDER_MCP / "tes" / "proyek_vb6",
-    Path(r"D:\RunningSource\Aplikasi System Administration"),
-)
+# Folder ditambah PENGGUNA (Admin): pasang_broker.ps1 -TambahFolderProject "<folder>"; AI tidak bisa menambahnya.
+# Sejak 12-12-2026 ("2 ya"): daftar folder dibaca dari config broker terpasang (Program Files, hanya Admin),
+# bukan ditulis di kode, agar tim RS bisa memakai MCP untuk project masing-masing tanpa mengubah kode.
+FOLDER_TERDAFTAR, ASAL_FOLDER_TERDAFTAR, GALAT_FOLDER_TERDAFTAR = folder_project_terdaftar()
 
 
 class JalurDitolak(Exception):

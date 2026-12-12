@@ -99,6 +99,13 @@ def periksa_broker():
 def susun_peringatan(hasil):
     """Daftar peringatan bahasa sederhana dari hasil pemeriksaan, beserta langkah untuk pengguna."""
     peringatan = []
+    k = hasil.get("konfigurasi", {})
+    if len(k.get("folder_project_terdaftar", [])) <= 1:
+        peringatan.append("Belum ada folder project VB6 terdaftar (hanya folder uji). Pengguna menambahkannya di "
+                          "PowerShell Admin: powershell -ExecutionPolicy Bypass -File C:\\MCPVB6\\pasang_broker.ps1 "
+                          "-TambahFolderProject \"<folder project>\", lalu /mcp Reconnect.")
+    for g in k.get("folder_project_ditolak", []):
+        peringatan.append(f"Folder project di config broker ditolak: {g}")
     python = hasil["python"]
     if not python["sesuai_spesifikasi"]:
         peringatan.append(
@@ -185,10 +192,13 @@ def health_check():
         "layar": {**compat.baca_dpi_sistem(), "dpi_awareness": mode_dpi, "sesi_rdp": compat.sesi_rdp()},
         "konfigurasi": {
             "asal_exe_path": konfigurasi["_asal_exe_path"],
-            # folder yang benar-benar dibatasi kode (core/penjaga.py), bukan "projects" di config.json
-        "folder_project_terdaftar": [str(f) for f in penjaga.FOLDER_TERDAFTAR],
+            # folder yang benar-benar dibatasi penjaga: folder uji + folder_project di config broker terpasang
+            "folder_project_terdaftar": [str(f) for f in penjaga.FOLDER_TERDAFTAR],
+            "asal_folder_project": penjaga.ASAL_FOLDER_TERDAFTAR,
         },
     }
+    if penjaga.GALAT_FOLDER_TERDAFTAR:
+        hasil["konfigurasi"]["folder_project_ditolak"] = penjaga.GALAT_FOLDER_TERDAFTAR
     # Kunci paket ditampilkan dengan nama paket (bukan nama modul) agar mudah dibaca
     hasil["paket"] = {nama: hasil["paket"][modul] for nama, modul in PAKET_WAJIB.items()}
     hasil["peringatan"] = susun_peringatan(hasil)

@@ -2,6 +2,8 @@
 
 Server **MCP** (Model Context Protocol) agar asisten AI (Claude Code, dll.) bisa membantu coding **Visual Basic 6** seperti programmer: membaca dan mengubah file project dengan aman, membuka ulang project di IDE, membuka jendela desain, compile, mengendalikan IDE/aplikasi yang diuji, dan membuat bukti (screenshot) — dengan pagar keamanan untuk data dan hak Admin.
 
+**Pengguna baru (tim RS): baca [`docs/CARA_PASANG.md`](docs/CARA_PASANG.md)** — langkah pasang, pakai sehari-hari, aturan kerja bersama AI, masalah umum.
+
 Versi: lihat `src/vb6_mcp/__init__.py`. Spesifikasi: `docs/SPESIFIKASI_MCP.md` (§8 berlaku). Riwayat: `docs/RIWAYAT_PERKEMBANGAN.md`.
 
 ## Arsitektur singkat
@@ -34,7 +36,7 @@ Kebutuhan: Windows, VB6 (`C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB
    ```
    Hasilnya: `C:\Program Files\vb6-mcp-bundle\` dan shortcut Start Menu **Broker VB6 (MCP)**.
 3. Daftarkan server ke harness. Claude Code membaca `.mcp.json` di repo (server `vb6-mcp` → `jalankan_mcp.py`).
-4. Folder project VB6 yang boleh dibaca/ditulis/di-compile ditetapkan di **kode**: `FOLDER_TERDAFTAR` di `src/vb6_mcp/core/penjaga.py` (bukan `projects` di `config.json`). Mengubahnya = mengubah `core\` → pasang ulang broker.
+4. Folder project VB6 yang boleh dibaca/ditulis/di-compile: `folder_project` di **config broker terpasang** (`C:\Program Filesb6-mcp-bundle\config.json`, hanya Admin), diatur dengan `pasang_broker.ps1 -TambahFolderProject "<folder>"` / `-HapusFolderProject` (+ `-HanyaFolder` agar cepat). Dibaca vb6-mcp dan broker saat menyala; folder uji `tes\proyek_vb6` selalu terdaftar. Broker belum terpasang → hanya folder uji.
 
 ## Pakai sehari-hari
 

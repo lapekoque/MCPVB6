@@ -40,6 +40,50 @@ else:
     FOLDER_MCP = FOLDER_KODE  # folder utama MCP (C:\MCPVB6): uji\, tes\, config.json
     FILE_CONFIG = FOLDER_MCP / "config.json"
 
+# Config milik broker TERPASANG (mode pakai), apa pun mode proses ini. vb6-mcp (pengguna biasa, berjalan dari repo)
+# juga membaca daftar folder project dari sini, karena hanya Admin yang bisa mengubahnya (keputusan "2 ya" 12-12-2026).
+FILE_CONFIG_TERPASANG = _folder_program_files() / "vb6-mcp-bundle" / "config.json"
+
+
+class FolderProjectDitolak(ValueError):
+    """Isi folder_project di config tidak diterima (bukan jalur lengkap, akar drive, folder sistem)."""
+
+
+def _periksa_folder_project(teks):
+    jalur = Path(str(teks).strip().strip('"'))
+    if not jalur.is_absolute() or str(jalur).startswith(("\\\\", "//")):
+        raise FolderProjectDitolak(f"bukan jalur lengkap lokal: {teks}")
+    nyata = jalur.resolve()
+    if len(nyata.parts) < 2 or nyata.parent == nyata:
+        raise FolderProjectDitolak(f"akar drive tidak boleh: {teks}")
+    terlarang = [folder_khusus(0x24), folder_khusus(0x26), folder_khusus(0x2A)]   # Windows, Program Files (x86)
+    for f in terlarang:
+        if nyata == f or f in nyata.parents:
+            raise FolderProjectDitolak(f"folder sistem tidak boleh: {teks}")
+    return nyata
+
+
+def folder_project_terdaftar():
+    """(daftar Path, asal, galat). Folder uji repo (tes\\proyek_vb6) selalu ada. Folder project lain HANYA dari
+    `folder_project` di config broker terpasang (Program Files, hanya Admin bisa mengubah; diisi pasang_broker.ps1
+    -TambahFolderProject). Broker belum terpasang -> hanya folder uji. Dibaca sekali saat proses menyala."""
+    folder = [FOLDER_MCP / "tes" / "proyek_vb6"]
+    galat = []
+    if not FILE_CONFIG_TERPASANG.is_file():
+        return tuple(folder), "belum terpasang (hanya folder uji)", galat
+    try:
+        with open(FILE_CONFIG_TERPASANG, encoding="utf-8") as berkas:
+            daftar = json.load(berkas).get("folder_project", [])
+    except (OSError, ValueError) as kesalahan:
+        return tuple(folder), str(FILE_CONFIG_TERPASANG), [f"config tidak terbaca: {kesalahan}"]
+    for teks in daftar if isinstance(daftar, list) else []:
+        try:
+            folder.append(_periksa_folder_project(teks))
+        except FolderProjectDitolak as kesalahan:
+            galat.append(str(kesalahan))
+    return tuple(folder), str(FILE_CONFIG_TERPASANG), galat
+
+
 VB6_EXE_BAWAAN = r"C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB6.EXE"
 
 # Spesifikasi §8 C5: Simpan/Hapus/Ubah/Posting/Save/Delete/Update (daftar dapat diatur, hanya ditambah).

@@ -12,13 +12,22 @@ Yang dilakukan:
  2. Menyalin kode src\vb6_mcp + jalankan_broker.py -> ...\app, lalu membuat manifest.json (hash setiap file).
     Broker mode pakai menolak menyala bila ada file yang berubah/hilang/bertambah.
  3. Membuat ...\config.json milik broker (hanya Admin yang bisa mengubah): path VB6.EXE, folder repo,
-    db_target_declared. Nilai db_target_declared dari pemasangan sebelumnya dipertahankan (bawaan "belum").
+    db_target_declared, folder_project. Nilai lama dipertahankan (db_target_declared bawaan "belum").
+    folder_project = folder project VB6 yang boleh dibaca/ditulis/di-compile MCP (selain folder uji repo);
+    dibaca vb6-mcp DAN broker. AI tidak bisa mengubahnya (Program Files).
+
+Mengatur folder project (12-12-2026):
+    ... pasang_broker.ps1 -TambahFolderProject "D:\Project\AplikasiA","D:\Project\AplikasiB"
+    ... pasang_broker.ps1 -HapusFolderProject "D:\Project\AplikasiA"
+    tambah -HanyaFolder untuk mengubah daftar saja tanpa menyalin ulang Python/kode (beberapa detik).
+    Sesudahnya: nyalakan ulang broker + /mcp Reconnect di harness.
  4. Memeriksa: Python terpasang hanya memuat folder di Program Files (sys.path), paket broker bisa diimpor,
     dan grup Users tidak punya hak tulis.
  5. Membuat shortcut Start Menu (semua pengguna) "Broker VB6 (MCP)" yang selalu minta Admin:
     python.exe -I -B app\jalankan_broker.py  (-I: abaikan variabel lingkungan & folder pengguna; -B: tanpa .pyc)
 #>
-param([string]$Repo = $PSScriptRoot)
+param([string]$Repo = $PSScriptRoot, [string[]]$TambahFolderProject = @(), [string[]]$HapusFolderProject = @(),
+      [switch]$HanyaFolder)
 
 $ErrorActionPreference = 'Stop'
 $tujuan  = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'vb6-mcp-bundle'
@@ -48,12 +57,46 @@ Write-Host "Tujuan      : $tujuan"
 # nilai config lama dipertahankan
 $exeVb6 = 'C:\Program Files (x86)\Microsoft Visual Studio\VB98\VB6.EXE'
 $dbTarget = 'belum'
+$folderProject = New-Object System.Collections.ArrayList
 if (Test-Path $config) {
     $lama = Get-Content $config -Raw | ConvertFrom-Json
     if ($lama.vb6.exe_path) { $exeVb6 = $lama.vb6.exe_path }
     if ($lama.safety_guardrails.db_target_declared) { $dbTarget = $lama.safety_guardrails.db_target_declared }
+    foreach ($f in @($lama.folder_project)) { if ($f) { [void]$folderProject.Add([string]$f) } }
 }
 if (-not (Test-Path $exeVb6)) { throw "VB6.EXE tidak ditemukan: $exeVb6" }
+foreach ($f in $TambahFolderProject) {
+    if (-not (Test-Path $f -PathType Container)) { throw "Folder project tidak ada: $f" }
+    $penuh = (Resolve-Path $f).Path.TrimEnd('')
+    if ($penuh.Length -le 3) { throw "Akar drive tidak boleh dijadikan folder project: $f" }
+    if (-not ($folderProject | Where-Object { $_ -ieq $penuh })) { [void]$folderProject.Add($penuh) }
+}
+foreach ($f in $HapusFolderProject) {
+    $hapus = @($folderProject | Where-Object { $_ -ieq $f.TrimEnd('') })
+    foreach ($h in $hapus) { $folderProject.Remove($h) }
+}
+if ($HanyaFolder -and -not (Test-Path $config)) { throw "Broker belum terpasang; jalankan tanpa -HanyaFolder dulu." }
+
+function Tulis-Config {
+    Tulis-Langkah "3. Config broker"
+    $isiConfig = [ordered]@{
+        vb6 = [ordered]@{ exe_path = $exeVb6 }
+        folder_repo = (Resolve-Path $Repo).Path
+        folder_project = @($folderProject)
+        safety_guardrails = [ordered]@{ db_target_declared = $dbTarget }
+    }
+    [IO.File]::WriteAllText($config, (ConvertTo-Json -InputObject $isiConfig -Depth 4), (New-Object Text.UTF8Encoding $false))
+    Write-Host "VB6.EXE            : $exeVb6"
+    Write-Host "db_target_declared : $dbTarget   (ubah hanya dengan menyunting $config sebagai Admin)"
+    if ($folderProject.Count) { $folderProject | ForEach-Object { Write-Host "folder project     : $_" } }
+    else { Write-Host "folder project     : (belum ada; tambahkan dengan -TambahFolderProject)" -ForegroundColor Yellow }
+}
+
+if ($HanyaFolder) {
+    Tulis-Config
+    Write-Host "`nSelesai (hanya daftar folder). Nyalakan broker dari Start Menu, lalu /mcp Reconnect di harness." -ForegroundColor Green
+    return
+}
 
 # ---- 1. Python + paket
 Tulis-Langkah "1. Menyalin Python + paket (+-200 MB, bisa 1 menit)"
@@ -68,15 +111,7 @@ Salin-Folder (Join-Path $Repo 'src') (Join-Path $app 'src')
 Copy-Item (Join-Path $Repo 'jalankan_broker.py') $app
 
 # ---- 3. config milik broker (dibuat sebelum manifest dibaca broker; config di luar folder app)
-Tulis-Langkah "3. Config broker"
-$isiConfig = [ordered]@{
-    vb6 = [ordered]@{ exe_path = $exeVb6 }
-    folder_repo = (Resolve-Path $Repo).Path
-    safety_guardrails = [ordered]@{ db_target_declared = $dbTarget }
-}
-[IO.File]::WriteAllText($config, ($isiConfig | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
-Write-Host "VB6.EXE            : $exeVb6"
-Write-Host "db_target_declared : $dbTarget   (ubah hanya dengan menyunting $config sebagai Admin)"
+Tulis-Config
 
 $skrip = "import sys; sys.path.insert(0, r'$app\src'); from vb6_mcp.core import manifest; print(manifest.buat(r'$app'))"
 $jumlah = & $pyExe -I -B -c $skrip
