@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 50). Ringkasnya: aturan kompatibilitas & performa setara lintas AI/model/harness sudah tercatat; fokus sekarang penuh pada `frmKonfigurasiPaket.frm` (*SystemAdministration* — keputusan `'MCP-YATIM` & kelanjutan Kotak Obat).
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 51). Ringkasnya: auto-Stop IDE saat `run`/`break` sebelum reload + Standar Kerja VB6 `v1.4` selesai; tinggal 1x update broker oleh pengguna lalu lanjut uji **F5** & kelanjutan Kotak Obat `frmKonfigurasiPaket.frm` (*SystemAdministration*).
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -21,6 +21,23 @@
 4. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 5. Verifikasi cepat seluruh rangkaian non-Admin: `.venv\Scripts\python.exe tes\skrip\uji_semua.py` (tambah `--terpasang` bila broker sedang menyala), dan daftar skrip satuan/nyata ada di `CLAUDE.md`. Spike ada di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 6. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 14-12-2026 (lanjutan 51): auto-Stop IDE saat run/break sebelum reload & Standar Kerja VB6 v1.4
+
+- **Oleh:** Antigravity
+- **Kata pengguna:** *"nantinya klo status proyek sedang jalan kamu langusng stop sendiri aja"* lalu *"ya terapkan a dulu kemudna b"* (setelah koreksi sebelumnya terkait tidak compile di setiap edit kecil & wajib diskusi dulu saat ada 2 kolom harga).
+- **Dikerjakan:**
+  - `src/vb6_mcp/core/interaksi.py`: menambah `MENU_IDE_SAAT_JALAN = {("run", "end"), ("run", "break")}` dan memperbarui `jalankan_menu` agar `Run > End` / `Run > Break` diizinkan saat IDE `run`/`break` (menu lain tetap wajib `design`).
+  - `src/vb6_mcp/tools/muat_ulang.py`: menambah `_hentikan_run` (`TUNGGU_STOP = 3.0`) agar `muat_ulang()` otomatis menghentikan program lewat `Run > End` jika IDE sedang `run`/`break`, menunggu status kembali `design`, lalu langsung melanjutkan reload (`laporan["dihentikan_otomatis"]`).
+  - `tes/skrip/uji_keyboard_pesan.py` (`A18`/`A18b`) & `tes/skrip/uji_navigasi.py` (`A14`): menambah unit test regresi untuk `MENU_IDE_SAAT_JALAN` dan alur auto-Stop pada `muat_ulang`.
+  - `docs/STANDAR_KERJA_VB6.md` (`v1.3` → `v1.4`), `CLAUDE.md`, `docs/BUKTI_UJI_DAN_CAKUPAN.md`, & `docs/RIWAYAT_PERKEMBANGAN.md`: mencatat aturan konfirmasi ambiguitas aturan bisnis/kolom, tidak `vb6_make` di setiap edit kecil, serta auto-Stop `Run > End` sebelum reload.
+- **Uji:**
+  - `.venv\Scripts\python.exe tes\skrip\uji_semua.py`: 13/15 skrip langsung LULUS (`uji_navigasi.py` 14/14 termasuk `A14`); `uji_keyboard_pesan.py` 19/19 LULUS saat dijalankan ulang (termasuk `A18`/`A18b`; A17 sempat sensitif input pengguna saat run paralel); `uji_log_tool.py` 9/10 (`A7` mendeteksi `kode_terbaru=False` karena broker Program Files memang belum dipasang ulang sesudah `core/interaksi.py` diubah).
+- **Langkah berikutnya:**
+  1. Pengguna memperbarui broker terpasang 1x (`pasang_broker.ps1` Admin + restart Broker VB6 (MCP) dari Start Menu) karena `core/interaksi.py` berubah.
+  2. Lanjut uji **F5** form `frmKonfigurasiPaket.frm` (kotak Obat: `Jumlah` editable, `Harga Barang` & `Harga Satuan` bersebelahan, anti-duplikat, peringatan visual baris merah), lalu putuskan simpan/load Obat DB dan final `vb6_make`.
 
 ---
 

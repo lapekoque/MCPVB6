@@ -112,6 +112,35 @@ def bagian_a():
     cek("A16 jendela pengguna diingat; direbut VB6 saat pengguna diam -> dikembalikan; pilihan pengguna dihormati",
         a and b and c, (a, b, c))
 
+    # A18: menu Run > End & Run > Break diizinkan saat run/break, ditolak saat design; menu lain tetap wajib design
+    cek("A18 MENU_IDE_SAAT_JALAN berisi Run > End dan Run > Break",
+        interaksi.MENU_IDE_SAAT_JALAN == {("run", "end"), ("run", "break")}, interaksi.MENU_IDE_SAAT_JALAN)
+    asli_menu = (interaksi.jendela.pastikan_sasaran, interaksi.win32gui.GetClassName,
+                 interaksi.pastikan_bisa_dipakai, interaksi.jendela.pid_jendela, interaksi.status_ide_proses)
+    st = {"status": "run"}
+    try:
+        interaksi.jendela.pastikan_sasaran = lambda h, e: None
+        interaksi.win32gui.GetClassName = lambda h: interaksi.jendela.KELAS_IDE_VB6
+        interaksi.pastikan_bisa_dipakai = lambda h: None
+        interaksi.jendela.pid_jendela = lambda h: 123
+        interaksi.status_ide_proses = lambda pid: st["status"]
+        tolak_open_saat_run = False
+        try:
+            interaksi.jalankan_menu(1, "VB6.EXE", ["File", "Open Project"])
+        except interaksi.AksiDitolak as g:
+            tolak_open_saat_run = "hanya dijalankan saat IDE design" in str(g)
+        st["status"] = "design"
+        tolak_end_saat_design = False
+        try:
+            interaksi.jalankan_menu(1, "VB6.EXE", ["Run", "End"])
+        except interaksi.AksiDitolak as g:
+            tolak_end_saat_design = "hanya dijalankan saat IDE run/break" in str(g)
+        cek("A18b pembatasan status menu design vs run/break",
+            tolak_open_saat_run and tolak_end_saat_design, (tolak_open_saat_run, tolak_end_saat_design))
+    finally:
+        (interaksi.jendela.pastikan_sasaran, interaksi.win32gui.GetClassName,
+         interaksi.pastikan_bisa_dipakai, interaksi.jendela.pid_jendela, interaksi.status_ide_proses) = asli_menu
+
 
 def bagian_b():
     pengguna = win32gui.GetForegroundWindow()

@@ -3,8 +3,9 @@
 > **Prinsip utama (keputusan pengguna 14-12-2026):**
 > 1. **Wajib tawarkan dulu, dilarang langsung eksekusi:** saat mengaudit atau merapikan form/kode VB6, AI **wajib** melaporkan temuan terkelompok lengkap dengan pilihan tindakan bertingkat terlebih dahulu, dan **baru boleh menyunting file setelah pengguna menyetujui** butir yang dipilih.
 > 2. **Pahami cara kerja & arah form dulu, lalu ceritakan resume sebelum pembuktian teknis:** sebelum menawarkan saran edit atau menyunting kode/fitur, AI **wajib** mempelajari bagaimana form bekerja secara menyeluruh, lalu menyampaikannya ke programmer dalam dua tahap: **(a) Resume Gambaran Besar** yang ringkas dan mudah dicerna (tanpa labirin detail teknis) agar tujuan, alur, dan arahnya langsung tertangkap, baru diikuti **(b) Pembuktian Teknis** berdasarkan isi nyata kode (baris, prosedur, kontrol/kolom, view/SP) bila dibutuhkan atau diminta.
-> 3. **Hidup & bertumbuh sesuai pemakaian:** setiap pola masalah, jebakan VB6, atau perbaikan umum yang ditemukan saat mengerjakan project nyata diusulkan oleh AI untuk ditambahkan ke standar ini (ditambahkan ke dokumen hanya setelah disetujui pengguna).
-> 4. **Terpisah dari `STANDAR_AI_TIM`:** dokumen ini khusus standar kerja pemakaian `MCP-VB6` oleh AI/agen mana pun pada project VB6 yang terdaftar.
+> 3. **Wajib konfirmasi ambiguitas aturan bisnis/kolom sebelum mengimplementasikan:** bila menemukan 2 kolom atau aturan yang ambigu (misalnya 2 kolom harga berbeda seperti `HargaBarang` vs `HargaSatuan`, batas validasi, atau aturan diskon), AI **wajib** bertanya dan berdiskusi dulu untuk konfirmasi programmer, tidak mengasumsikan sendiri lalu langsung menulis logika hitung.
+> 4. **Hidup & bertumbuh sesuai pemakaian:** setiap pola masalah, jebakan VB6, atau perbaikan umum yang ditemukan saat mengerjakan project nyata diusulkan oleh AI untuk ditambahkan ke standar ini (ditambahkan ke dokumen hanya setelah disetujui pengguna).
+> 5. **Terpisah dari `STANDAR_AI_TIM`:** dokumen ini khusus standar kerja pemakaian `MCP-VB6` oleh AI/agen mana pun pada project VB6 yang terdaftar.
 
 ---
 
@@ -13,13 +14,13 @@
 1. **Akses lewat `vb6-mcp` langsung:** gunakan `vb6_read_file`, `vb6_procedures`, `vb6_check_encoding`, `vb6_open_designer`, dan `capture_window` pada folder project VB6 yang terdaftar. Hindari membaca/mengubah file VB6 dengan tool file biasa atau terminal agar encoding `cp1252 + CRLF`, kunci `.mcp_vb6.lock`, backup `.backup_mcp`, dan izin akses tetap terjaga.
 2. **Pahami cara kerja & arah form, lalu ceritakan resume dulu sebelum bukti teknis:** sebelum menyarankan perbaikan atau menghapus apa pun, telusuri alur lengkap form dari event UI sampai database, lalu sampaikan ke programmer dimulai dari **Resume Gambaran Besar** (ringkas, tanpa jargon/nomor baris), baru diikuti **Bukti Teknis 5 Pilar** seperlunya untuk didiskusikan dan dikonfirmasi arahnya.
 3. **Audit menggunakan 5 kelompok checklist** di bawah ini secara menyeluruh (header desain + seluruh kode prosedur).
-4. **Laporkan & tawarkan dulu (tanpa menyunting file):** sajikan temuan per kelompok beserta opsi eksekusi bertingkat (misalnya: *Paket A — rapikan aman*, *Paket B — hapus kontrol yatim*, *Paket C — perbaikan bug ringan*). Tunggu jawaban pengguna.
+4. **Laporkan & tawarkan dulu (tanpa menyunting file):** sajikan temuan per kelompok beserta opsi eksekusi bertingkat (misalnya: *Paket A — rapikan aman*, *Paket B — hapus kontrol yatim*, *Paket C — perbaikan bug ringan*). Bila ada ambiguitas aturan bisnis atau pemetaan kolom (misalnya 2 kolom harga), tanyakan dan diskusikan lebih dulu sebelum mengasumsikan perhitungannya. Tunggu jawaban pengguna.
 5. **Eksekusi butir yang disetujui:** terapkan perubahan lewat `vb6_edit_file` (atau multi-langkah `reload_ide=false` lalu `vb6_reload_project` sekali di akhir).
 6. **Verifikasi wajib setelah eksekusi:**
    - `vb6_check_encoding` → status harus `baik` (`CRLF`, `masalah: []`).
-   - `vb6_reload_project` → bila IDE memunculkan dialog *"Save changes to the following files?"*, MCP/AI **tidak pernah** menjawab Yes/No (otomatis Cancel & lapor ke pengguna).
+   - `vb6_reload_project` → bila IDE sedang `run`/`break`, dihentikan otomatis via `Run > End` sebelum reload; bila IDE memunculkan dialog *"Save changes to the following files?"*, MCP/AI **tidak pernah** menjawab Yes/No (otomatis Cancel & lapor ke pengguna).
    - Jika desain form berubah: buka Designer (`vb6_open_designer`) + ambil tangkapan layar (`capture_window`) dan periksa visualnya secara langsung.
-   - `vb6_make` + `vb6_make_status` → status harus `berhasil` dengan `galat: []`.
+   - `vb6_make` + `vb6_make_status` → status harus `berhasil` dengan `galat: []`. **Jangan menjalankan `vb6_make` di setiap edit kecil** (pada project besar compile memakan waktu ±1 menit); cukup jalankan `vb6_check_encoding` + `vb6_reload_project` pada iterasi kecil, lalu compile sekali di akhir milestone atau saat diminta pengguna.
 
 ---
 
@@ -98,3 +99,4 @@ Saat menemukan pola masalah baru di project VB6 (contoh: pola koneksi/recordset 
 | v1.1 | 14-12-2026 | Menambahkan langkah wajib memahami cara kerja & arah form (kerangka 5 pilar: tujuan/mode, struktur UI/grid, logika inti, interaksi DB, serta arah/ketidakselarasan), lalu menceritakan & membuktikannya ke programmer lewat diskusi sebelum menawarkan atau mengeksekusi perubahan. |
 | v1.2 | 14-12-2026 | Memecah penyampaian Langkah 2 menjadi **Lapis A (Resume Gambaran Besar dulu, bebas labirin detail teknis)** baru diikuti **Lapis B (Pembuktian Teknis 5 Pilar)**. |
 | v1.3 | 14-12-2026 | Menambahkan aturan gaya coding di Kelompok 5: ikuti gaya VB6 eksisting (hindari `Array(...)`/`Variant`/`Object` bila codebase memakai blok `With` atau parameter tipe kontrol eksplisit seperti `MSFlexGrid`). |
+| v1.4 | 14-12-2026 | Menambahkan kewajiban konfirmasi/diskusi sebelum mengasumsikan ambiguitas aturan bisnis/kolom (seperti 2 kolom harga), efisiensi verifikasi (tidak compile `vb6_make` di setiap edit kecil; cukup akhir milestone/saat diminta), dan catatan auto-Stop `Run > End` pada `vb6_reload_project`. |

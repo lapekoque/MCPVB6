@@ -594,16 +594,21 @@ def jalankan_menu(hwnd_ide, exe_vb6, jalur):
     """Cadangan keyboard-pesan: jalankan perintah menu IDE (mis. ["File", "Open Project"]) lewat UI Automation
     langsung pada sub-item (menu tidak dibuka), lalu kembalikan jendela pengguna ke depan.
 
-    Hanya untuk IDE dalam keadaan design dan menu yang ada di DAFTAR_MENU_IDE (tidak ada Save/Make di sini)."""
+    Umumnya hanya saat IDE `design`; khusus `Run > End` dan `Run > Break` diizinkan saat `run`/`break`."""
     jalur = [str(j) for j in jalur]
-    if tuple(j.lower() for j in jalur) not in DAFTAR_MENU_IDE:
+    kunci = tuple(j.lower() for j in jalur)
+    if kunci not in DAFTAR_MENU_IDE:
         raise AksiDitolak(f"Menu {' > '.join(jalur)} tidak diizinkan. Yang boleh: "
                           + "; ".join(" > ".join(m) for m in sorted(DAFTAR_MENU_IDE)))
     jendela.pastikan_sasaran(hwnd_ide, exe_vb6)
     if win32gui.GetClassName(hwnd_ide) != jendela.KELAS_IDE_VB6:
         raise AksiDitolak("Sasaran menu harus jendela utama IDE VB6.")
     pastikan_bisa_dipakai(hwnd_ide)
-    if status_ide_proses(jendela.pid_jendela(hwnd_ide)) != "design":
+    status = status_ide_proses(jendela.pid_jendela(hwnd_ide))
+    if kunci in MENU_IDE_SAAT_JALAN:
+        if status not in ("run", "break"):
+            raise AksiDitolak(f"Menu {' > '.join(jalur)} hanya dijalankan saat IDE run/break (kini {status}).")
+    elif status != "design":
         raise AksiDitolak("Menu IDE hanya dijalankan saat IDE design.")
 
     from pywinauto import Application
@@ -664,3 +669,5 @@ DAFTAR_MENU_IDE = {
     ("run", "end"),
     ("run", "break"),
 }
+
+MENU_IDE_SAAT_JALAN = {("run", "end"), ("run", "break")}

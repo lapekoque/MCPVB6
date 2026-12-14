@@ -4,7 +4,8 @@ Spike P2-0: IDE tidak memuat ulang file yang diubah dari luar (F5 = properti bar
 Cara yang terbukti: buka ulang project (Ctrl+O -> isi path .vbp -> Open), hanya saat IDE `design`.
 
 Pagar:
-- IDE run/break/diminimize, atau sedang ada dialog -> tidak dimuat ulang, dilaporkan.
+- IDE `run`/`break`: dihentikan otomatis lewat `Run > End` sebelum muat ulang.
+- IDE diminimize, atau sedang ada dialog -> tidak dimuat ulang, dilaporkan.
 - Dialog "Save changes ...?" (IDE punya perubahan belum disimpan) -> MCP menekan Cancel, lapor.
   MCP TIDAK PERNAH menjawab Yes/No sendiri: Yes menimpa tulisan MCP dengan versi lama di memori
   IDE, No membuang ketikan programmer.
@@ -24,6 +25,7 @@ from vb6_mcp.tools import aturan, inspeksi, navigasi
 
 POLA_NAMA = re.compile(r'^Name="([^"]*)"', re.MULTILINE)
 COBA_KEYS = 4             # C7: keys ditolak saat pengguna aktif; dicoba ulang tiap 1 dtk
+TUNGGU_STOP = 3.0
 TUNGGU_DIALOG = 4.0
 TUNGGU_SELESAI = 6.0      # total terburuk ±14 dtk (C8 ≤15 dtk)
 BATAS_MULAI_BUKA_KEMBALI = 6.0  # membuka kembali satu jendela ±5,5 dtk: hanya dimulai sebelum detik ke-6 (uji: 2 jendela = 14,4 dtk, terlalu mepet)
@@ -180,6 +182,24 @@ def _buka_kembali(laporan, ide, nama_project, jendela_tadi, mulai):
         laporan["catatan"] = "Jendela yang belum dibuka kembali: buka dengan vb6_open_designer."
 
 
+def _hentikan_run(ide, nama_project):
+    """Hentikan program VB6 yang sedang run/break lewat Run > End lalu tunggu IDE kembali ke `design`."""
+    jawaban = inspeksi.menu_ide(ide["hwnd"], ["Run", "End"])
+    if not jawaban["ok"]:
+        return False, None, jawaban.get("galat", "gagal Run > End")
+    batas = time.monotonic() + TUNGGU_STOP
+    terakhir = ide
+    while time.monotonic() < batas:
+        time.sleep(0.2)
+        daftar = ide_project(nama_project)
+        if not daftar:
+            return False, terakhir, "IDE tidak ditemukan setelah Run > End."
+        terakhir = daftar[0]
+        if terakhir.get("status") == "design":
+            return True, terakhir, None
+    return False, terakhir, "IDE belum kembali ke design setelah Run > End."
+
+
 def muat_ulang(jalur_vbp, nama_project):
     """Buka ulang satu project di IDE yang sedang memuatnya. Mengembalikan dict laporan (tidak raise)."""
     mulai = time.monotonic()
@@ -200,7 +220,19 @@ def muat_ulang(jalur_vbp, nama_project):
         if ide.get("diminimize"):
             laporan["alasan"] = "IDE sedang diminimize; minta pengguna memulihkannya, lalu panggil vb6_reload_project."
             return laporan
-        if ide["status"] != "design":
+        if ide["status"] in ("run", "break"):
+            status_awal = ide["status"]
+            berhasil, ide_kini, alasan = _hentikan_run(ide, nama_project)
+            if not berhasil:
+                if ide_kini:
+                    laporan["ide"] = {"hwnd": ide_kini["hwnd"], "pid": ide_kini["pid"], "status": ide_kini["status"]}
+                laporan["alasan"] = (f"IDE sedang {status_awal} dan gagal dihentikan otomatis ({alasan}). "
+                                     "Hentikan program dulu, lalu panggil vb6_reload_project.")
+                return laporan
+            laporan["dihentikan_otomatis"] = status_awal
+            ide = ide_kini
+            laporan["ide"] = {"hwnd": ide["hwnd"], "pid": ide["pid"], "status": ide["status"]}
+        elif ide["status"] != "design":
             laporan["alasan"] = (f"IDE sedang {ide['status']}. Hentikan program dulu (IDE design), lalu panggil "
                                  "vb6_reload_project. Sampai itu, IDE masih memakai kode LAMA.")
             return laporan

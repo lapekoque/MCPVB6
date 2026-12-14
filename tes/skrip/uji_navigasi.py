@@ -74,6 +74,33 @@ def bagian_a():
         inspeksi.vb6_windows = asli
     cek("A13 vb6_windows tanpa include_hidden saat multi-IDE", dipanggil == [False, False], dipanggil)
 
+    # A14: auto-Stop IDE saat run/break sebelum muat_ulang
+    asli_ide = muat_ulang.ide_project
+    asli_menu = inspeksi.menu_ide
+    panggilan_menu = []
+    hasil_menu = {"ok": True, "hasil": {"cara": "menu"}}
+
+    def menu_palsu(hwnd, jalur):
+        panggilan_menu.append((hwnd, jalur))
+        return dict(hasil_menu)
+
+    muat_ulang.ide_project = lambda nama: [{"hwnd": 10, "pid": 20, "status": "design"}]
+    inspeksi.menu_ide = menu_palsu
+    try:
+        ok_stop, ide_kini, galat_stop = muat_ulang._hentikan_run({"hwnd": 10, "pid": 20, "status": "run"}, "X")
+        hasil_menu = {"ok": False, "galat": "simulasi gagal"}
+        muat_ulang.ide_project = lambda nama: [{"hwnd": 10, "pid": 20, "status": "run"}]
+        lap_gagal = muat_ulang.muat_ulang("X.vbp", "X")
+    finally:
+        muat_ulang.ide_project = asli_ide
+        inspeksi.menu_ide = asli_menu
+    cek("A14 auto-Stop IDE run/break via Run > End",
+        ok_stop and galat_stop is None and ide_kini.get("status") == "design"
+        and panggilan_menu == [(10, ["Run", "End"]), (10, ["Run", "End"])]
+        and lap_gagal.get("dimuat_ulang") is False
+        and "gagal dihentikan otomatis" in lap_gagal.get("alasan", ""),
+        (ok_stop, galat_stop, panggilan_menu, lap_gagal))
+
 
 def bagian_b():
     from vb6_mcp.tools import berkas as b
