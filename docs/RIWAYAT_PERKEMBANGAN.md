@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 47). Ringkasnya: standar kerja `docs/STANDAR_KERJA_VB6.md` v1.2 selesai (Resume Gambaran Besar dulu sebelum bukti teknis 5 pilar); berikutnya konfirmasi arah `frmKonfigurasiPaket` (perapihan kode/yatim dan/atau kelanjutan Kotak Obat) & undang collaborator tim RS di GitHub.
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 48). Ringkasnya: `docs/STANDAR_KERJA_VB6.md` v1.3 selesai & `frmKonfigurasiPaket.frm` sudah disesuaikan ke gaya VB6 eksisting (tanpa `Array(...)`/`Variant`); berikutnya `vb6_reload_project` + `vb6_make` setelah broker menyala, lalu konfirmasi final item `'MCP-YATIM` & kelanjutan Kotak Obat.
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -21,6 +21,23 @@
 4. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 5. Verifikasi cepat seluruh rangkaian non-Admin: `.venv\Scripts\python.exe tes\skrip\uji_semua.py` (tambah `--terpasang` bila broker sedang menyala), dan daftar skrip satuan/nyata ada di `CLAUDE.md`. Spike ada di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 6. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 14-12-2026 (lanjutan 48): standar kerja VB6 v1.3 & perapihan gaya coding `frmKonfigurasiPaket`
+
+- **Oleh:** Antigravity
+- **Kata pengguna:** *"gaya coding ikuti yg sudah ada , saya ngecek kamu pake arry padahal di sini jarang sekali pake itu"* lalu *"ya terapkan"*.
+- **Dikerjakan:**
+  - `docs/STANDAR_KERJA_VB6.md` (`v1.2` → `v1.3`): menambah aturan di Kelompok 5 untuk mengikuti gaya coding VB6 eksisting (menghindari `Array(...)`/`Variant`/`Object` bila codebase memakai blok `With` atau parameter tipe kontrol eksplisit).
+  - `frmKonfigurasiPaket.frm` (*SystemAdministration*, di luar repo ini): mengganti `For Each g In Array(fgKonfigurasi, fgObat)` & `Variant`/`Object` pada `Konfig`, `hitungtotalnormal`, dan `setselisih` menjadi helper berparameter tipe eksplisit (`ByVal grd As MSFlexGrid`), serta mengomentari item yatim (`'MCP-YATIM`) sesuai permintaan pengguna agar terlihat sebelum diputuskan dihapus.
+  - `CLAUDE.md`: memperbarui STATUS TERAKHIR (`lanjutan 48`) dan Keputusan pengguna (`14-12`).
+- **Uji:**
+  - `vb6_check_encoding` pada `frmKonfigurasiPaket.frm`: `status: baik` (CRLF, 0 masalah); `vb6_reload_project` & `vb6_make` menunggu broker Admin dinyalakan pengguna.
+  - `.venv\Scripts\python.exe tes\skrip\uji_semua.py`: 15/15 skrip LULUS.
+- **Langkah berikutnya:**
+  1. Setelah broker Admin dinyalakan pengguna: `vb6_reload_project` + `vb6_make` pada *SystemAdministration*.
+  2. Konfirmasi final item `'MCP-YATIM` dan kelanjutan Kotak Obat `frmKonfigurasiPaket`, serta undang collaborator tim RS di GitHub.
 
 ---
 

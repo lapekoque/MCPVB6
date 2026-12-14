@@ -77,6 +77,7 @@ Periksa di file `.frm` dan tangkapan layar Form Designer:
 - **Bug parsing / validasi input yang jelas keliru:** misalnya pemeriksaan `KeyAscii` yang salah menggabungkan string (`Asc("0") & Chr(13)`), atau konversi `CCur`/`Val`/`CLng` tanpa cek kosong/`IsNumeric`.
 - **Urutan cek batas grid/row:** memastikan pemeriksaan baris header (`row <= 0`) dicek sebelum mengakses indeks array/matrix `TextMatrix`.
 - **Indentasi & kerapihan blok:** merapikan indentasi `If`/`With`/`For` yang tidak rata agar struktur kode mudah dibaca.
+- **Ikuti gaya coding VB6 eksisting:** sesuaikan dengan pola codebase setempat (hindari `Array(...)`, `Variant`, atau `Object` bila codebase memakai blok `With` langsung atau `Private Sub` berparameter tipe kontrol eksplisit seperti `ByVal grd As MSFlexGrid`).
 - **Aturan penamaan kontrol lama:** dilarang mengganti nama kontrol eksisting (termasuk salah ketik bawaan pada nama kontrol) hanya demi kosmetik, karena bisa memutus ikatan event atau referensi di luar form; tawarkan hanya bila pengguna memang memintanya.
 
 ---
@@ -96,3 +97,4 @@ Saat menemukan pola masalah baru di project VB6 (contoh: pola koneksi/recordset 
 | v1.0 | 14-12-2026 | Versi awal: prinsip wajib tawarkan dulu, alur 5 langkah, dan 5 kelompok checklist (tampilan/Z-order/`.frx`, kontrol/event yatim, variabel yatim & celah tanpa `Option Explicit`, blok kode mati + query validasi terkomentari, kerapihan kode & bug ringan) dari praktik nyata di project *SystemAdministration*. |
 | v1.1 | 14-12-2026 | Menambahkan langkah wajib memahami cara kerja & arah form (kerangka 5 pilar: tujuan/mode, struktur UI/grid, logika inti, interaksi DB, serta arah/ketidakselarasan), lalu menceritakan & membuktikannya ke programmer lewat diskusi sebelum menawarkan atau mengeksekusi perubahan. |
 | v1.2 | 14-12-2026 | Memecah penyampaian Langkah 2 menjadi **Lapis A (Resume Gambaran Besar dulu, bebas labirin detail teknis)** baru diikuti **Lapis B (Pembuktian Teknis 5 Pilar)**. |
+| v1.3 | 14-12-2026 | Menambahkan aturan gaya coding di Kelompok 5: ikuti gaya VB6 eksisting (hindari `Array(...)`/`Variant`/`Object` bila codebase memakai blok `With` atau parameter tipe kontrol eksplisit seperti `MSFlexGrid`). |
