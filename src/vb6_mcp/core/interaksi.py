@@ -158,11 +158,58 @@ def pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna=False, teks=None, nam
     return True
 
 
-def pastikan_bisa_dipakai(hwnd):
+def _cari_pemilik_ide(hwnd_ide):
+    """Temukan jendela IDEOwner milik IDE VB6 ini (lewat GW_OWNER atau PID yang sama)."""
+    owner = win32gui.GetWindow(hwnd_ide, win32con.GW_OWNER)
+    if owner and win32gui.IsWindow(owner) and win32gui.GetClassName(owner) == "IDEOwner":
+        return owner
+    pid = jendela.pid_jendela(hwnd_ide)
+    ditemukan = []
+
+    def periksa(h, _):
+        if win32gui.IsWindowVisible(h) and win32gui.GetClassName(h) == "IDEOwner":
+            if jendela.pid_jendela(h) == pid:
+                ditemukan.append(h)
+        return True
+
+    win32gui.EnumWindows(periksa, None)
+    return ditemukan[0] if ditemukan else None
+
+
+def pulihkan_ide_jika_diminimize(hwnd, exe_vb6):
+    """Pulihkan otomatis IDE VB6 yang diminimize lalu kembalikan fokus ke jendela pengguna."""
+    if win32gui.IsWindowVisible(hwnd):
+        return True
+    puncak = akar(hwnd)
+    if win32gui.GetClassName(puncak) != jendela.KELAS_IDE_VB6:
+        return False
+    sebelumnya = jendela_pengguna(exe_vb6)
+    owner = _cari_pemilik_ide(puncak)
+    win32gui.ShowWindow(owner or puncak, win32con.SW_RESTORE)
+    batas = time.monotonic() + 1.5
+    dicoba_puncak = owner is None
+    while time.monotonic() < batas:
+        if win32gui.IsWindowVisible(hwnd):
+            break
+        if not dicoba_puncak and time.monotonic() >= batas - 1.1:
+            win32gui.ShowWindow(puncak, win32con.SW_RESTORE)
+            dicoba_puncak = True
+        time.sleep(0.05)
+    if sebelumnya and not jendela.jendela_milik_vb6(sebelumnya, exe_vb6):
+        time.sleep(0.05)
+        _kembalikan_depan(sebelumnya)
+        jaga_fokus(sebelumnya, exe_vb6)
+    return bool(win32gui.IsWindowVisible(hwnd))
+
+
+def pastikan_bisa_dipakai(hwnd, exe_vb6=None):
     if not win32gui.IsWindowVisible(hwnd):
-        if win32gui.GetClassName(akar(hwnd)) in (jendela.KELAS_IDE_VB6, "IDEOwner"):
+        if exe_vb6 and pulihkan_ide_jika_diminimize(hwnd, exe_vb6):
+            pass
+        elif win32gui.GetClassName(akar(hwnd)) in (jendela.KELAS_IDE_VB6, "IDEOwner"):
             raise AksiDitolak(jendela.PESAN_IDE_DIMINIMIZE)
-        raise AksiDitolak(f"HWND {hwnd} tidak terlihat.")
+        else:
+            raise AksiDitolak(f"HWND {hwnd} tidak terlihat.")
     if not win32gui.IsWindowEnabled(hwnd):
         raise AksiDitolak(f"HWND {hwnd} tidak aktif (disabled).")
 
@@ -205,7 +252,7 @@ def klik(hwnd, exe_vb6, keamanan, x=None, y=None, fisik=False, izin_pengguna=Fal
     Semua lewat PostMessage, sehingga broker tidak ikut tertahan bila klik membuka MsgBox.
     """
     jendela.pastikan_sasaran(hwnd, exe_vb6)
-    pastikan_bisa_dipakai(hwnd)
+    pastikan_bisa_dipakai(hwnd, exe_vb6)
     pastikan_bukan_aksi_data(hwnd, keamanan, izin_pengguna)
 
     kiri, atas, kanan, bawah = win32gui.GetWindowRect(hwnd)
@@ -246,7 +293,7 @@ def klik(hwnd, exe_vb6, keamanan, x=None, y=None, fisik=False, izin_pengguna=Fal
 def isi_teks(hwnd, exe_vb6, teks):
     """Mengganti isi TextBox/Edit/ComboBox lewat WM_SETTEXT, lalu membaca ulang untuk bukti."""
     jendela.pastikan_sasaran(hwnd, exe_vb6)
-    pastikan_bisa_dipakai(hwnd)
+    pastikan_bisa_dipakai(hwnd, exe_vb6)
     kelas = win32gui.GetClassName(hwnd)
     if not POLA_KELAS_TEKS.search(kelas):
         raise AksiDitolak(f"Kelas '{kelas}' bukan kontrol teks (Edit/TextBox/ComboBox).")
@@ -400,7 +447,7 @@ def kirim_tombol(hwnd, exe_vb6, keamanan, tombol, izin_pengguna=False, cara="pes
     if cara not in ("pesan", "fisik"):
         raise AksiDitolak("cara harus 'pesan' atau 'fisik'.")
     jendela.pastikan_sasaran(hwnd, exe_vb6)
-    pastikan_bisa_dipakai(hwnd)
+    pastikan_bisa_dipakai(hwnd, exe_vb6)
     tombol = str(tombol)
     if not tombol or len(tombol) > PANJANG_TOMBOL_MAKS:
         raise AksiDitolak(f"Tombol kosong atau lebih dari {PANJANG_TOMBOL_MAKS} karakter.")
@@ -603,7 +650,7 @@ def jalankan_menu(hwnd_ide, exe_vb6, jalur):
     jendela.pastikan_sasaran(hwnd_ide, exe_vb6)
     if win32gui.GetClassName(hwnd_ide) != jendela.KELAS_IDE_VB6:
         raise AksiDitolak("Sasaran menu harus jendela utama IDE VB6.")
-    pastikan_bisa_dipakai(hwnd_ide)
+    pastikan_bisa_dipakai(hwnd_ide, exe_vb6)
     status = status_ide_proses(jendela.pid_jendela(hwnd_ide))
     if kunci in MENU_IDE_SAAT_JALAN:
         if status not in ("run", "break"):

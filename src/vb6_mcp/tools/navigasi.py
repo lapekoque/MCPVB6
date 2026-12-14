@@ -156,8 +156,6 @@ def vb6_open_designer(jalur, tampilan="desain"):
         if len(terbuka) > 1:
             raise NavigasiGagal(f"Ada {len(terbuka)} IDE yang memuat file ini; MCP tidak menebak.")
         nama, ide = terbuka[0]
-        if ide.get("diminimize"):
-            raise NavigasiGagal("IDE sedang diminimize; minta pengguna memulihkan jendelanya (C7).")
         if ide["status"] != "design":
             raise NavigasiGagal(f"IDE sedang {ide['status']}; jendela hanya dibuka saat design.")
         if muat_ulang.pakai_aturan({}, ide["pid"], muat_ulang.dialog_milik(ide["pid"])):

@@ -5,7 +5,8 @@ Cara yang terbukti: buka ulang project (Ctrl+O -> isi path .vbp -> Open), hanya 
 
 Pagar:
 - IDE `run`/`break`: dihentikan otomatis lewat `Run > End` sebelum muat ulang.
-- IDE diminimize, atau sedang ada dialog -> tidak dimuat ulang, dilaporkan.
+- IDE diminimize: dipulihkan otomatis dengan penjaga fokus sebelum muat ulang.
+- Sedang ada dialog -> tidak dimuat ulang, dilaporkan.
 - Dialog "Save changes ...?" (IDE punya perubahan belum disimpan) -> MCP menekan Cancel, lapor.
   MCP TIDAK PERNAH menjawab Yes/No sendiri: Yes menimpa tulisan MCP dengan versi lama di memori
   IDE, No membuang ketikan programmer.
@@ -218,8 +219,7 @@ def muat_ulang(jalur_vbp, nama_project):
         ide = ide[0]
         laporan["ide"] = {"hwnd": ide["hwnd"], "pid": ide["pid"], "status": ide["status"]}
         if ide.get("diminimize"):
-            laporan["alasan"] = "IDE sedang diminimize; minta pengguna memulihkannya, lalu panggil vb6_reload_project."
-            return laporan
+            laporan["dipulihkan_otomatis"] = True
         if ide["status"] in ("run", "break"):
             status_awal = ide["status"]
             berhasil, ide_kini, alasan = _hentikan_run(ide, nama_project)

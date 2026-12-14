@@ -130,6 +130,9 @@ def tangkap_jendela(hwnd, exe_vb6, samarkan="isian"):
     jendela.pastikan_sasaran(hwnd, exe_vb6)
     if samarkan not in PILIHAN_SAMARKAN:
         raise TidakBisaDitangkap(f"samarkan harus salah satu dari {PILIHAN_SAMARKAN}")
+    from vb6_mcp.core import interaksi
+
+    interaksi.pulihkan_ide_jika_diminimize(hwnd, exe_vb6)
     alasan = alasan_tidak_tergambar(hwnd)
     if alasan:
         raise TidakBisaDitangkap(alasan)

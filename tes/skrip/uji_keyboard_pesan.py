@@ -121,7 +121,7 @@ def bagian_a():
     try:
         interaksi.jendela.pastikan_sasaran = lambda h, e: None
         interaksi.win32gui.GetClassName = lambda h: interaksi.jendela.KELAS_IDE_VB6
-        interaksi.pastikan_bisa_dipakai = lambda h: None
+        interaksi.pastikan_bisa_dipakai = lambda h, e=None: None
         interaksi.jendela.pid_jendela = lambda h: 123
         interaksi.status_ide_proses = lambda pid: st["status"]
         tolak_open_saat_run = False
@@ -140,6 +140,38 @@ def bagian_a():
     finally:
         (interaksi.jendela.pastikan_sasaran, interaksi.win32gui.GetClassName,
          interaksi.pastikan_bisa_dipakai, interaksi.jendela.pid_jendela, interaksi.status_ide_proses) = asli_menu
+
+    # A19: pulihkan_ide_jika_diminimize memulihkan IDEOwner & mengembalikan fokus ke jendela pengguna
+    asli_pulih = (interaksi.win32gui.IsWindowVisible, interaksi.win32gui.IsWindowEnabled,
+                  interaksi.win32gui.GetClassName, interaksi.win32gui.ShowWindow,
+                  interaksi.akar, interaksi._cari_pemilik_ide, interaksi.jendela_pengguna,
+                  interaksi.jendela.jendela_milik_vb6, interaksi._kembalikan_depan, interaksi.jaga_fokus)
+    st_p = {"vis": False, "show": [], "kembali": [], "jaga": []}
+    try:
+        interaksi.win32gui.IsWindowVisible = lambda h: st_p["vis"]
+        interaksi.win32gui.IsWindowEnabled = lambda h: True
+        interaksi.win32gui.GetClassName = lambda h: interaksi.jendela.KELAS_IDE_VB6
+        interaksi.akar = lambda h: h
+        interaksi._cari_pemilik_ide = lambda h: 777
+        interaksi.jendela_pengguna = lambda exe: 111
+        interaksi.jendela.jendela_milik_vb6 = lambda h, exe: h != 111
+        interaksi._kembalikan_depan = lambda h: st_p["kembali"].append(h) or True
+        interaksi.jaga_fokus = lambda h, exe, detik=3.0: st_p["jaga"].append(h)
+
+        def show_palsu(h, cmd):
+            st_p["show"].append((h, cmd))
+            st_p["vis"] = True
+
+        interaksi.win32gui.ShowWindow = show_palsu
+        interaksi.pastikan_bisa_dipakai(555, "VB6.EXE")
+        cek("A19 IDE diminimize dipulihkan otomatis & fokus dikembalikan",
+            st_p["show"] == [(777, win32con.SW_RESTORE)] and st_p["kembali"] == [111] and st_p["jaga"] == [111],
+            st_p)
+    finally:
+        (interaksi.win32gui.IsWindowVisible, interaksi.win32gui.IsWindowEnabled,
+         interaksi.win32gui.GetClassName, interaksi.win32gui.ShowWindow,
+         interaksi.akar, interaksi._cari_pemilik_ide, interaksi.jendela_pengguna,
+         interaksi.jendela.jendela_milik_vb6, interaksi._kembalikan_depan, interaksi.jaga_fokus) = asli_pulih
 
 
 def bagian_b():

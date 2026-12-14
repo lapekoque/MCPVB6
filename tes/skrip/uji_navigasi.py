@@ -101,6 +101,20 @@ def bagian_a():
         and "gagal dihentikan otomatis" in lap_gagal.get("alasan", ""),
         (ok_stop, galat_stop, panggilan_menu, lap_gagal))
 
+    # A15: muat_ulang tidak lagi menolak dini saat IDE diminimize (otomatis dipulihkan broker)
+    muat_ulang.ide_project = lambda nama: [{"hwnd": 10, "pid": 20, "status": "run", "diminimize": True}]
+    inspeksi.menu_ide = lambda hwnd, jalur: {"ok": False, "galat": "simulasi gagal"}
+    try:
+        lap_min = muat_ulang.muat_ulang("X.vbp", "X")
+    finally:
+        muat_ulang.ide_project = asli_ide
+        inspeksi.menu_ide = asli_menu
+    cek("A15 IDE diminimize langsung dipulihkan & tidak ditolak dini",
+        lap_min.get("dipulihkan_otomatis") is True
+        and "diminimize" not in lap_min.get("alasan", "").lower()
+        and "gagal dihentikan otomatis" in lap_min.get("alasan", ""),
+        lap_min)
+
 
 def bagian_b():
     from vb6_mcp.tools import berkas as b

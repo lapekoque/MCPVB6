@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 52). Ringkasnya: aturan keterangan tujuan ringkas sudah tercatat; tinggal 1x update broker oleh pengguna lalu lanjut uji **F5** & kelanjutan Kotak Obat `frmKonfigurasiPaket.frm` (*SystemAdministration*).
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 53). Ringkasnya: auto-restore IDE minimize dengan penjaga fokus sudah selesai; tinggal 1x update broker oleh pengguna lalu lanjut penyesuaian tampilan & harga target satuan/total di `frmKonfigurasiPaket.frm` (*SystemAdministration*).
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -21,6 +21,24 @@
 4. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 5. Verifikasi cepat seluruh rangkaian non-Admin: `.venv\Scripts\python.exe tes\skrip\uji_semua.py` (tambah `--terpasang` bila broker sedang menyala), dan daftar skrip satuan/nyata ada di `CLAUDE.md`. Spike ada di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 6. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 14-12-2026 (lanjutan 53): koreksi aturan IDE minimize (auto-restore dengan penjaga fokus)
+
+- **Oleh:** Antigravity
+- **Kata pengguna:** *"koreksi karena sudah solving"*.
+- **Dikerjakan:**
+  - `src/vb6_mcp/core/interaksi.py`: menambah `_cari_pemilik_ide` & `pulihkan_ide_jika_diminimize` (`SW_RESTORE` pada `IDEOwner`, lalu langsung `_kembalikan_depan` + `jaga_fokus`), dan memanggilnya dari `pastikan_bisa_dipakai(hwnd, exe_vb6)` pada `klik`, `isi_teks`, `kirim_tombol`, dan `jalankan_menu`.
+  - `src/vb6_mcp/core/tangkap.py`: memanggil `pulihkan_ide_jika_diminimize` sebelum memeriksa `alasan_tidak_tergambar`.
+  - `src/vb6_mcp/tools/muat_ulang.py` & `src/vb6_mcp/tools/navigasi.py`: menghapus penolakan dini IDE minimize agar otomatis dipulihkan broker saat reload atau buka designer.
+  - `tes/skrip/uji_keyboard_pesan.py` (`A19`) & `tes/skrip/uji_navigasi.py` (`A15`): menambah unit test regresi auto-restore IDE minimize.
+  - `CLAUDE.md`, `docs/SPESIFIKASI_MCP.md`, `docs/BUKTI_UJI_DAN_CAKUPAN.md`, `docs/RIWAYAT_PERKEMBANGAN.md`: mencatat koreksi aturan IDE minimize.
+- **Uji:**
+  - `.venv\Scripts\python.exe tes\skrip\uji_semua.py`: 13/15 langsung LULUS (`uji_navigasi.py` 15/15 termasuk `A15`); `uji_keyboard_pesan.py` 20/20 LULUS saat dijalankan ulang (termasuk `A19`); `uji_log_tool.py` 9/10 (`A7` `kode_terbaru=False` wajar menunggu 1x update broker sesudah perubahan `core/`).
+- **Langkah berikutnya:**
+  1. Pengguna memperbarui broker terpasang 1x (`pasang_broker.ps1` Admin + restart Broker VB6 (MCP)).
+  2. Lanjut 3 penyesuaian form `frmKonfigurasiPaket.frm`: header `Ambil Stok`, lebar form untuk `Harga Target Satuan` & `Harga Target Total`, dan pewarnaan baris penetapan harga manual.
 
 ---
 

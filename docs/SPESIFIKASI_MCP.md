@@ -116,6 +116,7 @@ Dokumen spesifikasi teknis dan operasional khusus untuk membangun, mengonfiguras
     - **Pemanasan pengubah:** pesan Shift/Ctrl dikirim dan diproses VB6 sebelum status pengubah dipasang. Alt tidak ikut.
     - **Penjaga fokus:** berjalan 3 dtk sesudah setiap tombol, klik, menu, atau jawab dialog. Bila VB6 menarik dirinya ke depan, jendela pengguna dikembalikan (diperiksa tiap 0,02 dtk).
     - **Jendela pengguna diingat:** bila VB6 merebut posisi depan saat pengguna tidak menyentuh apa pun, aksi MCP berikutnya mengembalikan jendela pengguna. Bila pengguna sendiri mengklik VB6, pilihannya dihormati.
+  - *(14-12-2026, lanjutan 53 — "koreksi karena sudah solving")* Karena penjaga fokus sudah aktif, IDE VB6 yang sedang diminimize kini dipulihkan otomatis oleh broker (`SW_RESTORE` pada `IDEOwner`) saat diperlukan oleh interaksi, `capture_window`, `vb6_reload_project`, atau `vb6_open_designer`, lalu fokus langsung dikembalikan ke jendela pengguna.
 - **C8 Interupsi:** setiap tool pendek dan atomik (target ≤15 detik) serta menghormati pembatalan MCP. Rangkaian panjang dipecah menjadi banyak panggilan, sehingga interupsi jatuh di antara panggilan dan kondisi terakhir bisa dibaca ulang dari status IDE.
 - **C9 Hak akses** *(diperbarui 06-12-2026, rancangan `docs/RANCANGAN_C9_HELPER_ADMIN.md` disetujui)*:
   - Di komputer pengembangan, VB6 **terbukti hanya berfungsi sebagai Admin**. Harness AI tetap pengguna biasa.
