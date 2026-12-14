@@ -4,8 +4,9 @@
 > 1. **Wajib tawarkan dulu, dilarang langsung eksekusi:** saat mengaudit atau merapikan form/kode VB6, AI **wajib** melaporkan temuan terkelompok lengkap dengan pilihan tindakan bertingkat terlebih dahulu, dan **baru boleh menyunting file setelah pengguna menyetujui** butir yang dipilih.
 > 2. **Pahami cara kerja & arah form dulu, lalu ceritakan resume sebelum pembuktian teknis:** sebelum menawarkan saran edit atau menyunting kode/fitur, AI **wajib** mempelajari bagaimana form bekerja secara menyeluruh, lalu menyampaikannya ke programmer dalam dua tahap: **(a) Resume Gambaran Besar** yang ringkas dan mudah dicerna (tanpa labirin detail teknis) agar tujuan, alur, dan arahnya langsung tertangkap, baru diikuti **(b) Pembuktian Teknis** berdasarkan isi nyata kode (baris, prosedur, kontrol/kolom, view/SP) bila dibutuhkan atau diminta.
 > 3. **Wajib konfirmasi ambiguitas aturan bisnis/kolom sebelum mengimplementasikan:** bila menemukan 2 kolom atau aturan yang ambigu (misalnya 2 kolom harga berbeda seperti `HargaBarang` vs `HargaSatuan`, batas validasi, atau aturan diskon), AI **wajib** bertanya dan berdiskusi dulu untuk konfirmasi programmer, tidak mengasumsikan sendiri lalu langsung menulis logika hitung.
-> 4. **Hidup & bertumbuh sesuai pemakaian:** setiap pola masalah, jebakan VB6, atau perbaikan umum yang ditemukan saat mengerjakan project nyata diusulkan oleh AI untuk ditambahkan ke standar ini (ditambahkan ke dokumen hanya setelah disetujui pengguna).
-> 5. **Terpisah dari `STANDAR_AI_TIM`:** dokumen ini khusus standar kerja pemakaian `MCP-VB6` oleh AI/agen mana pun pada project VB6 yang terdaftar.
+> 4. **Keterangan tujuan ringkas & mudah dipahami:** saat menjelaskan tujuan perintah/tindakan (termasuk sebelum permintaan izin) atau menyampaikan laporan/diskusi, berikan keterangan yang singkat dan mudah dipahami — jangan panjang atau penuh detail kecuali pengguna meminta.
+> 5. **Hidup & bertumbuh sesuai pemakaian:** setiap pola masalah, jebakan VB6, atau perbaikan umum yang ditemukan saat mengerjakan project nyata diusulkan oleh AI untuk ditambahkan ke standar ini (ditambahkan ke dokumen hanya setelah disetujui pengguna).
+> 6. **Terpisah dari `STANDAR_AI_TIM`:** dokumen ini khusus standar kerja pemakaian `MCP-VB6` oleh AI/agen mana pun pada project VB6 yang terdaftar.
 
 ---
 
@@ -100,3 +101,4 @@ Saat menemukan pola masalah baru di project VB6 (contoh: pola koneksi/recordset 
 | v1.2 | 14-12-2026 | Memecah penyampaian Langkah 2 menjadi **Lapis A (Resume Gambaran Besar dulu, bebas labirin detail teknis)** baru diikuti **Lapis B (Pembuktian Teknis 5 Pilar)**. |
 | v1.3 | 14-12-2026 | Menambahkan aturan gaya coding di Kelompok 5: ikuti gaya VB6 eksisting (hindari `Array(...)`/`Variant`/`Object` bila codebase memakai blok `With` atau parameter tipe kontrol eksplisit seperti `MSFlexGrid`). |
 | v1.4 | 14-12-2026 | Menambahkan kewajiban konfirmasi/diskusi sebelum mengasumsikan ambiguitas aturan bisnis/kolom (seperti 2 kolom harga), efisiensi verifikasi (tidak compile `vb6_make` di setiap edit kecil; cukup akhir milestone/saat diminta), dan catatan auto-Stop `Run > End` pada `vb6_reload_project`. |
+| v1.5 | 14-12-2026 | Menambahkan aturan komunikasi di Prinsip utama: keterangan tujuan perintah/tindakan dan laporan harus ringkas dan mudah dipahami, tanpa detail panjang kecuali diminta. |

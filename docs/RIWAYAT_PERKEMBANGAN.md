@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 51). Ringkasnya: auto-Stop IDE saat `run`/`break` sebelum reload + Standar Kerja VB6 `v1.4` selesai; tinggal 1x update broker oleh pengguna lalu lanjut uji **F5** & kelanjutan Kotak Obat `frmKonfigurasiPaket.frm` (*SystemAdministration*).
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 52). Ringkasnya: aturan keterangan tujuan ringkas sudah tercatat; tinggal 1x update broker oleh pengguna lalu lanjut uji **F5** & kelanjutan Kotak Obat `frmKonfigurasiPaket.frm` (*SystemAdministration*).
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -21,6 +21,21 @@
 4. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 5. Verifikasi cepat seluruh rangkaian non-Admin: `.venv\Scripts\python.exe tes\skrip\uji_semua.py` (tambah `--terpasang` bila broker sedang menyala), dan daftar skrip satuan/nyata ada di `CLAUDE.md`. Spike ada di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 6. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 14-12-2026 (lanjutan 52): aturan keterangan tujuan ringkas & mudah dipahami
+
+- **Oleh:** Antigravity
+- **Kata pengguna:** *"beri keterangan tujuan yg mudah dipahami ga usah panjang dan detail kecuali saya minta catat ini"*.
+- **Dikerjakan (dokumen saja, kode MCP tidak disentuh):**
+  - `CLAUDE.md`: mencatat aturan **Keterangan tujuan ringkas & mudah dipahami** di `STATUS TERAKHIR` (`lanjutan 52`) dan `Keputusan pengguna` (`14-12`).
+  - `docs/STANDAR_KERJA_VB6.md` (`v1.4` → `v1.5`): menambah poin prinsip keterangan tujuan ringkas & mudah dipahami di `Prinsip utama` dan tabel versi.
+  - `docs/RIWAYAT_PERKEMBANGAN.md`: memperbarui `Ringkasan status` dan menambah entri ini.
+- **Uji:** perubahan dokumen saja.
+- **Langkah berikutnya:**
+  1. Pengguna memperbarui broker terpasang 1x (`pasang_broker.ps1` Admin + restart Broker VB6 (MCP)).
+  2. Lanjut uji **F5** form `frmKonfigurasiPaket.frm` (kotak Obat) lalu putuskan simpan/load Obat DB dan final `vb6_make`.
 
 ---
 
