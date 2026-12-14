@@ -2,22 +2,36 @@
 
 > **Prinsip utama (keputusan pengguna 14-12-2026):**
 > 1. **Wajib tawarkan dulu, dilarang langsung eksekusi:** saat mengaudit atau merapikan form/kode VB6, AI **wajib** melaporkan temuan terkelompok lengkap dengan pilihan tindakan bertingkat terlebih dahulu, dan **baru boleh menyunting file setelah pengguna menyetujui** butir yang dipilih.
-> 2. **Hidup & bertumbuh sesuai pemakaian:** setiap pola masalah, jebakan VB6, atau perbaikan umum yang ditemukan saat mengerjakan project nyata diusulkan oleh AI untuk ditambahkan ke standar ini (ditambahkan ke dokumen hanya setelah disetujui pengguna).
-> 3. **Terpisah dari `STANDAR_AI_TIM`:** dokumen ini khusus standar kerja pemakaian `MCP-VB6` oleh AI/agen mana pun pada project VB6 yang terdaftar.
+> 2. **Pahami cara kerja & arah form dulu, lalu ceritakan & buktikan lewat diskusi:** sebelum menawarkan saran edit atau menyunting kode/fitur, AI **wajib** mempelajari bagaimana form bekerja secara menyeluruh (tujuan, mode operasi, kontrol & kolom grid, logika hitung/event, view/SP database, serta arah pengembangannya), lalu **menceritakan dan membuktikannya ke programmer lewat diskusi** dengan rujukan bukti nyata di kode (baris, prosedur, kontrol, view/SP).
+> 3. **Hidup & bertumbuh sesuai pemakaian:** setiap pola masalah, jebakan VB6, atau perbaikan umum yang ditemukan saat mengerjakan project nyata diusulkan oleh AI untuk ditambahkan ke standar ini (ditambahkan ke dokumen hanya setelah disetujui pengguna).
+> 4. **Terpisah dari `STANDAR_AI_TIM`:** dokumen ini khusus standar kerja pemakaian `MCP-VB6` oleh AI/agen mana pun pada project VB6 yang terdaftar.
 
 ---
 
-## Alur Kerja Wajib (5 Langkah)
+## Alur Kerja Wajib (6 Langkah)
 
 1. **Akses lewat `vb6-mcp` langsung:** gunakan `vb6_read_file`, `vb6_procedures`, `vb6_check_encoding`, `vb6_open_designer`, dan `capture_window` pada folder project VB6 yang terdaftar. Hindari membaca/mengubah file VB6 dengan tool file biasa atau terminal agar encoding `cp1252 + CRLF`, kunci `.mcp_vb6.lock`, backup `.backup_mcp`, dan izin akses tetap terjaga.
-2. **Audit menggunakan 5 kelompok checklist** di bawah ini secara menyeluruh (header desain + seluruh kode prosedur).
-3. **Laporkan & tawarkan dulu (tanpa menyunting file):** sajikan temuan per kelompok beserta opsi eksekusi bertingkat (misalnya: *Paket A — rapikan aman*, *Paket B — hapus kontrol yatim*, *Paket C — perbaikan bug ringan*). Tunggu jawaban pengguna.
-4. **Eksekusi butir yang disetujui:** terapkan perubahan lewat `vb6_edit_file` (atau multi-langkah `reload_ide=false` lalu `vb6_reload_project` sekali di akhir).
-5. **Verifikasi wajib setelah eksekusi:**
+2. **Pahami cara kerja & arah form, lalu ceritakan & buktikan ke programmer lewat diskusi:** sebelum menyarankan perbaikan atau menghapus apa pun, telusuri alur lengkap form dari event UI sampai database memakai kerangka 5 pilar di bawah, lalu sampaikan ke programmer untuk didiskusikan dan dikonfirmasi arahnya.
+3. **Audit menggunakan 5 kelompok checklist** di bawah ini secara menyeluruh (header desain + seluruh kode prosedur).
+4. **Laporkan & tawarkan dulu (tanpa menyunting file):** sajikan temuan per kelompok beserta opsi eksekusi bertingkat (misalnya: *Paket A — rapikan aman*, *Paket B — hapus kontrol yatim*, *Paket C — perbaikan bug ringan*). Tunggu jawaban pengguna.
+5. **Eksekusi butir yang disetujui:** terapkan perubahan lewat `vb6_edit_file` (atau multi-langkah `reload_ide=false` lalu `vb6_reload_project` sekali di akhir).
+6. **Verifikasi wajib setelah eksekusi:**
    - `vb6_check_encoding` → status harus `baik` (`CRLF`, `masalah: []`).
    - `vb6_reload_project` → bila IDE memunculkan dialog *"Save changes to the following files?"*, MCP/AI **tidak pernah** menjawab Yes/No (otomatis Cancel & lapor ke pengguna).
    - Jika desain form berubah: buka Designer (`vb6_open_designer`) + ambil tangkapan layar (`capture_window`) dan periksa visualnya secara langsung.
    - `vb6_make` + `vb6_make_status` → status harus `berhasil` dengan `galat: []`.
+
+---
+
+## Kerangka Pemahaman & Pembuktian ke Programmer (Wajib di Langkah 2)
+
+Setiap penjelasan cara kerja & arah form yang disampaikan ke programmer harus membuktikan 5 pilar berikut berdasarkan isi nyata `.frm`/`.bas`/`.cls` (menyertakan nama prosedur, nomor baris, kontrol/kolom grid, dan view/SP DB yang benar-benar terlihat):
+
+1. **Tujuan form & mode operasi:** jelaskan fungsi bisnis form, mode yang tersedia (mis. *Buat Baru / Cari / Edit / Hapus*), serta bagaimana UI berpindah antar-mode (event klik `OptionButton`, double-click grid, inisialisasi di `Form_Load`).
+2. **Struktur data UI & peta kolom grid:** petakan kontrol input utama, kontrol popup/overlay runtime, dan arti setiap indeks kolom `MSFlexGrid` yang diisi/dibaca.
+3. **Logika bisnis & perhitungan inti:** runut rantai event (input → hitung normal/selisih → koreksi/pembulatan → validasi pra-simpan) beserta kondisi pembatalan/peringatannya.
+4. **Interaksi database (baca & tulis):** sebutkan view/query sumber pencarian dan lookup, serta urutan `Stored Procedure` / perintah `DELETE`/`INSERT`/`UPDATE` saat simpan, ubah, dan hapus.
+5. **Arah pengembangan & titik yang belum selaras:** tunjukkan bagian fitur yang tampak masih setengah jalan atau sumber data sementara, validasi terkomentari (termasuk query DB yang masih berjalan), serta edge-case kode — lalu ajak programmer mendiskusikan dan memvalidasi apakah pembacaan arah tersebut sesuai kebutuhan aplikasi.
 
 ---
 
@@ -71,3 +85,4 @@ Saat menemukan pola masalah baru di project VB6 (contoh: pola koneksi/recordset 
 | Versi | Tanggal | Ringkasan Penambahan |
 |---|---|---|
 | v1.0 | 14-12-2026 | Versi awal: prinsip wajib tawarkan dulu, alur 5 langkah, dan 5 kelompok checklist (tampilan/Z-order/`.frx`, kontrol/event yatim, variabel yatim & celah tanpa `Option Explicit`, blok kode mati + query validasi terkomentari, kerapihan kode & bug ringan) dari praktik nyata di project *SystemAdministration*. |
+| v1.1 | 14-12-2026 | Menambahkan langkah wajib memahami cara kerja & arah form (kerangka 5 pilar: tujuan/mode, struktur UI/grid, logika inti, interaksi DB, serta arah/ketidakselarasan), lalu menceritakan & membuktikannya ke programmer lewat diskusi sebelum menawarkan atau mengeksekusi perubahan. |
