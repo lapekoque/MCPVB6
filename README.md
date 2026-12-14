@@ -5,14 +5,15 @@ Server **MCP** (Model Context Protocol) agar asisten AI (Claude Code, dll.) bisa
 > **Untuk AI / Agen / Reviewer Mana Pun:** sebelum bekerja atau menilai repo ini, baca berurutan:
 > 1. [`CLAUDE.md`](CLAUDE.md) (**STATUS TERAKHIR**, **Jebakan**, dan **Keputusan pengguna** — berlaku untuk semua AI/model/harness, bukan hanya Claude),
 > 2. [`docs/BUKTI_UJI_DAN_CAKUPAN.md`](docs/BUKTI_UJI_DAN_CAKUPAN.md) (matriks fitur & keamanan yang sudah terbukti, keputusan yang sengaja tidak dibuat/ditunda, dan batasan terbuka),
-> 3. [`docs/RIWAYAT_PERKEMBANGAN.md`](docs/RIWAYAT_PERKEMBANGAN.md) (*Cara melanjutkan* + entri teratas).
+> 3. [`docs/RIWAYAT_PERKEMBANGAN.md`](docs/RIWAYAT_PERKEMBANGAN.md) (*Cara melanjutkan* + entri teratas),
+> 4. [`docs/STANDAR_KERJA_VB6.md`](docs/STANDAR_KERJA_VB6.md) (standar kerja audit & perapihan form/kode VB6 — wajib tawarkan temuan dulu sebelum eksekusi, bertumbuh sesuai pemakaian).
 >
 > Untuk verifikasi cepat kondisi aktual repo (15 rangkaian uji non-Admin):
 > `.venv\Scripts\python.exe tes\skrip\uji_semua.py`
 
 **Pengguna baru (tim RS): baca [`docs/CARA_PASANG.md`](docs/CARA_PASANG.md)** dan lihat video panduan [`docs/PANDUAN_PASANG_MCP_VB6.mp4`](docs/PANDUAN_PASANG_MCP_VB6.mp4) — pemasangan 1-klik (`pasang.cmd`), pakai sehari-hari, aturan kerja bersama AI, masalah umum.
 
-Versi: lihat `src/vb6_mcp/__init__.py`. Spesifikasi: `docs/SPESIFIKASI_MCP.md` (§8 berlaku). Bukti uji & cakupan terverifikasi: [`docs/BUKTI_UJI_DAN_CAKUPAN.md`](docs/BUKTI_UJI_DAN_CAKUPAN.md). Umpan balik & perbaikan MCP tim (`gap-mcp`): [`docs/ALUR_UMPAN_BALIK_TIM.md`](docs/ALUR_UMPAN_BALIK_TIM.md). Rancangan Fase 2 (status: **DITUNDA**): [`docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md`](docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md). Riwayat: `docs/RIWAYAT_PERKEMBANGAN.md`.
+Versi: lihat `src/vb6_mcp/__init__.py`. Spesifikasi: `docs/SPESIFIKASI_MCP.md` (§8 berlaku). Standar kerja audit & perapihan VB6: [`docs/STANDAR_KERJA_VB6.md`](docs/STANDAR_KERJA_VB6.md). Bukti uji & cakupan terverifikasi: [`docs/BUKTI_UJI_DAN_CAKUPAN.md`](docs/BUKTI_UJI_DAN_CAKUPAN.md). Umpan balik & perbaikan MCP tim (`gap-mcp`): [`docs/ALUR_UMPAN_BALIK_TIM.md`](docs/ALUR_UMPAN_BALIK_TIM.md). Rancangan Fase 2 (status: **DITUNDA**): [`docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md`](docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md). Riwayat: `docs/RIWAYAT_PERKEMBANGAN.md`.
 
 ## Arsitektur singkat
 

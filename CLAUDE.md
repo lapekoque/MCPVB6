@@ -4,22 +4,19 @@
 > Jangan menerapkan menu fitur standar, `sesi_kerja.ps1`, `buat_dokumen_project.ps1`, salinan `AGENTS.md`/`.clinerules`/`GEMINI.md`, atau format catatan standar di project ini. Fokus: membangun MCP.
 > **Pengecualian (12-12-2026, "1 ya"):** `AGENTS.md`, `GEMINI.md`, `.clinerules`, `.github/copilot-instructions.md`, dan `.cursorrules` di project ini hanya berisi penunjuk ke file ini, `docs/BUKTI_UJI_DAN_CAKUPAN.md`, dan riwayat, tanpa aturan standar. Aturan baru tetap ditulis di sini saja.
 
-## STATUS TERAKHIR — baca dulu bila obrolan hilang/reset (diperbarui 12-12-2026)
-> **Berlaku untuk AI/model/harness/agen mana pun** (pengguna 12-12-2026: "agar pekerjaan bisa dilanjutkan oleh ai lain model lain harness lain dan agen lain"). Semua keputusan, jebakan, dan hasil uji tercatat di sini, di `docs/BUKTI_UJI_DAN_CAKUPAN.md`, dan di `docs/RIWAYAT_PERKEMBANGAN.md` (entri teratas + bagian *Cara melanjutkan*). Ingatan pribadi satu AI bukan sumber. Yang ditemukan harus dicatat sebelum pekerjaan dianggap selesai.
+## STATUS TERAKHIR — baca dulu bila obrolan hilang/reset (diperbarui 14-12-2026)
+> **Berlaku untuk AI/model/harness/agen mana pun** (pengguna 12-12-2026: "agar pekerjaan bisa dilanjutkan oleh ai lain model lain harness lain dan agen lain"). Semua keputusan, jebakan, dan hasil uji tercatat di sini, di `docs/BUKTI_UJI_DAN_CAKUPAN.md`, di `docs/STANDAR_KERJA_VB6.md`, dan di `docs/RIWAYAT_PERKEMBANGAN.md` (entri teratas + bagian *Cara melanjutkan*). Ingatan pribadi satu AI bukan sumber. Yang ditemukan harus dicatat sebelum pekerjaan dianggap selesai.
 
-**SEKARANG (12-12-2026, lanjutan 44):**
-- **Inti MCP-VB6 1.0.0 SELESAI & BERES (27 tool)** di repo private GitHub (`https://github.com/lapekoque/MCPVB6.git`, cabang `main` + `cadangan`). Ringkasan lengkap fitur terbukti & batasan: `docs/BUKTI_UJI_DAN_CAKUPAN.md`.
-- **Estafet lintas AI/harness & runner tunggal (lanjutan 44):**
-  - Kotak *"Untuk AI / Agen / Reviewer Mana Pun"* dipasang di puncak `README.md`; pintu masuk `AGENTS.md`, `GEMINI.md`, `.clinerules`, `.github/copilot-instructions.md`, dan `.cursorrules` diselaraskan.
-  - Runner regresi tunggal `tes/skrip/uji_semua.py` (15 skrip non-Admin, plus `--terpasang` untuk broker Program Files) agar AI mana pun bisa membuktikan langsung tanpa menebak.
-- **Yang aktif sejak lanjutan 36–43 (rincian di `docs/RIWAYAT_PERKEMBANGAN.md`):**
-  - **Keyboard sendiri MCP:** pesan + pemanasan pengubah + 1 penjaga fokus + kursor bayangan (`uji_keyboard_pesan.py --nyata` **36/36 x3**, kilasan ≤0,062 dtk).
-  - **Kotak Konsultasi:** tanya-jawab broker Admin + centang "hanya uji" + tolak identitas pasien (`uji_konsultasi.py` 19/19 + `--nyata` 21/21).
-  - **Pemasang 1-klik & Daftar Folder Tanpa PowerShell:** `pasang.cmd`/`pasang.ps1` (hybrid online/`paket_offline\`, daftar Claude Code & Antigravity), video panduan `docs/PANDUAN_PASANG_MCP_VB6.mp4` (66 dtk), jendela broker `request_project_folder` & Start Menu **Atur Folder Project (MCP)** dengan reload dinamis (**terbukti nyata 15:03**: `uji_mode_pakai --terpasang` 18/18, `uji_folder_config --terpasang` 9/9).
-  - **Umpan balik tim (`gap-mcp`):** log terstruktur `%LOCALAPPDATA%\vb6-mcp\tool_log.jsonl` (masking identitas pasien, §14), `.gitattributes` (§13), template PR + `docs/ALUR_UMPAN_BALIK_TIM.md`, serta `docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md` (Fase 2 `bug-aplikasi` tetap **DITUNDA**).
+**SEKARANG (14-12-2026, lanjutan 45):**
+- **Inti MCP-VB6 1.0.0 SELESAI & BERES (27 tool)** di repo GitHub (`https://github.com/lapekoque/MCPVB6.git`, cabang `main` + `cadangan`). Ringkasan lengkap fitur terbukti & batasan: `docs/BUKTI_UJI_DAN_CAKUPAN.md`.
+- **Standar kerja VB6 hidup & bertumbuh (lanjutan 45):** `docs/STANDAR_KERJA_VB6.md` v1.0 dibuat dari praktik nyata audit & perapihan form di *SystemAdministration* (5 kelompok pengecekan: tampilan/Z-order/`.frx`, kontrol/event yatim, variabel yatim & celah tanpa `Option Explicit`, kode mati, & kerapihan/bug ringan). Aturan inti: **wajib laporkan temuan & tawarkan opsi eksekusi dulu, dilarang langsung eksekusi**, dan bertumbuh sesuai pemakaian atas persetujuan pengguna.
+- **Kerja nyata berjalan di *SystemAdministration* (`frmKonfigurasiPaket.frm`):** tampilan Form Designer & Z-order sudah dirapikan + lulus `vb6_check_encoding` & `vb6_make`; audit kode/yatim lengkap sudah dilaporkan dan menunggu pilihan eksekusi pengguna (diskusi kotak Obat tetap menunggu keputusan pengguna).
+- **Yang aktif sejak lanjutan 36–44 (rincian di `docs/RIWAYAT_PERKEMBANGAN.md`):**
+  - Runner regresi tunggal `tes/skrip/uji_semua.py` (15 skrip non-Admin, plus `--terpasang`), kotak *"Untuk AI / Agen / Reviewer Mana Pun"* di `README.md`, dan pintu masuk lintas harness (`AGENTS.md`, `GEMINI.md`, `.clinerules`, `.github/copilot-instructions.md`, `.cursorrules`).
+  - **Keyboard sendiri MCP** (`uji_keyboard_pesan.py --nyata` **36/36 x3**), **Kotak Konsultasi** (`uji_konsultasi.py` 19/19 + `--nyata` 21/21), **pemasang 1-klik & daftar folder tanpa PowerShell** (`pasang.cmd`/`pasang.ps1`, `docs/PANDUAN_PASANG_MCP_VB6.mp4`, `request_project_folder`), dan **umpan balik tim (`gap-mcp`)** (`tool_log.jsonl`, `.gitattributes`, template PR, `docs/ALUR_UMPAN_BALIK_TIM.md`; Fase 2 `bug-aplikasi` tetap **DITUNDA**).
 - **Langkah berikutnya:**
-  1. Undang anggota tim RS sebagai *collaborator* di repo private GitHub `lapekoque/MCPVB6`.
-  2. Kotak Obat `frmKonfigurasiPaket` (disetujui "2 ya" 12-12): simpan obat, muat saat Cari, harga manual — diskusi lewat PERCAKAPAN (5 jawaban di Kotak Konsultasi 12-12 hanya uji, bukan keputusan).
+  1. Eksekusi perapihan kodingan / item yatim `frmKonfigurasiPaket` sesuai pilihan pengguna dari daftar temuan (dan tambah `vb6_search` + multi-edit `vb6_edit_file` bila dibutuhkan).
+  2. Lanjut diskusi kotak Obat `frmKonfigurasiPaket` (simpan obat, muat saat Cari, harga manual — lewat percakapan) serta undang anggota tim RS sebagai *collaborator* di GitHub.
 > Pengguna: "simpan status terahir sehingga kalo hilang ga harus ulang berbagai percobaan". Bagian ini WAJIB diperbarui di akhir setiap pekerjaan.
 
 **Sudah jadi & TERBUKTI di VB6 sungguhan (jangan diuji ulang dari nol):**
@@ -131,11 +128,13 @@
 | Pemakai MCP = **tim RS saja** (repo tetap private, anggota diundang sebagai collaborator). Panduan pengguna baru `docs/CARA_PASANG.md`. Daftar folder project dipindah dari kode ke `folder_project` di config broker terpasang (Program Files, hanya Admin; AI tidak bisa menambah folder) | "1 ya 2 ya 3 tim RS saja" 12-12 |
 | Pemasang otomatis 1-klik (`pasang.cmd` + mode offline/online), pendaftaran folder project lewat jendela broker (tanpa PowerShell) + muat ulang dinamis, serta video panduan `docs/PANDUAN_PASANG_MCP_VB6.mp4` | "kalo ada pket diluar mcp, sekalin kaitkan aatu downloadkan..." · "daftarinnya ga usah lwwat powershel, buatin aja tampilan komunikasi..." · "bisa bikinkan video pasangnya..." · "oke lakukan" 12-12 |
 | Siklus belajar: log terstruktur `tool_log.jsonl` (§14), `.gitattributes` (§13), & alur perbaikan tim `gap-mcp` (branch + PR) aktif sekarang; siklus `bug-aplikasi` Fase 2 (`docs/RANCANGAN_FASE2_SIKLUS_BELAJAR.md`) tetap DITUNDA | "fokus pda pembelajaran pengalamanpada tim saat mcp dipake ... oke kerjakan 4 itu" 12-12 |
+| Standar kerja audit & perapihan VB6 (`docs/STANDAR_KERJA_VB6.md`): kelompok checklist hidup & bertumbuh sesuai pemakaian; **wajib ditawarkan dulu ke pengguna dan dilarang langsung eksekusi** | "sekarang masukan di itu di standar kerja untuk mcp vb 6 dengan standar kerja itu, nanti bertumbuh sesaui pemakaian, tapi ga boleh langusng eksekusi harus ditawarkan dulu" 14-12 |
 
 Yang perlu ditanyakan hanya hal yang **belum** ada di tabel ini.
 
 ## Patokan
 - **Spesifikasi:** `docs/SPESIFIKASI_MCP.md`; **§8 menang** atas §1–§7. Aturan inti MCP tidak diubah tanpa persetujuan pengguna.
+- **Standar kerja VB6 (tawarkan dulu, bertumbuh):** `docs/STANDAR_KERJA_VB6.md` (checklist audit tampilan/Z-order, kontrol/event yatim, variabel yatim/celah deklarasi, kode mati, & kerapihan/bug ringan).
 - **Bukti uji & cakupan terverifikasi:** `docs/BUKTI_UJI_DAN_CAKUPAN.md` (rujukan utama saat audit kemampuan & status fitur).
 - **Hak akses (C9):** `docs/RANCANGAN_C9_HELPER_ADMIN.md` (disetujui).
 - **Riwayat:** `docs/RIWAYAT_PERKEMBANGAN.md` (entri terbaru di atas).
