@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 48). Ringkasnya: `docs/STANDAR_KERJA_VB6.md` v1.3 selesai & `frmKonfigurasiPaket.frm` sudah disesuaikan ke gaya VB6 eksisting (tanpa `Array(...)`/`Variant`); berikutnya `vb6_reload_project` + `vb6_make` setelah broker menyala, lalu konfirmasi final item `'MCP-YATIM` & kelanjutan Kotak Obat.
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 49). Ringkasnya: bug pipe 233 multi-IDE di `vb6_reload_project` sudah diperbaiki & terbukti auto-reload *SystemAdministration* langsung di IDE; berikutnya konfirmasi final item `'MCP-YATIM` & arah Kotak Obat `frmKonfigurasiPaket`, serta undang collaborator tim RS di GitHub.
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -21,6 +21,23 @@
 4. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 5. Verifikasi cepat seluruh rangkaian non-Admin: `.venv\Scripts\python.exe tes\skrip\uji_semua.py` (tambah `--terpasang` bila broker sedang menyala), dan daftar skrip satuan/nyata ada di `CLAUDE.md`. Spike ada di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 6. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 14-12-2026 (lanjutan 49): perbaikan bug pipe 233 `vb6_reload_project` saat multi-IDE terbuka
+
+- **Oleh:** Antigravity
+- **Kata pengguna:** *"ada yg kurang pas rasanya,. kenapa saya harus load project padahal projectnya kebuka,. maksutku kenapa ga langsung aja gitu bikin langusng aja"*.
+- **Dikerjakan:**
+  - `src/vb6_mcp/tools/muat_ulang.py` (`ide_project`) & `src/vb6_mcp/tools/aturan.py` (`_status_ide_pid`): mengubah `inspeksi.vb6_windows(True)` → `inspeksi.vb6_windows(False)`. Saat ≥3 IDE VB6 terbuka bersamaan (*SystemAdministration*, *LogistikApotik*, *KasirSentral*), `vb6_windows(True)` mengirim daftar seluruh jendela tersembunyi hingga melampaui batas pipe 64 KB (`pipa.UKURAN_PESAN_MAKS`), memicu `GAGAL komunikasi GagalBroker` & error `233` di klien. `vb6_windows(False)` tetap menyertakan IDE yang diminimize di `hasil["ide"]` tanpa melampaui batas pesan. Karena perubahan hanya di `tools/`, sidik broker terpasang tetap sama (`kode_terbaru = true`, tidak perlu pasang ulang broker).
+  - `tes/skrip/uji_navigasi.py` (`A13`) & `tes/skrip/uji_p3.py`: menambah cek regresi agar `ide_project` & `_status_ide_pid` selalu memanggil `vb6_windows` dengan `termasuk_tersembunyi=False`.
+  - `CLAUDE.md`: mencatat STATUS TERAKHIR (`lanjutan 49`) dan jebakan multi-IDE 64 KB.
+- **Uji:**
+  - Auto-reload langsung di IDE *SystemAdministration* (`frmKonfigurasiPaket.frm`): `dimuat_ulang: true`, `jendela_dibuka_kembali` 3 jendela (`frmKonfigurasiPaket (Code)` di depan, terverifikasi lewat `capture_window` menampilkan `'MCP-YATIM` di baris 1–3).
+  - `.venv\Scripts\python.exe tes\skrip\uji_semua.py`: 15/15 skrip LULUS.
+- **Langkah berikutnya:**
+  1. Konfirmasi keputusan final item `'MCP-YATIM` & kelanjutan Kotak Obat `frmKonfigurasiPaket`.
+  2. Undang collaborator tim RS di GitHub.
 
 ---
 

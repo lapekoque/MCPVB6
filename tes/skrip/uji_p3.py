@@ -91,7 +91,7 @@ def bagian_a():
 def bagian_b():
     from vb6_mcp.tools import inspeksi, muat_ulang
     SEMENTARA.unlink(missing_ok=True)
-    ide = next(i for i in inspeksi.vb6_windows(True)["hasil"]["ide"] if i["project"] == "ProyekTes")
+    ide = next(i for i in inspeksi.vb6_windows()["hasil"]["ide"] if i["project"] == "ProyekTes")
     if ide["status"] != "design" or ide.get("diminimize"):
         raise SystemExit(f"IDE ProyekTes harus design & tidak diminimize: {ide}")
 

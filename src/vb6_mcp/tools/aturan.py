@@ -171,7 +171,8 @@ def aturan_klik(kelas):
 # ---------------------------------------------------------------- sambungan ke tool
 def _status_ide_pid(pid):
     from vb6_mcp.tools import inspeksi
-    r = inspeksi.vb6_windows(True)
+    # termasuk_tersembunyi=False sudah menyertakan IDE yang diminimize; hindari >64 KB di pipe.
+    r = inspeksi.vb6_windows(False)
     return next((i["status"] for i in r["hasil"]["ide"] if i["pid"] == pid), None) if r["ok"] else None
 
 

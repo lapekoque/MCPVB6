@@ -120,7 +120,9 @@ def tangani_sourcesafe(dialog):
 
 
 def ide_project(nama_project):
-    jawaban = inspeksi.vb6_windows(True)
+    # termasuk_tersembunyi=False sudah menyertakan IDE yang diminimize di hasil['ide'];
+    # True memicu pesan >64 KB di named pipe saat beberapa IDE VB6 terbuka bersamaan.
+    jawaban = inspeksi.vb6_windows(False)
     if not jawaban["ok"]:
         raise RuntimeError(jawaban["galat"])
     return [i for i in jawaban["hasil"]["ide"] if (i.get("project") or "").lower() == nama_project.lower()]

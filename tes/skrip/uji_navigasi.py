@@ -57,6 +57,23 @@ def bagian_a():
     cek("A11 file tanpa desain -> ditolak dgn alasan", not r["ok"] and "tidak punya desain" in r["galat"], r["galat"])
     cek("A12 ProyekTes daftar prosedur", navigasi.vb6_procedures(TES)["ok"])
 
+    # A13: Pastikan ide_project & _status_ide_pid tidak memanggil vb6_windows(True) agar tidak >64 KB di pipe.
+    from vb6_mcp.tools import aturan, inspeksi, muat_ulang
+    dipanggil = []
+    asli = inspeksi.vb6_windows
+
+    def palsu(termasuk_tersembunyi=False):
+        dipanggil.append(termasuk_tersembunyi)
+        return {"ok": True, "hasil": {"ide": [{"pid": 1, "project": "X", "status": "design"}]}}
+
+    inspeksi.vb6_windows = palsu
+    try:
+        muat_ulang.ide_project("X")
+        aturan._status_ide_pid(1)
+    finally:
+        inspeksi.vb6_windows = asli
+    cek("A13 vb6_windows tanpa include_hidden saat multi-IDE", dipanggil == [False, False], dipanggil)
+
 
 def bagian_b():
     from vb6_mcp.tools import berkas as b
