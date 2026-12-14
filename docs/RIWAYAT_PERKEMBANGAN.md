@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 46). Ringkasnya: standar kerja `docs/STANDAR_KERJA_VB6.md` v1.1 selesai (wajib pahami cara kerja & arah form lalu buktikan lewat diskusi sebelum menawarkan edit); berikutnya konfirmasi diskusi `frmKonfigurasiPaket`, eksekusi perapihan kodingan/yatim yang disetujui, & lanjut arah kotak Obat.
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 47). Ringkasnya: standar kerja `docs/STANDAR_KERJA_VB6.md` v1.2 selesai (Resume Gambaran Besar dulu sebelum bukti teknis 5 pilar); berikutnya konfirmasi arah `frmKonfigurasiPaket` (perapihan kode/yatim dan/atau kelanjutan Kotak Obat) & undang collaborator tim RS di GitHub.
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -21,6 +21,21 @@
 4. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 5. Verifikasi cepat seluruh rangkaian non-Admin: `.venv\Scripts\python.exe tes\skrip\uji_semua.py` (tambah `--terpasang` bila broker sedang menyala), dan daftar skrip satuan/nyata ada di `CLAUDE.md`. Spike ada di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 6. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 14-12-2026 (lanjutan 47): standar kerja VB6 v1.2 — resume gambaran besar dulu sebelum detail teknis
+
+- **Oleh:** Antigravity
+- **Kata pengguna:** *"ceritakan dulu resumenya sehingga tidak tejebak di labirin detail"* lalu *"jadikn ini sebagai standar,"*.
+- **Dikerjakan:**
+  - `docs/STANDAR_KERJA_VB6.md` (`v1.1` → `v1.2`): mewajibkan penyampaian Langkah 2 dibagi menjadi **Lapis A (Resume Gambaran Besar — bebas labirin detail teknis)** sebelum **Lapis B (Pembuktian Teknis 5 Pilar)**.
+  - `CLAUDE.md`: memperbarui STATUS TERAKHIR (`lanjutan 47`) dan tabel Keputusan pengguna (`14-12`).
+- **Uji:**
+  - `.venv\Scripts\python.exe tes\skrip\uji_semua.py`: 15/15 skrip LULUS.
+- **Langkah berikutnya:**
+  1. Konfirmasi kelanjutan `frmKonfigurasiPaket` dengan programmer (eksekusi perapihan kodingan/yatim atau lanjut Kotak Obat).
+  2. Undang collaborator tim RS di GitHub.
 
 ---
 

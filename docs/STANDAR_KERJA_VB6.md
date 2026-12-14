@@ -2,7 +2,7 @@
 
 > **Prinsip utama (keputusan pengguna 14-12-2026):**
 > 1. **Wajib tawarkan dulu, dilarang langsung eksekusi:** saat mengaudit atau merapikan form/kode VB6, AI **wajib** melaporkan temuan terkelompok lengkap dengan pilihan tindakan bertingkat terlebih dahulu, dan **baru boleh menyunting file setelah pengguna menyetujui** butir yang dipilih.
-> 2. **Pahami cara kerja & arah form dulu, lalu ceritakan & buktikan lewat diskusi:** sebelum menawarkan saran edit atau menyunting kode/fitur, AI **wajib** mempelajari bagaimana form bekerja secara menyeluruh (tujuan, mode operasi, kontrol & kolom grid, logika hitung/event, view/SP database, serta arah pengembangannya), lalu **menceritakan dan membuktikannya ke programmer lewat diskusi** dengan rujukan bukti nyata di kode (baris, prosedur, kontrol, view/SP).
+> 2. **Pahami cara kerja & arah form dulu, lalu ceritakan resume sebelum pembuktian teknis:** sebelum menawarkan saran edit atau menyunting kode/fitur, AI **wajib** mempelajari bagaimana form bekerja secara menyeluruh, lalu menyampaikannya ke programmer dalam dua tahap: **(a) Resume Gambaran Besar** yang ringkas dan mudah dicerna (tanpa labirin detail teknis) agar tujuan, alur, dan arahnya langsung tertangkap, baru diikuti **(b) Pembuktian Teknis** berdasarkan isi nyata kode (baris, prosedur, kontrol/kolom, view/SP) bila dibutuhkan atau diminta.
 > 3. **Hidup & bertumbuh sesuai pemakaian:** setiap pola masalah, jebakan VB6, atau perbaikan umum yang ditemukan saat mengerjakan project nyata diusulkan oleh AI untuk ditambahkan ke standar ini (ditambahkan ke dokumen hanya setelah disetujui pengguna).
 > 4. **Terpisah dari `STANDAR_AI_TIM`:** dokumen ini khusus standar kerja pemakaian `MCP-VB6` oleh AI/agen mana pun pada project VB6 yang terdaftar.
 
@@ -11,7 +11,7 @@
 ## Alur Kerja Wajib (6 Langkah)
 
 1. **Akses lewat `vb6-mcp` langsung:** gunakan `vb6_read_file`, `vb6_procedures`, `vb6_check_encoding`, `vb6_open_designer`, dan `capture_window` pada folder project VB6 yang terdaftar. Hindari membaca/mengubah file VB6 dengan tool file biasa atau terminal agar encoding `cp1252 + CRLF`, kunci `.mcp_vb6.lock`, backup `.backup_mcp`, dan izin akses tetap terjaga.
-2. **Pahami cara kerja & arah form, lalu ceritakan & buktikan ke programmer lewat diskusi:** sebelum menyarankan perbaikan atau menghapus apa pun, telusuri alur lengkap form dari event UI sampai database memakai kerangka 5 pilar di bawah, lalu sampaikan ke programmer untuk didiskusikan dan dikonfirmasi arahnya.
+2. **Pahami cara kerja & arah form, lalu ceritakan resume dulu sebelum bukti teknis:** sebelum menyarankan perbaikan atau menghapus apa pun, telusuri alur lengkap form dari event UI sampai database, lalu sampaikan ke programmer dimulai dari **Resume Gambaran Besar** (ringkas, tanpa jargon/nomor baris), baru diikuti **Bukti Teknis 5 Pilar** seperlunya untuk didiskusikan dan dikonfirmasi arahnya.
 3. **Audit menggunakan 5 kelompok checklist** di bawah ini secara menyeluruh (header desain + seluruh kode prosedur).
 4. **Laporkan & tawarkan dulu (tanpa menyunting file):** sajikan temuan per kelompok beserta opsi eksekusi bertingkat (misalnya: *Paket A — rapikan aman*, *Paket B — hapus kontrol yatim*, *Paket C — perbaikan bug ringan*). Tunggu jawaban pengguna.
 5. **Eksekusi butir yang disetujui:** terapkan perubahan lewat `vb6_edit_file` (atau multi-langkah `reload_ide=false` lalu `vb6_reload_project` sekali di akhir).
@@ -25,7 +25,16 @@
 
 ## Kerangka Pemahaman & Pembuktian ke Programmer (Wajib di Langkah 2)
 
-Setiap penjelasan cara kerja & arah form yang disampaikan ke programmer harus membuktikan 5 pilar berikut berdasarkan isi nyata `.frm`/`.bas`/`.cls` (menyertakan nama prosedur, nomor baris, kontrol/kolom grid, dan view/SP DB yang benar-benar terlihat):
+Agar diskusi dengan programmer tidak terjebak di labirin detail teknis, penyampaian di Langkah 2 wajib mengikuti **urutan 2 lapis**:
+
+### Lapis A — Resume Gambaran Besar (Wajib di Awal, Bebas Detail Teknis)
+Ceritakan dulu dalam bahasa bisnis yang singkat dan mengalir (tanpa nomor baris, nama variabel, atau daftar kolom/SP):
+- **Inti fungsi form:** masalah apa yang diselesaikan form ini bagi pengguna/RS.
+- **Alur kerja end-to-end:** urutan langkah pengguna dari buka form → pilih mode/isi data → hitung → simpan/hapus.
+- **Kondisi & arah saat ini:** bagian mana yang sudah utuh berjalan, bagian mana yang baru separuh jalan, dan arah kelanjutannya.
+
+### Lapis B — Pembuktian Teknis 5 Pilar (Setelah Resume Jelas / Saat Diminta)
+Bila perlu membuktikan atau memperdalam detailnya, tunjukkan rujukan nyata dari `.frm`/`.bas`/`.cls` (nama prosedur, nomor baris, kontrol/kolom grid, view/SP DB):
 
 1. **Tujuan form & mode operasi:** jelaskan fungsi bisnis form, mode yang tersedia (mis. *Buat Baru / Cari / Edit / Hapus*), serta bagaimana UI berpindah antar-mode (event klik `OptionButton`, double-click grid, inisialisasi di `Form_Load`).
 2. **Struktur data UI & peta kolom grid:** petakan kontrol input utama, kontrol popup/overlay runtime, dan arti setiap indeks kolom `MSFlexGrid` yang diisi/dibaca.
@@ -86,3 +95,4 @@ Saat menemukan pola masalah baru di project VB6 (contoh: pola koneksi/recordset 
 |---|---|---|
 | v1.0 | 14-12-2026 | Versi awal: prinsip wajib tawarkan dulu, alur 5 langkah, dan 5 kelompok checklist (tampilan/Z-order/`.frx`, kontrol/event yatim, variabel yatim & celah tanpa `Option Explicit`, blok kode mati + query validasi terkomentari, kerapihan kode & bug ringan) dari praktik nyata di project *SystemAdministration*. |
 | v1.1 | 14-12-2026 | Menambahkan langkah wajib memahami cara kerja & arah form (kerangka 5 pilar: tujuan/mode, struktur UI/grid, logika inti, interaksi DB, serta arah/ketidakselarasan), lalu menceritakan & membuktikannya ke programmer lewat diskusi sebelum menawarkan atau mengeksekusi perubahan. |
+| v1.2 | 14-12-2026 | Memecah penyampaian Langkah 2 menjadi **Lapis A (Resume Gambaran Besar dulu, bebas labirin detail teknis)** baru diikuti **Lapis B (Pembuktian Teknis 5 Pilar)**. |
