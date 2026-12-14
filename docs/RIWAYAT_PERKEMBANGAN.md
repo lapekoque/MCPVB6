@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 49). Ringkasnya: bug pipe 233 multi-IDE di `vb6_reload_project` sudah diperbaiki & terbukti auto-reload *SystemAdministration* langsung di IDE; berikutnya konfirmasi final item `'MCP-YATIM` & arah Kotak Obat `frmKonfigurasiPaket`, serta undang collaborator tim RS di GitHub.
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 50). Ringkasnya: aturan kompatibilitas & performa setara lintas AI/model/harness sudah tercatat; fokus sekarang penuh pada `frmKonfigurasiPaket.frm` (*SystemAdministration* — keputusan `'MCP-YATIM` & kelanjutan Kotak Obat).
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -21,6 +21,20 @@
 4. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 5. Verifikasi cepat seluruh rangkaian non-Admin: `.venv\Scripts\python.exe tes\skrip\uji_semua.py` (tambah `--terpasang` bila broker sedang menyala), dan daftar skrip satuan/nyata ada di `CLAUDE.md`. Spike ada di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 6. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 14-12-2026 (lanjutan 50): aturan kompatibilitas & performa lintas AI/harness/model
+
+- **Oleh:** Antigravity
+- **Kata pengguna:** *"perhatikan bahwa tool ini dugunakan untuk banyak ai, agent, harnes, model,. 1. kompabilitas harus tetap terjaga, 2. rspon juga janga jauh berbeda oke pake claude tapi lemot pake gemini ... masukan itu sebagi aturanm,. jika sekarang sudah berjalan kita fokus saja pada project paket,. jika ada yg perlu diperbaiki di mcp komunikasikan atau mungkin optimasi"*.
+- **Dikerjakan (dokumen saja, kode MCP tidak disentuh):**
+  - `CLAUDE.md`: menambah aturan **Kompatibilitas & kecepatan setara lintas AI/agen/harness/model** di `Keputusan pengguna` (`14-12`), `Patokan`, dan `STATUS TERAKHIR` (`lanjutan 50`).
+  - Catatan observasi awal di `src/vb6_mcp/server.py` (untuk pertimbangan optimasi nanti, belum diubah sekarang agar yang berjalan tidak terganggu): 5 tool masih memakai `| None` (`anyOf`+`null` di JSON Schema), `vb6_read_file` default `limit=2000` bisa memicu offload di beberapa harness (memakai potongan kecil ~200–300 baris atau `vb6_procedures` lebih cepat), serta ide `vb6_edit_file` multi-edit + `vb6_search` nanti.
+- **Uji:** perubahan dokumen saja (kode MCP tidak disentuh setelah lulus `uji_semua.py` 15/15 pada `f120553`).
+- **Langkah berikutnya:**
+  1. Fokus penuh pada project Paket (`frmKonfigurasiPaket.frm`: keputusan `'MCP-YATIM` & Kotak Obat).
+  2. Undang collaborator tim RS di GitHub; komunikasikan jika nanti ingin menerapkan optimasi MCP.
 
 ---
 
