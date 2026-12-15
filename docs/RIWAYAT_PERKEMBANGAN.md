@@ -11,7 +11,7 @@
 - **Temuan IDE minimize (lanjutan 13):** sudah diperbaiki dan lulus (lanjutan 14).
 - **P2:** spike P2-0 selesai (lanjutan 16); P2-1 `vb6_read_file` + `vb6_check_encoding` lulus (lanjutan 17); P2-2 penjaga (kunci, backup, jurnal) lulus (lanjutan 18); P2-3 `vb6_edit_file` + `vb6_write_file` lulus (lanjutan 19); P2-4 `vb6_rollback` lulus (lanjutan 20); P2-5 muat ulang IDE lulus di VB6 (lanjutan 22); P2-6 `vb6_make` lulus di VB6 (lanjutan 23); P2-7 `twips_to_pixel` lulus di VB6 (lanjutan 24). **P2 selesai.** SystemAdministration terdaftar, uji baca lulus (lanjutan 25); uji tulis + compile pertama lulus (lanjutan 26).
 - **Sisa sebelum "beres"** (urutan disetujui lanjutan 28): ~~1 tool navigasi~~ (lanjutan 28) → ~~2 broker mode pakai~~ (lanjutan 29) → ~~3 kotak izin broker C5~~ (lanjutan 30) → ~~4 P3 `learned_rules`~~ (lanjutan 31) → ~~5 README + versi 1.0.0~~ (lanjutan 32) → ~~keyboard sendiri MCP~~ (lanjutan 33–36) → **BERES** (lanjutan 37).
-- **Langkah berikutnya:** lihat entri teratas (lanjutan 53). Ringkasnya: auto-restore IDE minimize dengan penjaga fokus sudah selesai; tinggal 1x update broker oleh pengguna lalu lanjut penyesuaian tampilan & harga target satuan/total di `frmKonfigurasiPaket.frm` (*SystemAdministration*).
+- **Langkah berikutnya:** lihat entri teratas (lanjutan 54). Ringkasnya: UI, kolom, checkbox `Gunakan Harga Barang`, warna manual/merah, 4 kotak rincian total, perbaikan bug diskon, dan pemetaan view `v_setpakethargaruang` pada `frmKonfigurasiPaket.frm` (*SystemAdministration*) sudah selesai & dimuat ulang di IDE; siap lanjut saat pengguna siap (pilihan perbaikan UX, Cari/Simpan OA setelah SP siap, `vb6_make` final, plus 1x update broker `680554f`).
 
 ## Cara melanjutkan untuk AI/model/harness/agen mana pun
 
@@ -21,6 +21,39 @@
 4. Patokan teknis: `docs/SPESIFIKASI_MCP.md` (§8 menang), `docs/RANCANGAN_C9_HELPER_ADMIN.md`, `docs/RANCANGAN_P2.md`, `docs/RANCANGAN_P3.md`, `README.md`.
 5. Verifikasi cepat seluruh rangkaian non-Admin: `.venv\Scripts\python.exe tes\skrip\uji_semua.py` (tambah `--terpasang` bila broker sedang menyala), dan daftar skrip satuan/nyata ada di `CLAUDE.md`. Spike ada di `tes/spike/` (dijalankan pengguna di PowerShell **Admin**; hasil `hasil_*.json` tidak masuk git, jadi angkanya dicatat di riwayat ini).
 6. Tutup setiap pekerjaan dengan entri baru di atas: format *Oleh / Kata pengguna / Dikerjakan / Uji / Commit / Langkah berikutnya*. Lalu perbarui `CLAUDE.md` STATUS TERAKHIR, commit, `git push cadangan main`, dan `git push origin main` (GitHub private; boleh sejak MCP dinyatakan beres 12-12-2026, lanjutan 37).
+
+---
+
+## 15-12-2026 (lanjutan 54): serah terima lengkap progres `frmKonfigurasiPaket.frm` (kotak OA, warna, rincian total, fix diskon, view DB & audit UX)
+
+- **Oleh:** Antigravity
+- **Kata pengguna:** *"kita lanjut nanti saat saya siap, simpan semua riwayat jangan terlewat sehingga saat mau lanjut pake agen harnes atau model ai yg berbeda bisa mengerti"*.
+- **Dikerjakan pada `D:\RunningSource\Aplikasi System Administration\frmKonfigurasiPaket.frm` (*SystemAdministration*, di luar repo Git ini):**
+  1. **Lookup & aturan 2 harga OA:** `txtNamaObat_Change` mengambil data dari `V_InfoStokNHargaApotikAllNew` + `dbo.FB_TakeTarifOA('01', '2222222222', KdAsal, HargaBarang) AS HargaSatuan` (`JmlStok > 0`). Disepakati: `HargaBarang` (`HargaNetto1`) = harga sebelum profit (batas bawah peringatan merah & acuan `Gunakan Harga Barang`); `HargaSatuan` = harga plus profit (dasar `HargaNormal = Qty × HargaSatuan` & diskon global). Anti-duplikat berdasarkan `KdBarang` di `dgNamaObat_DblClick`.
+  2. **Pelebaran form & susunan kolom `fgObat` (21 kolom `0..20`):** form dilebarkan (`ClientWidth = 17910`, `fgKonfigurasi` & `fgObat` `Width = 15030`, `AllowUserResizing = flexResizeColumns`). Urutan kolom tampil `fgObat`: `Nama Obat (3) | Asal Barang (4) | Satuan (5) | Jumlah (6, editable via double-click/Enter/ketik angka) | Harga Barang (7) | Harga Satuan (8) | [Harga Normal tersembunyi (9)] | Disc % (10) | Disc Rp. (11) | Target Satuan (12, COL_OBT_TARGET_SAT) | Target Total (13, COL_OBT_TARGET) | Ambil Stok (14) | Check (15)`. `Target Satuan` & `Target Total` saling sinkron saat edit `Jumlah` atau edit manual.
+  3. **Checkbox `chkGunakanHargaBarang`:** ditempatkan di sebelah `txtNamaObat` (Bold oleh pengguna). Saat dicentang, mengunci semua baris OA menjadi manual (`Check = 1`) dengan `Target Satuan = Harga Barang` dan `Target Total = Jumlah × Harga Barang` (berlaku juga saat tambah obat baru & ubah `Jumlah`); saat dilepas mengembalikan `Check = 0`.
+  4. **Pewarnaan baris (`TandaiWarnaBarisPelayanan`, `TandaiWarnaBarisObat`):** Prioritas **1. Merah** (tarif kosong `"xxx"` di Pelayanan; `Target Total < Jumlah × Harga Barang` di OA — saat ini peringatan visual, tidak memblokir Simpan), Prioritas **2. Biru muda (`&HFFE8CC`)** (baris penetapan harga manual `Check = 1` di kedua grid), Prioritas **3. Putih**.
+  5. **Panel `Frame4` (4 TextBox rincian total) & `SIMPAN`:** diletakkan di kanan bawah (`Left = 15270`) menampilkan `txtTotalTindakanNormal` (`Tindakan (Normal)`), `txtTotalTindakanTarget` (`Tindakan (Target)`), `txtTotalObatNormal` (`OA (Normal)`), dan `txtTotalObatTarget` (`OA (Target)`), diperbarui lewat `JumlahKolomGrid` & `UpdateRingkasanTotal` dan di-reset di `bersihtext()`. Tombol `cmdTambah` (`SIMPAN`) dipindah tepat di bawah `Frame4` segaris bawah dengan `fgObat`.
+  6. **Perbaikan bug diskon saat ada harga manual (`AkumulasiGridSelisih` & `setselisih`):** sebelumnya `normalOtomatis` dihitung `totalNormal - totalManual` (mengurangi dengan harga target manual, bukan harga normalnya), sehingga persen diskon membesar dan baris otomatis paling bawah terdorong ke `Disc Rp.` minus. Kini `normalOtomatis` diakumulasi khusus dari `HargaNormal` baris dengan `colCheck <> "1"`, `selisih = totalNormal - hargaPaket`, dan `txtProsentase = ((normalOtomatis - (hargaPaket - totalManual)) / normalOtomatis) * 100`.
+- **Kondisi aktual file, DB & diskusi UX saat jeda:**
+  - **File VB6:** `frmKonfigurasiPaket.frm` hash SHA-256 `80caaa72f9d337057b0669def5ff30e273d785aa911d9dee04b89bbb793faa9d` (2565 baris CRLF, `vb6_check_encoding = baik`), **sudah `dimuat_ulang: true`** di IDE *SystemAdministration*, **belum** `vb6_make` (aturan v1.4: compile sekali di akhir milestone/saat diminta).
+  - **Database (belum disambungkan ke `caripaket`/`simpandata`):** view `v_setpakethargaruang` sudah didiskusikan dengan tambahan `Kelompok` (`'TM'`/`'OA'`), `HargaNormal` OA pakai `dbo.FB_TakeTarifOA(...)`, dan 3 kolom baru di belakang (`Jml`, `HargaBarang`, `KdAsal` di kolom `16..18` agar kode lama yang memakai indeks tetap aman). Tabel `SetPaketPelayananHargaRuangOA` sudah ditambah kolom `Jumlah`; `HargaPaket` OA menyimpan **Target Satuan**; paket boleh berisi **OA saja** tanpa tindakan. Menunggu programmer menyiapkan & mengirim nama + parameter Stored Procedure simpan OA.
+  - **Audit UX terbuka (belum dieksekusi, menunggu pilihan pengguna saat lanjut):**
+    1. `cmdTambah` tetap nonaktif sesudah simpan 1 paket & lupa diaktifkan lagi di `optbaru_Click`.
+    2. Set manual terlalu banyak klik (usulan: double-click `Check` langsung toggle `0 ↔ 1`; double-click/ketik langsung di `Harga Target`/`Target Satuan` otomatis mencentang `Check = 1`).
+    3. Popup `dgNamaPelayanan`/`dgNamaObat` belum mendukung pilih lewat `Enter` dan belum otomatis saling menutup saat pindah fokus.
+    4. Teks pencarian `txtNamaPelayanan`/`txtNamaObat` belum otomatis dikosongkan sesudah memilih item (dan `txtNamaObat` belum dibersihkan di `optbaru_Click`).
+    5. Kalkulasi ulang `txtHargaPaket_Change` memicu peringatan *"manual melebihi paket"* di tengah mengetik angka awal.
+    6. `txtKdPaket` & `txtkdkelas` sebaiknya `Locked = True`.
+    7. `subHapusfgData()` di Pelayanan masih menyisakan 1 baris kosong saat menghapus baris terakhir (belum `.Rows = 1` seperti `subHapusfgObat`).
+    8. Apakah **Tindakan duplikat** di `dgNamaPelayanan_DblClick` perlu dicegah seperti OA?
+    9. Legenda warna (**Biru = Manual**, **Merah = Di bawah harga barang / tarif kosong**) & petunjuk singkat di sebelah `chkGunakanHargaBarang`.
+    *(Plus keputusan lama yang masih terbuka: validasi `check()` untuk paket OA-only, pembersihan akhir blok terkomentari `PasienDaftar` di `cmdTambah_Click`/`check()`, dan sifat peringatan merah OA apakah tetap visual atau memblokir Simpan.)*
+- **Uji:** `vb6_check_encoding` `baik` (2565 baris CRLF) & `vb6_reload_project` `dimuat_ulang: true` sesudah perbaikan terakhir `frmKonfigurasiPaket.frm` (commit MCP terakhir tetap `680554f`).
+- **Langkah berikutnya:**
+  1. Saat pengguna siap lanjut: konfirmasi item perbaikan UX yang diinginkan + aturan duplikat Tindakan & `check()` OA-only.
+  2. Sambungkan `caripaket()` (`v_setpakethargaruang` `'TM'`/`'OA'`) dan `simpandata()` (Simpan/Edit/Hapus OA lewat SP yang disiapkan programmer), lalu jalankan `vb6_make` final.
+  3. Pengguna menjalankan 1x `pasang_broker.ps1` Admin + restart **Broker VB6 (MCP)** agar fitur auto-restore IDE minimize (`680554f`) aktif di mode pakai.
 
 ---
 
